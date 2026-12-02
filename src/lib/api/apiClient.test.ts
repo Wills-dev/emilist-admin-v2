@@ -33,36 +33,37 @@ it('allows product details reads but blocks unconfirmed product mutations', asyn
   expect(adapter).toHaveBeenCalledTimes(1);
 });
 
-it.each(['/api/admin/jobs', '/api/admin/materials/products'])(
-  'allows only the exact same-origin collection GET %s',
-  async (endpoint) => {
-    const { apiClient } = await import('./apiClient');
-    const adapter = vi.fn().mockResolvedValue({
-      data: {},
-      status: 200,
-      statusText: 'OK',
-      headers: {},
-      config: {},
-    });
-    await apiClient.get(endpoint, { adapter });
-    expect(adapter).toHaveBeenCalledTimes(1);
-    for (const method of ['post', 'patch', 'delete'] as const) {
-      await expect(
-        apiClient.request({ method, url: endpoint, adapter }),
-      ).rejects.toMatchObject({ code: 'configuration' });
-    }
+it.each([
+  '/api/admin/jobs',
+  '/api/admin/materials/products',
+  '/api/admin/materials/summary',
+])('allows only the exact same-origin collection GET %s', async (endpoint) => {
+  const { apiClient } = await import('./apiClient');
+  const adapter = vi.fn().mockResolvedValue({
+    data: {},
+    status: 200,
+    statusText: 'OK',
+    headers: {},
+    config: {},
+  });
+  await apiClient.get(endpoint, { adapter });
+  expect(adapter).toHaveBeenCalledTimes(1);
+  for (const method of ['post', 'patch', 'delete'] as const) {
     await expect(
-      apiClient.get(`${endpoint}/other`, { adapter }),
+      apiClient.request({ method, url: endpoint, adapter }),
     ).rejects.toMatchObject({ code: 'configuration' });
-    await expect(
-      apiClient.get(endpoint, {
-        baseURL: 'https://other.example.invalid',
-        adapter,
-      }),
-    ).rejects.toMatchObject({ code: 'configuration' });
-    expect(adapter).toHaveBeenCalledTimes(1);
-  },
-);
+  }
+  await expect(
+    apiClient.get(`${endpoint}/other`, { adapter }),
+  ).rejects.toMatchObject({ code: 'configuration' });
+  await expect(
+    apiClient.get(endpoint, {
+      baseURL: 'https://other.example.invalid',
+      adapter,
+    }),
+  ).rejects.toMatchObject({ code: 'configuration' });
+  expect(adapter).toHaveBeenCalledTimes(1);
+});
 
 it('fails closed before dispatch when no backend is configured', async () => {
   vi.doMock('@/config/env', () => ({

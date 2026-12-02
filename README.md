@@ -419,10 +419,12 @@ the public fixture transport restrictions; other jobs operations remain disabled
 
 Feature-owned services, request-filter schemas, and TanStack Query implement server pagination,
 search, and status filtering. `page`, `limit`, `search`, and `status` live in the URL.
-The documented response supplies only ID, name, status, timestamps, and pagination;
-the live table displays those fields without invented customers, budgets, experts,
-or fixture metrics. Status choices come from the documented active example and
-returned records; a complete status enum has not been supplied. Live rows do not
+The supplied response maps `id`, `title`, `createdAt`, nested `postedBy`,
+`duration`, `budget`/`currency`, `applicants`, nested `expert`, and `status`.
+Pagination uses `page`, `limit`, `total`, and `pages`. Null duration/expert fields
+remain unavailable, and zero applicants remain visible. `isListed` does not
+override job status. Status choices include the supplied examples and returned
+records; a complete status enum has not been supplied. Live rows do not
 link to fixture detail pages. Initial loading uses a jobs-shaped skeleton;
 background refresh, empty results, retryable errors, and authorization failures
 have localized feedback. Requests are cancellable, bounded, uncached, and strictly
@@ -548,3 +550,15 @@ requiring a username. Reviews, product information tabs, table controls, and dat
 services remain shared. Product info still uses the supplied details endpoint with
 page/limit/search, and response-schema rejection remains disabled. Orders remain
 preview data pending supplied endpoints. Removed table descriptions stay removed.
+
+### Material summary integration
+
+The signed-in products page requests `GET /admin/materials/summary` through
+`/api/admin/materials/summary`, using the existing session transport and API base URL.
+Summary period and custom dates are URL state, independent of catalog filters.
+The default is 30d; complete ISO date intervals override range. The response is
+passed through without schema rejection and held in TanStack Query. Card values use `data.activeListings`, `newOrders`, `deliveriesInProgress`,
+`returnedOrders`, and `cancelledOrders`. Change badges use each matching
+`data.changes` entry’s `percentageChange`, independently of its period counts.
+Zero totals and percentage changes are preserved; missing values show —.
+Increases in returns/cancellations are red; decreases are green. Loading skeletons and retry are implemented.

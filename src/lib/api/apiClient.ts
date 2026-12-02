@@ -33,7 +33,8 @@ apiClient.interceptors.request.use((config) => {
   const materialProductsRequest =
     !config.baseURL &&
     config.method === 'get' &&
-    (config.url === '/api/admin/materials/products' ||
+    (config.url === '/api/admin/materials/summary' ||
+      config.url === '/api/admin/materials/products' ||
       /^\/api\/admin\/materials\/products\/[^/?#]+\/details$/.test(
         config.url ?? '',
       ));

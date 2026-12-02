@@ -10,48 +10,80 @@ import {
 } from '@/components/organisms/DataTable/DataTable';
 import { Pagination } from '@/components/molecules/Pagination/Pagination';
 import {
-  readCollectionPresentation,
-  collectionText,
-  collectionDate,
-  type CollectionRow,
-} from '@/lib/table/readCollectionPresentation';
+  readJobsPresentation,
+  type LiveJobRow,
+} from '@/features/jobs/helpers/readJobsPresentation';
+import { JobStatusBadge } from '@/features/jobs/components/JobStatusBadge/JobStatusBadge';
 import { ApiError } from '@/lib/api/apiError';
 import { useGetJobs } from '@/features/jobs/hooks/useGetJobs/useGetJobs';
 
-const columns: DataTableColumn<CollectionRow>[] = [
-  {
-    id: 'id',
-    header: 'Job ID',
-    cell: (row) => collectionText(row, '_id') ?? '—',
-  },
-  {
-    id: 'name',
-    header: 'Job name',
-    cell: (row) => collectionText(row, 'name') ?? 'Unavailable',
-  },
-  {
-    id: 'status',
-    header: 'Status',
-    cell: (row) => collectionText(row, 'status') ?? '—',
-  },
+const columns: DataTableColumn<LiveJobRow>[] = [
   {
     id: 'created',
-    header: 'Created',
+    header: 'Date Created',
     cell: (row) =>
-      collectionDate(row) ? (
+      row.createdAt ? (
         new Intl.DateTimeFormat('en-GB', {
           timeZone: 'UTC',
           dateStyle: 'medium',
-        }).format(new Date(collectionDate(row) ?? ''))
+        }).format(new Date(row.createdAt))
       ) : (
         <span aria-label="Unavailable">—</span>
       ),
+  },
+  {
+    id: 'id',
+    header: 'Job ID',
+    cell: (row) => (
+      <span className="block max-w-28 truncate" title={row.id}>
+        {row.id ?? '—'}
+      </span>
+    ),
+  },
+  {
+    id: 'title',
+    header: 'Job Title',
+    cell: (row) => row.title ?? 'Unavailable',
+  },
+  { id: 'poster', header: 'Posted By', cell: (row) => row.postedBy ?? '—' },
+  {
+    id: 'duration',
+    header: 'Job Duration',
+    cell: (row) => row.duration ?? '—',
+  },
+  {
+    id: 'budget',
+    header: 'Job Budget',
+    cell: (row) =>
+      row.budget === undefined
+        ? '—'
+        : new Intl.NumberFormat(
+            'en-NG',
+            row.currency && /^[A-Z]{3}$/.test(row.currency)
+              ? {
+                  style: 'currency',
+                  currency: row.currency,
+                  maximumFractionDigits: 2,
+                }
+              : {},
+          ).format(row.budget),
+  },
+  {
+    id: 'applicants',
+    header: 'Applicants',
+    cell: (row) => row.applicants?.toLocaleString('en-NG') ?? '—',
+  },
+  { id: 'expert', header: 'Expert', cell: (row) => row.expert ?? '—' },
+  {
+    id: 'status',
+    header: 'Job Status',
+    cell: (row) => (row.status ? <JobStatusBadge status={row.status} /> : '—'),
   },
 ];
 
 export function LiveJobsPage() {
   const { query, filters, update } = useGetJobs();
-  const data = readCollectionPresentation(query.data, 'jobs');
+  const data = readJobsPresentation(query.data);
   const unauthorized =
     query.error instanceof ApiError && query.error.code === 'unauthorized';
   return (
@@ -66,9 +98,11 @@ export function LiveJobsPage() {
         statuses={Array.from(
           new Set([
             'active',
+            'listed',
+            'completed',
+            'pending',
             filters.status,
-            ...(data.rows.map((job) => collectionText(job, 'status') || '') ??
-              []),
+            ...(data.rows.map((job) => job.status || '') ?? []),
           ]),
         ).filter(Boolean)}
         onSearch={(value) => update('search', value)}
