@@ -419,10 +419,12 @@ the public fixture transport restrictions; other jobs operations remain disabled
 
 Feature-owned services, request-filter schemas, and TanStack Query implement server pagination,
 search, and status filtering. `page`, `limit`, `search`, and `status` live in the URL.
-The documented response supplies only ID, name, status, timestamps, and pagination;
-the live table displays those fields without invented customers, budgets, experts,
-or fixture metrics. Status choices come from the documented active example and
-returned records; a complete status enum has not been supplied. Live rows do not
+The supplied response maps `id`, `title`, `createdAt`, nested `postedBy`,
+`duration`, `budget`/`currency`, `applicants`, nested `expert`, and `status`.
+Pagination uses `page`, `limit`, `total`, and `pages`. Null duration/expert fields
+remain unavailable, and zero applicants remain visible. `isListed` does not
+override job status. Status choices include the supplied examples and returned
+records; a complete status enum has not been supplied. Live rows do not
 link to fixture detail pages. Initial loading uses a jobs-shaped skeleton;
 background refresh, empty results, retryable errors, and authorization failures
 have localized feedback. Requests are cancellable, bounded, uncached, and strictly

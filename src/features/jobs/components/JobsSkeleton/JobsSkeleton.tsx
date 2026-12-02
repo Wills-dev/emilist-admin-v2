@@ -7,7 +7,6 @@ export function JobsSkeleton({ tableOnly = false }: { tableOnly?: boolean }) {
       {!tableOnly && (
         <>
           <Skeleton className="h-7 w-24" />
-          <Skeleton className="h-4 w-3/4" />
           <div className="flex justify-between gap-4 bg-white p-3">
             <Skeleton className="h-9 w-32" />
             <Skeleton className="h-9 w-56" />
@@ -15,14 +14,14 @@ export function JobsSkeleton({ tableOnly = false }: { tableOnly?: boolean }) {
         </>
       )}
       <div className="space-y-2 bg-white p-3">
-        <div className="grid grid-cols-4 gap-3 py-4">
-          {Array.from({ length: 4 }, (_, index) => (
+        <div className="grid grid-cols-9 gap-3 py-4">
+          {Array.from({ length: 9 }, (_, index) => (
             <Skeleton key={index} className="h-4" />
           ))}
         </div>
         {Array.from({ length: 10 }, (_, index) => (
-          <div key={index} className="grid h-16 grid-cols-4 items-center gap-3">
-            {Array.from({ length: 4 }, (_, cell) => (
+          <div key={index} className="grid h-16 grid-cols-9 items-center gap-3">
+            {Array.from({ length: 9 }, (_, cell) => (
               <Skeleton key={cell} className="h-4" />
             ))}
           </div>

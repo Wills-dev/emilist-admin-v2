@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { CUSTOMER_ROUTES, JOB_ROUTES } from '@/constants/routes';
 import type { DataTableColumn } from '@/components/organisms/DataTable/DataTable';
 import { RecordActions } from '@/components/molecules/RecordActions/RecordActions';
-import { RecordStatus } from '@/components/molecules/RecordStatus/RecordStatus';
+import { JobStatusBadge } from '@/features/jobs/components/JobStatusBadge/JobStatusBadge';
 import { formatNaira } from '@/lib/format/formatNaira';
 import type { Job } from '@/features/jobs/types/jobTypes';
 const linkClass =
@@ -90,7 +90,7 @@ export const jobColumns: readonly DataTableColumn<Job>[] = [
     id: 'status',
     header: 'Job Status',
     className: 'w-24',
-    cell: (row) => <RecordStatus status={row.status} />,
+    cell: (row) => <JobStatusBadge status={row.status} />,
   },
   {
     id: 'actions',

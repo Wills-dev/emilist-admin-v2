@@ -1,7 +1,7 @@
 import { MapPin, Clock, Layers, Users, BriefcaseBusiness } from 'lucide-react';
 import { CUSTOMER_ROUTES } from '@/constants/routes';
 import { CopyValue } from '@/components/molecules/CopyValue/CopyValue';
-import { RecordStatus } from '@/components/molecules/RecordStatus/RecordStatus';
+import { JobStatusBadge } from '@/features/jobs/components/JobStatusBadge/JobStatusBadge';
 import { ProfileSummaryCard } from '@/components/molecules/ProfileSummaryCard/ProfileSummaryCard';
 import { MediaGallery } from '@/components/organisms/MediaGallery/MediaGallery';
 import {
@@ -29,7 +29,7 @@ export function JobOverview({ detail }: { detail: JobDetail }) {
           </div>
         </div>
         <div className="text-right">
-          <RecordStatus status={job.status} />
+          <JobStatusBadge status={job.status} />
           <p className="mt-2 text-xs text-neutral-500 italic">
             budget starts from{' '}
             <strong className="text-emerald-600 not-italic">

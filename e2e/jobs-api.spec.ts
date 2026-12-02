@@ -33,20 +33,18 @@ test('jobs skeleton, server filters, pagination, and recoverable errors', async 
         data: {
           jobs: [
             {
-              _id: `live-job-${currentPage}`,
-              name: `Roof job ${currentPage}`,
+              id: `live-job-${currentPage}`,
+              title: `Roof job ${currentPage}`,
               status: 'active',
               createdAt: '2026-11-20T10:30:00.000Z',
               updatedAt: '2026-11-20T10:30:00.000Z',
             },
           ],
           pagination: {
-            currentPage,
-            pageSize: 10,
-            totalRecords: 11,
-            totalPages: 2,
-            hasNextPage: currentPage === 1,
-            hasPreviousPage: currentPage === 2,
+            page: currentPage,
+            limit: 10,
+            total: 11,
+            pages: 2,
           },
         },
       },
