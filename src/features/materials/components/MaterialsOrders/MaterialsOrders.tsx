@@ -5,13 +5,13 @@ import { TableToolbar } from '@/components/organisms/TableToolbar/TableToolbar';
 import { Pagination } from '@/components/molecules/Pagination/Pagination';
 import { useOrdersTable } from '@/features/materials/hooks/useOrdersTable/useOrdersTable';
 import { orderColumns } from '@/features/materials/helpers/materialColumns';
-export function MaterialsOrders() {
-  const table = useOrdersTable();
+export function MaterialsOrders({ productId }: { productId?: string }) {
+  const table = useOrdersTable(productId);
   return (
     <div className="space-y-4">
       <h2 className="sr-only">Material Orders</h2>
       <TableToolbar
-        leading={<MaterialsTabs />}
+        leading={<MaterialsTabs productId={productId} />}
         filterControls={
           <label className="mt-3 flex items-center gap-3 text-xs text-slate-500">
             Payment
@@ -40,6 +40,7 @@ export function MaterialsOrders() {
         columns={orderColumns}
         rowKey={(row) => row.id}
         caption="Material Orders"
+        emptyMessage="No sample orders match your search or filters. Live orders are unavailable."
       />
       <Pagination
         page={table.page}

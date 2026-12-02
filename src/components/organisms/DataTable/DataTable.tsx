@@ -13,6 +13,7 @@ export function DataTable<T>({
   caption,
   emptyMessage = 'No records match your search or filters.',
   tableClassName,
+  fixture = true,
 }: {
   rows: readonly T[];
   columns: readonly DataTableColumn<T>[];
@@ -20,6 +21,7 @@ export function DataTable<T>({
   caption: string;
   emptyMessage?: string;
   tableClassName?: string;
+  fixture?: boolean;
 }) {
   return (
     <div
@@ -35,7 +37,8 @@ export function DataTable<T>({
         )}
       >
         <caption className="sr-only">
-          {caption} — static presentation fixtures
+          {caption}
+          {fixture ? ' — static presentation fixtures' : ''}
         </caption>
         <thead className="bg-white text-[10px] font-normal text-[#6d7892]">
           <tr>

@@ -1,8 +1,8 @@
 'use client';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { ROUTES } from '@/constants/routes';
-export function MaterialsTabs() {
+import { MATERIAL_ROUTES, ROUTES } from '@/constants/routes';
+export function MaterialsTabs({ productId }: { productId?: string }) {
   const pathname = usePathname();
   return (
     <nav
@@ -10,8 +10,18 @@ export function MaterialsTabs() {
       className="flex gap-1 rounded-full bg-[#f8f9f8] p-1"
     >
       {[
-        { label: 'Product Catalog', href: ROUTES.materials },
-        { label: 'Orders', href: ROUTES.materialOrders },
+        {
+          label: productId ? 'Product Info' : 'Product Catalog',
+          href: productId
+            ? MATERIAL_ROUTES.listing(productId)
+            : ROUTES.materials,
+        },
+        {
+          label: 'Orders',
+          href: productId
+            ? MATERIAL_ROUTES.productOrders(productId)
+            : ROUTES.materialOrders,
+        },
       ].map((tab) => (
         <Link
           key={tab.href}

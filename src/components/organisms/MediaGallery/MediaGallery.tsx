@@ -22,7 +22,7 @@ export function MediaGallery({
       <div
         role="img"
         aria-label={`${items[index]} — image not supplied`}
-        className={`flex min-h-40 items-center justify-center rounded-xl border-8 border-neutral-100 bg-stone-50 p-4 ${wide ? 'aspect-[2.6/1]' : 'aspect-[4/3]'}`}
+        className={`flex min-h-40 w-full items-center justify-center rounded-xl border-8 border-neutral-100 bg-stone-50 p-4 ${wide ? 'aspect-[2.6/1]' : 'aspect-[4/3]'}`}
       >
         <div className="text-center text-stone-400">
           <ImageOff className="mx-auto mb-2 size-8" />

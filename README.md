@@ -2,7 +2,7 @@
 
 Administration frontend for the Emilist services marketplace, built with Next.js App Router and TypeScript.
 
-The application currently provides a responsive dashboard shell, desktop and mobile navigation, loading skeletons, empty states, error recovery, and access-state pages. Login and authenticator MFA are connected through server routes and HttpOnly cookies; live marketplace integrations are not connected. Every deployment exposes only a public synthetic fixture preview; private data and backend mutations are unavailable.
+The application currently provides a responsive dashboard shell, desktop and mobile navigation, loading skeletons, empty states, error recovery, and access-state pages. Login and authenticator MFA are connected through server routes and HttpOnly cookies; live marketplace integrations are not connected. Anonymous dashboard visits retain a public synthetic fixture preview. Authenticated Jobs and Materials catalog visits use the documented read-only integrations described below; other unconnected screens remain fixtures.
 
 ## Technology stack
 
@@ -233,7 +233,7 @@ The return dialog supports a validated reason draft, cancellation, Escape dismis
 
 ### Material listing details
 
-`/materials/listings/[productId]` displays the selected catalog product, unit price, stock, sales count, category, synthetic location, merchant, and listing status. `MATERIAL_ROUTES.listing` builds its URL; `MATERIAL_ROUTES.productOrders` opens Orders filtered by product ID. Catalog View links retain the selected product identity; unknown products return a not-found page.
+`/materials/listings/[productId]` displays the selected catalog product, unit price, stock, sales count, category, synthetic location, merchant, and listing status. `MATERIAL_ROUTES.listing` builds its URL; `MATERIAL_ROUTES.productOrders` opens the separate `/materials/listings/[productId]/orders` page, scoped by product ID. This page reuses the orders table and metrics, replacing the Product Catalog tab with Product Info linking back to the selected listing. `/materials/orders` retains all orders and its Product Catalog tab. Catalog View links retain the selected product identity; unknown products return a not-found page.
 
 Listing and order details reuse the product information tabs, review summaries, comment search, gallery placeholders, and accessible action-dialog presentation. De-List Item opens a validated reason draft with cancellation and keyboard dismissal. Submission remains disabled and does not change stock or listing status. Product photographs and attachment files remain unavailable.
 
@@ -407,3 +407,144 @@ Long sidebar emails remain single-line ellipses within the available width. The
 full address stays in the DOM, is exposed on hover and as the profile link's
 accessible description, and wraps in the account dropdown for mobile users.
 No characters are removed from the stored address.
+
+### Jobs list integration
+
+Authenticated visits to `/jobs` load the supplied `GET /admin/jobs` endpoint through
+`GET /api/admin/jobs`. Anonymous visits retain the synthetic preview. The route
+passes the HttpOnly session cookie as a server-only bearer token; the backend
+validates authentication and jobs authorization on each request. No browser bearer
+token or local role inference is used. This jobs read is an explicit exception to
+the public fixture transport restrictions; other jobs operations remain disabled.
+
+Feature-owned services, request-filter schemas, and TanStack Query implement server pagination,
+search, and status filtering. `page`, `limit`, `search`, and `status` live in the URL.
+The documented response supplies only ID, name, status, timestamps, and pagination;
+the live table displays those fields without invented customers, budgets, experts,
+or fixture metrics. Status choices come from the documented active example and
+returned records; a complete status enum has not been supplied. Live rows do not
+link to fixture detail pages. Initial loading uses a jobs-shaped skeleton;
+background refresh, empty results, retryable errors, and authorization failures
+have localized feedback. Requests are cancellable, bounded, uncached, and strictly
+limited to the documented GET endpoint. Successful JSON responses pass through unchanged.
+
+### Materials product catalog integration
+
+Authenticated `/materials` visits use `GET /admin/materials/products` through the
+same-origin `GET /api/admin/materials/products` handler. The private HttpOnly cookie
+is forwarded only as a server-side bearer token; the backend independently checks
+authentication and access. Anonymous visits retain the catalog fixtures. Orders,
+product details, and mutations have not been connected by this integration.
+
+Feature-owned services, request-filter validation, and TanStack Query own the request and
+cache. URL parameters own `page`, `limit`, `search`, `status`, `category`, and
+`merchantId`; category and merchant drafts apply together with inline merchant-ID
+validation. Pagination and filtering run on the backend. Initial loading uses a
+catalog-shaped toolbar, table rows, and pagination skeleton. Refetch, empty, error,
+and authorization states stay localized.
+
+The product table maps the supplied live response: `id`, `listedAt`, `name`,
+merchant first/last names, category name, `price`, `currency`, `priceMetric`, `stock`,
+`quantityMetric`, `quantitySold`, and `status`. Pagination reads `page`, `total`,
+and `pages` from `data.pagination`; `limit` remains the request page size. Pending
+and listed filters use lowercase backend values. Zero stock and sales values are
+preserved. Missing fields display as unavailable without rejecting the response.
+Merchant names and live products do not link to synthetic detail records.
+
+Product images use Next.js image optimization with the two supplied Cloudinary
+upload accounts configured in `src/config/materialProductImages.ts`. The browser
+loads same-origin optimized images, preserving the existing CSP. Missing,
+unsupported, or failed images show the existing labelled placeholder. No new
+image dependency is required. Other upload accounts require updating the allowlist.
+The pasted response's personal details are not stored in application or test fixtures.
+
+### Temporary collection response handling
+
+Jobs and Products response-schema validation is disabled in both server handlers
+and browser services while the backend response contracts are unknown. Successful
+JSON bodies and HTTP success status codes pass through unchanged. Authentication,
+request-filter validation, timeouts, cancellation, and safe upstream-error handling
+remain in place. No response payloads are logged.
+
+The tables use defensive presentation checks to render supplied response fields.
+Missing or invalid display fields show unavailable values; missing pagination
+hides the pagination controls. Unrecognized collection shapes show a mapping-pending
+notice rather than pretending to be empty or producing a schema-related 502.
+The raw response remains inspectable in the authenticated browser Network panel.
+Confirm actual response fields before extending the table mappings.
+
+### Catalog navigation and row actions
+
+Live product names and View Info open `/materials/listings/[productId]`.
+Signed-in visits request the documented `GET /admin/materials/products/{productId}/details`
+through an exact same-origin GET handler. Product details map directly from `data`,
+including stock, images, merchant identity, description, and independent product and
+merchant ratings. Detail visits and refreshes do not request the product catalog.
+HTML descriptions render as safe plain text. Zero ratings and empty review arrays
+remain empty; populated review item mapping awaits a confirmed example.
+Unknown fields show unavailable information. Response-schema rejection remains
+disabled. Anonymous fixture product pages retain their existing behavior.
+
+Merchant names and View Merchant open `/customers/[merchantId]`. Live merchant
+summaries use the supplied nested merchant fields and refetch via the confirmed
+product-list `merchantId` filter. They show the merchant ID, name, email, and reference
+when supplied; they do not invent customer tabs, ratings, or profile history.
+
+The three-dot menu includes List Product for pending records or Delist Product for
+listed records. These mutation choices are visibly disabled: no listing endpoint
+is documented, and the delist documentation supplies only a generic body schema
+and example response rather than a confirmed integration contract. No product is
+listed or delisted, and no successful mutation is simulated. The catalog skeleton
+includes the action column. Existing fixture detail pages and unrelated work remain.
+
+The live row menu renders in a portal so horizontal table overflow cannot clip it.
+Its inline viewport coordinates are necessary for this placement; utilities handle
+all visual styling. Outside clicks, scrolling, resize, and Escape close the menu,
+with Escape restoring trigger focus. Existing fixture menus retain their placement.
+
+### Materials listing and order reference screens
+
+Live Product Info now uses the reference listing layout: top navigation/actions,
+listing identity, price/stock, attributes, a wide gallery, merchant summary,
+description/specification tabs, and a separate reviews/rating/comments column.
+Known catalog fields populate the screen. Location, brand, attachments, descriptions,
+specifications, review counts, merchant rating, and comments remain explicitly
+unavailable until the details response is supplied. No screenshot content or counts
+are treated as operational data. Gallery images use only supplied allowlisted URLs;
+missing and failed images have a labelled fallback.
+
+Product Info calls `GET /admin/materials/products/{productId}/details` through the
+existing same-origin handler with `page`, `limit`, and `search`. Comment search lives
+in the URL, resets the page, and refetches this endpoint. Response-schema rejection
+remains disabled. The details layout has a matching two-column skeleton and a
+localized refetch/error state.
+
+The existing Orders list and order-detail preview pages retain the other reference
+layouts: summary cards, table/tabs, product and identity links, pagination, order
+identity, merchant/buyer cards, gallery, product information, and reviews. They
+remain labelled synthetic previews because orders endpoints and response contracts
+have not been supplied. Returns, de-listing, voting, downloads, and quantity changes
+remain unavailable. Product names in the preview tables now link to listing info.
+
+Table presentation notes have been removed from Customers, Jobs, Materials,
+Payments, User Permissions, and the Reports toolbar. Table counts, accessible
+captions, pagination, loading/refetch indicators, empty states, and recoverable
+errors remain. Integration limitations remain documented here and beside unavailable
+actions rather than repeated as descriptions above the tables.
+
+### Shared Materials detail composition
+
+`MaterialDetailLayout` owns the shared back/related-action toolbar, content card,
+responsive content/sidebar grid, and feedback slot for live product info, listing
+previews, and order previews. `MaterialDetailHeader` owns listing/order identity,
+copy controls, dates, price, and a secondary slot for stock or order quantity.
+`MaterialListingAttributes` owns the repeated listing fields. Screens compose these
+components with their domain-specific content instead of duplicating layouts.
+
+Listing status colors live in `MaterialProductStatus`: listed is green and pending
+is yellow. Live and preview merchant summaries reuse `ProfileSummaryCard`; live
+profiles explicitly hide unavailable ratings and can link the merchant name without
+requiring a username. Reviews, product information tabs, table controls, and data
+services remain shared. Product info still uses the supplied details endpoint with
+page/limit/search, and response-schema rejection remains disabled. Orders remain
+preview data pending supplied endpoints. Removed table descriptions stay removed.

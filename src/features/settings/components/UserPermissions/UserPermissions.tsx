@@ -11,10 +11,6 @@ export function UserPermissions() {
   return (
     <div className="space-y-4">
       <h2 className="sr-only">User Permissions</h2>
-      <p role="note" className="text-[10px] text-slate-500">
-        Static role presentation data · not an authorization policy. Invitations
-        and permission changes require backend integration.
-      </p>
       <TableToolbar
         label="Admin roles"
         count={table.count}

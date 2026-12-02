@@ -1,15 +1,14 @@
-import { ImageOff } from 'lucide-react';
-export function MaterialProductName({ name }: { name: string }) {
+import { MaterialProductThumbnail } from '@/features/materials/components/MaterialProductThumbnail/MaterialProductThumbnail';
+export function MaterialProductName({
+  name,
+  image,
+}: {
+  name: string;
+  image?: string;
+}) {
   return (
     <span className="flex min-w-0 items-center gap-2">
-      <span
-        role="img"
-        aria-label={`${name} image unavailable`}
-        title="Product image not supplied"
-        className="flex size-7 shrink-0 items-center justify-center rounded bg-stone-100 text-stone-400"
-      >
-        <ImageOff aria-hidden="true" className="size-4" />
-      </span>
+      <MaterialProductThumbnail name={name} src={image} />
       <span className="truncate text-slate-950" title={name}>
         {name}
       </span>

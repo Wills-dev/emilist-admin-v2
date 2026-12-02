@@ -2,7 +2,7 @@
 import { usePathname, useSearchParams } from 'next/navigation';
 import { useFixtureTable } from '@/hooks/useFixtureTable/useFixtureTable';
 import { MATERIAL_ORDERS } from '@/features/materials/fixtures/materialFixtures';
-export function useOrdersTable() {
+export function useOrdersTable(productId?: string) {
   const params = useSearchParams();
   const pathname = usePathname();
   const rawPayment = params.get('payment');
@@ -10,7 +10,9 @@ export function useOrdersTable() {
     rawPayment === 'Paid' || rawPayment === 'Pending' ? rawPayment : 'all';
   const table = useFixtureTable({
     rows: MATERIAL_ORDERS.filter(
-      (row) => payment === 'all' || row.payment === payment,
+      (row) =>
+        (!productId || row.product.id === productId) &&
+        (payment === 'all' || row.payment === payment),
     ),
     pageSize: 9,
     searchText: (row) =>

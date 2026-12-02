@@ -1,8 +1,10 @@
 import type { NextConfig } from 'next';
+import { MATERIAL_IMAGE_REMOTE_PATTERNS } from './src/config/materialProductImages';
 
 // Public fixture preview on every deployment; no deployment identity is required.
 export default function configure(): NextConfig {
   return {
+    images: { remotePatterns: MATERIAL_IMAGE_REMOTE_PATTERNS },
     poweredByHeader: false,
     experimental: { agentUpgrade: 'security' },
     devIndicators:

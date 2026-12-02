@@ -4,11 +4,13 @@ export function Pagination({
   pages,
   onPageChange,
   count,
+  fixture = true,
 }: {
   page: number;
   pages: number;
   onPageChange: (page: number) => void;
   count: number;
+  fixture?: boolean;
 }) {
   const visible = Array.from(new Set([1, page - 1, page, page + 1, pages]))
     .filter((value) => value >= 1 && value <= pages)
@@ -55,7 +57,8 @@ export function Pagination({
         <ArrowRight className="size-3.5" />
       </button>
       <span className="sr-only">
-        {count} matching sample records. Page {page} of {pages}.
+        {count} matching {fixture ? 'sample ' : ''}records. Page {page} of{' '}
+        {pages}.
       </span>
     </nav>
   );

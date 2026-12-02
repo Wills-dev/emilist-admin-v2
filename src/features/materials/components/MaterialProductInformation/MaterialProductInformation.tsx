@@ -58,8 +58,12 @@ export function MaterialProductInformation({
         className="space-y-4 rounded focus-visible:outline-2 focus-visible:outline-emerald-600"
       >
         {state.section === 'description' ? (
-          detail.description.map((text) => <p key={text}>{text}</p>)
-        ) : (
+          detail.description.length ? (
+            detail.description.map((text) => <p key={text}>{text}</p>)
+          ) : (
+            <p>Description unavailable.</p>
+          )
+        ) : detail.specifications.length ? (
           <dl className="grid gap-3 sm:grid-cols-2">
             {detail.specifications.map((item) => (
               <div key={item.label}>
@@ -68,6 +72,8 @@ export function MaterialProductInformation({
               </div>
             ))}
           </dl>
+        ) : (
+          <p>Specifications unavailable.</p>
         )}
       </div>
     </section>

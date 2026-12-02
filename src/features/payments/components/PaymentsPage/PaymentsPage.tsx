@@ -29,10 +29,6 @@ export function PaymentsPage() {
           icon: icons[index] || Wallet,
         }))}
       />
-      <p role="note" className="text-[10px] text-slate-500">
-        Static financial presentation data · 9 sample transactions. No financial
-        operations are available.
-      </p>
       <TableToolbar
         label="Transaction count"
         icon={CreditCard}
