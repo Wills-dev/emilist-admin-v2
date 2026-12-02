@@ -1,3 +1,7 @@
+vi.mock(
+  '@/features/materials/components/MaterialSummary/MaterialSummary',
+  () => ({ MaterialSummary: () => null }),
+);
 import { render, screen } from '@testing-library/react';
 import { expect, it, vi } from 'vitest';
 import { LiveProductCatalog } from './LiveProductCatalog';

@@ -1,5 +1,6 @@
 'use client';
 import Link from 'next/link';
+import { MaterialSummary } from '@/features/materials/components/MaterialSummary/MaterialSummary';
 import { CUSTOMER_ROUTES, MATERIAL_ROUTES } from '@/constants/routes';
 import { MaterialProductActions } from '@/features/materials/components/MaterialProductActions/MaterialProductActions';
 import { Button } from '@/components/ui/Button/Button';
@@ -156,6 +157,7 @@ export function LiveProductCatalog() {
   return (
     <div className="space-y-4">
       <h2 className="sr-only">Product Catalog</h2>
+      <MaterialSummary />
       <TableToolbar
         leading={<MaterialsTabs />}
         label="Products"

@@ -548,3 +548,15 @@ requiring a username. Reviews, product information tabs, table controls, and dat
 services remain shared. Product info still uses the supplied details endpoint with
 page/limit/search, and response-schema rejection remains disabled. Orders remain
 preview data pending supplied endpoints. Removed table descriptions stay removed.
+
+### Material summary integration
+
+The signed-in products page requests `GET /admin/materials/summary` through
+`/api/admin/materials/summary`, using the existing session transport and API base URL.
+Summary period and custom dates are URL state, independent of catalog filters.
+The default is 30d; complete ISO date intervals override range. The response is
+passed through without schema rejection and held in TanStack Query. Card values use `data.activeListings`, `newOrders`, `deliveriesInProgress`,
+`returnedOrders`, and `cancelledOrders`. Change badges use each matching
+`data.changes` entry’s `percentageChange`, independently of its period counts.
+Zero totals and percentage changes are preserved; missing values show —.
+Increases in returns/cancellations are red; decreases are green. Loading skeletons and retry are implemented.
