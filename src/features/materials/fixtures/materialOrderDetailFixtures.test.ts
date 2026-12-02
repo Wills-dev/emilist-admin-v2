@@ -50,6 +50,6 @@ it('keeps listing stock distinct from orders and validates de-list drafts', () =
   expect(getMaterialListingDetail('demo-record-60-001')?.comments).toEqual([]);
   expect(MATERIAL_ROUTES.listing('a/b')).toBe('/materials/listings/a%2Fb');
   expect(MATERIAL_ROUTES.productOrders('a&b')).toBe(
-    '/materials/orders?search=a%26b',
+    '/materials/listings/a%26b/orders',
   );
 });

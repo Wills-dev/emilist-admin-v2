@@ -39,10 +39,6 @@ export function CustomersList({
           icon: icons[index] || UsersRound,
         }))}
       />
-      <p role="note" className="text-[10px] text-slate-500">
-        Static customer presentation data · {customers.length} sample records ·
-        Counts above are design fixtures. Administrative actions unavailable.
-      </p>
       <TableToolbar
         label="Customer count"
         count={CUSTOMER_TOTAL}

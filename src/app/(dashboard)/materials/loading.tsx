@@ -1,4 +1,4 @@
-import { ManagementSkeleton } from '@/components/organisms/ManagementSkeleton/ManagementSkeleton';
+import { ProductCatalogSkeleton } from '@/features/materials/components/ProductCatalogSkeleton/ProductCatalogSkeleton';
 export default function Loading() {
-  return <ManagementSkeleton includeMetrics={false} />;
+  return <ProductCatalogSkeleton />;
 }

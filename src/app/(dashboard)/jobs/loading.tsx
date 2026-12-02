@@ -1,4 +1,4 @@
-import { ManagementSkeleton } from '@/components/organisms/ManagementSkeleton/ManagementSkeleton';
+import { JobsSkeleton } from '@/features/jobs/components/JobsSkeleton/JobsSkeleton';
 export default function Loading() {
-  return <ManagementSkeleton />;
+  return <JobsSkeleton />;
 }

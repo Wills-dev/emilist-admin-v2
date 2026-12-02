@@ -16,10 +16,6 @@ export function ReportsToolbar() {
         <p className="mt-3 text-xs text-[#788096]">
           Take a look at other important numbers and metrics
         </p>
-        <p role="note" className="mt-1 text-[10px] text-slate-500">
-          Static presentation data. Date selection does not retrieve or change
-          analytics.
-        </p>
       </div>
       <div className="flex flex-wrap items-center gap-2">
         <DateRangePicker

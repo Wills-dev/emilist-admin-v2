@@ -3,7 +3,7 @@ import { publicEnv } from '@/config/env';
 import { ADMIN_AUTH_ROUTES } from '@/config/adminAuth';
 import { ApiError, normalizeApiError } from './apiError';
 
-// Only explicit same-origin authentication and identity handlers are enabled.
+// Only explicit same-origin handlers for confirmed integrations are enabled.
 export const apiClient = axios.create({
   timeout: publicEnv.apiTimeoutMs,
   headers: { 'Content-Type': 'application/json' },
@@ -26,7 +26,19 @@ apiClient.interceptors.request.use((config) => {
     (config.url === '/api/admin/support-requests' ||
       config.url?.startsWith('/api/admin/support-requests/') ||
       config.url?.startsWith('/api/admin/support-requests?'));
-  if (loginRequest || supportRequest) return config;
+  const jobsRequest =
+    !config.baseURL &&
+    config.method === 'get' &&
+    config.url === '/api/admin/jobs';
+  const materialProductsRequest =
+    !config.baseURL &&
+    config.method === 'get' &&
+    (config.url === '/api/admin/materials/products' ||
+      /^\/api\/admin\/materials\/products\/[^/?#]+\/details$/.test(
+        config.url ?? '',
+      ));
+  if (loginRequest || supportRequest || jobsRequest || materialProductsRequest)
+    return config;
 
   throw new ApiError(
     'Administrative network requests are disabled in this fixture preview.',

@@ -2,9 +2,11 @@ import { cn } from '@/lib/utils/cn';
 export function StatusBadge({
   children,
   tone = 'neutral',
+  className,
 }: {
   children: React.ReactNode;
   tone?: 'success' | 'warning' | 'danger' | 'neutral';
+  className?: string;
 }) {
   return (
     <span
@@ -17,6 +19,7 @@ export function StatusBadge({
             : tone === 'danger'
               ? 'bg-rose-50 text-rose-500'
               : 'bg-neutral-100 text-neutral-500',
+        className,
       )}
     >
       {children}

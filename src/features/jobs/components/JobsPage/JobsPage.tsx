@@ -26,10 +26,6 @@ export function JobsPage() {
     <div className="space-y-4">
       <h1 className="sr-only">Jobs</h1>
       <SummaryMetrics metrics={metrics} />
-      <p role="note" className="text-[10px] text-slate-500">
-        Static job presentation data · 10 sample records · Counts are design
-        fixtures. Backend actions unavailable.
-      </p>
       <TableToolbar
         label="Job count"
         icon={BriefcaseBusiness}

@@ -87,7 +87,7 @@ export const MATERIAL_ROUTES = {
   listing: (productId: string) =>
     buildRoute(`${ROUTES.materials}/listings/:productId`, { productId }),
   productOrders: (productId: string) =>
-    `${ROUTES.materialOrders}?search=${encodeURIComponent(productId)}`,
+    buildRoute(`${ROUTES.materials}/listings/:productId/orders`, { productId }),
   order: (orderId: string) =>
     buildRoute(`${ROUTES.materialOrders}/:orderId`, { orderId }),
   stock: (productId: string) =>

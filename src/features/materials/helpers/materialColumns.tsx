@@ -40,7 +40,11 @@ export const catalogColumns: readonly DataTableColumn<MaterialProduct>[] = [
     id: 'product',
     header: 'Product Name',
     className: 'w-40',
-    cell: (row) => <MaterialProductName name={row.name} />,
+    cell: (row) => (
+      <Link href={MATERIAL_ROUTES.listing(row.id)} className={linkClass}>
+        <MaterialProductName name={row.name} />
+      </Link>
+    ),
   },
   {
     id: 'merchant',
@@ -130,7 +134,14 @@ export const orderColumns: readonly DataTableColumn<MaterialOrder>[] = [
     id: 'product',
     header: 'Product Name',
     className: 'w-40',
-    cell: (row) => <MaterialProductName name={row.product.name} />,
+    cell: (row) => (
+      <Link
+        href={MATERIAL_ROUTES.listing(row.product.id)}
+        className={linkClass}
+      >
+        <MaterialProductName name={row.product.name} />
+      </Link>
+    ),
   },
   {
     id: 'merchant',

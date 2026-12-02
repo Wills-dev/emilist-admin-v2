@@ -11,19 +11,31 @@ const metrics = [
   { label: 'Returned Orders', value: '14', icon: RotateCcw },
   { label: 'Cancelled Orders', value: '10', icon: CircleX },
 ];
-export function MaterialsLayout({ children }: { children: ReactNode }) {
+export function MaterialsLayout({
+  children,
+  liveCatalog = false,
+}: {
+  children: ReactNode;
+  liveCatalog?: boolean;
+}) {
   const pathname = usePathname();
-  if (pathname !== ROUTES.materials && pathname !== ROUTES.materialOrders)
+  if (
+    pathname !== ROUTES.materials &&
+    pathname !== ROUTES.materialOrders &&
+    !/^\/materials\/listings\/[^/]+\/orders$/.test(pathname)
+  )
     return <>{children}</>;
+  if (liveCatalog && pathname === ROUTES.materials)
+    return (
+      <div className="space-y-4">
+        <h1 className="sr-only">Materials</h1>
+        {children}
+      </div>
+    );
   return (
     <div className="space-y-4">
       <h1 className="sr-only">Materials</h1>
       <SummaryMetrics metrics={metrics} />
-      <p role="note" className="text-[10px] text-slate-500">
-        Static materials presentation data · 10 sample records per section ·
-        Counts are design fixtures. Product images and backend actions
-        unavailable.
-      </p>
       {children}
     </div>
   );
