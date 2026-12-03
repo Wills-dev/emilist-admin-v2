@@ -9,24 +9,28 @@ export function ProfileSummaryCard({
   initials,
   avatarSrc,
   role,
+  roleTone = 'neutral',
   rating = '4.8',
   reviews = 51,
   href,
   verified = false,
   showRating = true,
   nameAsLink = false,
+  reviewsKind = 'sample',
 }: {
   name: string;
   username?: string;
   initials: string;
   avatarSrc?: string;
   role: string;
+  roleTone?: 'neutral' | 'success';
   rating?: string;
   reviews?: number;
   href?: string;
   verified?: boolean;
   showRating?: boolean;
   nameAsLink?: boolean;
+  reviewsKind?: 'sample' | 'live';
 }) {
   const [failedAvatar, setFailedAvatar] = useState<string>();
   const filledStars = Math.max(0, Math.min(5, Math.round(Number(rating) || 0)));
@@ -65,7 +69,9 @@ export function ProfileSummaryCard({
           ) : (
             <p className="text-xs font-medium text-[#4c554e]">{name}</p>
           )}
-          <span className="rounded-full bg-slate-100 px-1.5 text-[9px] text-neutral-400">
+          <span
+            className={`rounded-full px-1.5 text-[9px] ${roleTone === 'success' ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-neutral-400'}`}
+          >
             {role}
           </span>
         </div>
@@ -82,7 +88,7 @@ export function ProfileSummaryCard({
           ))}
         {showRating && (
           <div
-            aria-label={`${rating} out of 5, ${reviews} sample reviews`}
+            aria-label={`${rating} out of 5, ${reviews} ${reviewsKind === 'sample' ? 'sample ' : ''}review${reviews === 1 ? '' : 's'}`}
             className="mt-1 flex flex-wrap items-center gap-1"
           >
             <span aria-hidden="true" className="inline-flex text-orange-400">
@@ -94,7 +100,7 @@ export function ProfileSummaryCard({
               ))}
             </span>
             <span className="text-[8px] text-neutral-500">
-              ({reviews} reviews)
+              ({reviews} review{reviews === 1 ? '' : 's'})
             </span>
           </div>
         )}

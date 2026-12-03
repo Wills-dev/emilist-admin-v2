@@ -9,6 +9,7 @@ export function RecordActions({
   actions,
   viewHref,
   viewLabel,
+  onView,
   links = [],
   notice = 'Requires backend integration',
   portal = false,
@@ -17,6 +18,7 @@ export function RecordActions({
   actions: readonly string[];
   viewHref?: string;
   viewLabel?: string;
+  onView?: () => void;
   links?: readonly { label: string; href: string }[];
   notice?: string;
   portal?: boolean;
@@ -76,7 +78,7 @@ export function RecordActions({
         if (
           portal &&
           event.target instanceof Element &&
-          event.target.closest('a')
+          event.target.closest('a, button:not(:disabled)')
         ) {
           if (detailsRef.current) detailsRef.current.open = false;
           setPosition(null);
@@ -91,6 +93,15 @@ export function RecordActions({
         >
           {viewLabel || 'View'}
         </Link>
+      )}
+      {!viewHref && onView && (
+        <button
+          type="button"
+          onClick={onView}
+          className="block w-full rounded px-2 py-2 text-left text-xs text-slate-700 transition-colors hover:bg-emerald-50 focus-visible:outline-2 focus-visible:outline-emerald-600 motion-reduce:transition-none"
+        >
+          {viewLabel || 'View'}
+        </button>
       )}
       {links.map((link) => (
         <Link

@@ -8,3 +8,8 @@ export const jobsFiltersSchema = z.object({
 });
 
 export type JobsFilters = z.infer<typeof jobsFiltersSchema>;
+
+export const jobApplicantsFiltersSchema = jobsFiltersSchema.omit({
+  search: true,
+});
+export type JobApplicantsFilters = z.infer<typeof jobApplicantsFiltersSchema>;

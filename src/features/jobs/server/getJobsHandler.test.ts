@@ -96,3 +96,84 @@ it('passes successful JSON through without a response schema', async () => {
     data: { jobs: [] },
   });
 });
+
+it('requires a session for summary reads before dispatch', async () => {
+  expect((await handleGetJobs(request(), undefined, 'summary')).status).toBe(
+    401,
+  );
+  expect(upstream).not.toHaveBeenCalled();
+});
+it('fetches the exact summary path without list filters and preserves unknown JSON', async () => {
+  const body = { message: 'success', data: { unconfirmedSummary: true } };
+  upstream.mockResolvedValueOnce(Response.json(body));
+  const result = await handleGetJobs(
+    request('?search=ignored&page=2'),
+    'session-token',
+    'summary',
+  );
+  expect(result.status).toBe(200);
+  expect(await result.json()).toEqual(body);
+  expect(result.headers.get('cache-control')).toBe('private, no-store');
+  expect(String(upstream.mock.calls[0]?.[0])).toBe(
+    'https://backend.example.invalid/api/v1/admin/jobs/summary',
+  );
+  expect(upstream.mock.calls[0]?.[1]).toMatchObject({
+    headers: { Authorization: 'Bearer session-token' },
+    cache: 'no-store',
+    redirect: 'error',
+  });
+});
+
+it('fetches the exact job detail path without list filters and preserves unknown JSON', async () => {
+  const body = { message: 'success', data: { unconfirmedDetails: true } };
+  upstream.mockResolvedValueOnce(Response.json(body));
+  const result = await handleGetJobs(
+    request('?page=2&search=ignored'),
+    'session-token',
+    'details',
+    'sample job',
+  );
+  expect(result.status).toBe(200);
+  expect(await result.json()).toEqual(body);
+  expect(String(upstream.mock.calls[0]?.[0])).toBe(
+    'https://backend.example.invalid/api/v1/admin/jobs/sample%20job/details',
+  );
+});
+it.each(['.', '..', 'other/job', 'other\\job', ''])(
+  'rejects unsafe job detail identifiers %s',
+  async (id) => {
+    expect(
+      (await handleGetJobs(request(), 'session-token', 'details', id)).status,
+    ).toBe(400);
+    expect(upstream).not.toHaveBeenCalled();
+  },
+);
+
+it('forwards only applicant page, limit and status and preserves unknown response JSON', async () => {
+  const body = { message: 'success', data: { unconfirmedApplicants: true } };
+  upstream.mockResolvedValueOnce(Response.json(body));
+  const result = await handleGetJobs(
+    request('?page=2&limit=20&status=accepted&search=ignored'),
+    'session-token',
+    'applicants',
+    'sample-job',
+  );
+  expect(result.status).toBe(200);
+  expect(await result.json()).toEqual(body);
+  expect(String(upstream.mock.calls[0]?.[0])).toBe(
+    'https://backend.example.invalid/api/v1/admin/jobs/sample-job/applicants?page=2&limit=20&status=accepted',
+  );
+});
+it('rejects invalid applicant filters before dispatch', async () => {
+  expect(
+    (
+      await handleGetJobs(
+        request('?page=0'),
+        'session-token',
+        'applicants',
+        'sample-job',
+      )
+    ).status,
+  ).toBe(400);
+  expect(upstream).not.toHaveBeenCalled();
+});

@@ -20,7 +20,7 @@ export function JobWorkspace({
     pathname === JOB_ROUTES.tab(detail.job.id, 'payments');
   const applicants = pathname === JOB_ROUTES.tab(detail.job.id, 'applicants');
   return (
-    <div className="min-w-0">
+    <div key={pathname} className="overview-enter min-w-0">
       <h1 className="sr-only">
         {detail.job.title} —{' '}
         {financial

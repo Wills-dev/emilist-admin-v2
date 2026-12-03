@@ -562,3 +562,50 @@ passed through without schema rejection and held in TanStack Query. Card values 
 `data.changes` entry’s `percentageChange`, independently of its period counts.
 Zero totals and percentage changes are preserved; missing values show —.
 Increases in returns/cancellations are red; decreases are green. Loading skeletons and retry are implemented.
+
+### Job summary integration
+
+Signed-in `/jobs` requests `GET /admin/jobs/summary` through the same-origin
+`/api/admin/jobs/summary` handler, sharing the jobs session transport and API base
+URL. No query filters are forwarded because none are supplied for this endpoint.
+The five summary cards have matching loading skeletons, independent retry, and
+background-refresh feedback. Response JSON is preserved without schema rejection
+and cached by TanStack Query; card totals map `data.active`, `applicants`, `overdue`, `paused`, and `completed`.
+`data.total` counts all jobs and is not used as the active total. Missing fields show —,
+and zero totals are preserved. Anonymous fixture metrics retain their existing behavior.
+
+Live job row dropdowns offer View plus disabled status-dependent mutations:
+pending offers List/Cancel, listed offers Delist/Cancel, other nonterminal statuses
+offer Cancel, and cancelled/completed jobs offer only View. View and job titles navigate to `/jobs/[jobId]`. The live detail page requests
+`GET /admin/jobs/{jobId}/details` through the same-origin authenticated handler.
+It uses the reference layout, shape-matched skeletons, retry, and the supplied
+detail response mapping described below. Missing fields remain unavailable. Confirmed list fields may be reused
+from this provider’s query cache on navigation; direct refresh never fetches the
+jobs list as a fallback. Other job tabs show unavailable states until their
+endpoints are supplied. Fixture reference screens remain independent.
+Mutation endpoints are not supplied; no changes or success feedback are simulated.
+
+### Live job details and applicants
+
+Job Details maps the supplied direct `data` object: owner, accepted application’s
+expert, display budget, nullable duration, address, experience level, description,
+applicant count, and milestone timeframes, amounts, status and payment status.
+Available actions determine visible disabled buttons; mutations remain unconnected.
+Review references do not establish a rating. Empty job media and file arrays stay
+empty; populated job image/file item formats remain unconfirmed. Product and job
+galleries reuse the shared RemoteImageGallery and public upload URL allowlist.
+
+The Applicants tab calls `GET /admin/jobs/{jobId}/applicants` through the existing
+session transport. Only page, limit and status are forwarded; filters live in the
+URL and status/limit changes reset pagination. JSON passes through without schema
+rejection. Applicant cards, ratings, business galleries, hired identity and pagination map
+the supplied `data.applications` response. Selection lives in the `applicant` URL
+parameter. The tabs toolbar contains the search bar and collapsible filters; search
+filters only the current loaded page without forwarding an unsupported parameter. Each job tab has its own layout-shaped
+route-loading skeleton; Applicants also uses its skeleton during the initial query.
+Invoices and Payments remain unconnected, without simulated loading or data.
+
+Job tab transitions reuse the shared entrance animation and respect reduced motion.
+Applicant counts use singular/plural labels; live Pause buttons use the existing
+reference green styling. Unsupplied experience years, completed-job counts, verified
+status, and online presence are not inferred from the applicant response.

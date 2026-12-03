@@ -1,7 +1,10 @@
 import 'server-only';
 import type { NextRequest } from 'next/server';
 import { getAuthServerEnv } from '@/config/authServerEnv';
-import { jobsFiltersSchema } from '@/features/jobs/schemas/jobsApiSchemas';
+import {
+  jobsFiltersSchema,
+  jobApplicantsFiltersSchema,
+} from '@/features/jobs/schemas/jobsApiSchemas';
 
 function json(body: unknown, status = 200) {
   return Response.json(body, {
@@ -10,12 +13,32 @@ function json(body: unknown, status = 200) {
   });
 }
 
-export async function handleGetJobs(request: NextRequest, token?: string) {
+export async function handleGetJobs(
+  request: NextRequest,
+  token?: string,
+  scope: 'list' | 'summary' | 'details' | 'applicants' = 'list',
+  jobId?: string,
+) {
   if (!token || token.length > 3500 || /\s/.test(token))
     return json({ message: 'Authentication required.' }, 401);
-  const filters = jobsFiltersSchema.safeParse(
-    Object.fromEntries(request.nextUrl.searchParams),
-  );
+  if (
+    (scope === 'details' || scope === 'applicants') &&
+    (!jobId ||
+      jobId.length > 200 ||
+      ['.', '..'].includes(jobId) ||
+      /[/\\]/.test(jobId))
+  )
+    return json({ message: 'Invalid job identifier.' }, 400);
+  const filters =
+    scope === 'applicants'
+      ? jobApplicantsFiltersSchema.safeParse(
+          Object.fromEntries(request.nextUrl.searchParams),
+        )
+      : scope !== 'list'
+        ? { success: true as const, data: {} }
+        : jobsFiltersSchema.safeParse(
+            Object.fromEntries(request.nextUrl.searchParams),
+          );
   if (!filters.success) return json({ message: 'Invalid jobs filters.' }, 400);
   let settings: ReturnType<typeof getAuthServerEnv>;
   try {
@@ -23,7 +46,9 @@ export async function handleGetJobs(request: NextRequest, token?: string) {
   } catch {
     return json({ message: 'Jobs API is not configured.' }, 503);
   }
-  const url = new URL(`${settings.apiUrl.replace(/\/$/, '')}/admin/jobs`);
+  const url = new URL(
+    `${settings.apiUrl.replace(/\/$/, '')}/admin/jobs${scope === 'summary' ? '/summary' : scope === 'details' || scope === 'applicants' ? `/${encodeURIComponent(jobId!)}/${scope}` : ''}`,
+  );
   for (const [key, value] of Object.entries(filters.data)) {
     if (value !== '') url.searchParams.set(key, String(value));
   }

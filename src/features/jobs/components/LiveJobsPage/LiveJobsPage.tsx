@@ -1,5 +1,12 @@
 'use client';
 import Link from 'next/link';
+import { CUSTOMER_ROUTES } from '@/constants/routes';
+import { LiveJobActions } from '@/features/jobs/components/LiveJobActions/LiveJobActions';
+import {
+  formatJobBudget,
+  formatJobDate,
+} from '@/features/jobs/helpers/formatJobPresentation';
+import { JobSummary } from '@/features/jobs/components/JobSummary/JobSummary';
 import { BriefcaseBusiness } from 'lucide-react';
 import { Button } from '@/components/ui/Button/Button';
 import { JobsSkeleton } from '@/features/jobs/components/JobsSkeleton/JobsSkeleton';
@@ -23,10 +30,7 @@ const columns: DataTableColumn<LiveJobRow>[] = [
     header: 'Date Created',
     cell: (row) =>
       row.createdAt ? (
-        new Intl.DateTimeFormat('en-GB', {
-          timeZone: 'UTC',
-          dateStyle: 'medium',
-        }).format(new Date(row.createdAt))
+        formatJobDate(row.createdAt)
       ) : (
         <span aria-label="Unavailable">—</span>
       ),
@@ -43,9 +47,24 @@ const columns: DataTableColumn<LiveJobRow>[] = [
   {
     id: 'title',
     header: 'Job Title',
-    cell: (row) => row.title ?? 'Unavailable',
+    cell: (row) =>
+      row.title ? <LiveJobActions job={row} variant="title" /> : 'Unavailable',
   },
-  { id: 'poster', header: 'Posted By', cell: (row) => row.postedBy ?? '—' },
+  {
+    id: 'poster',
+    header: 'Posted By',
+    cell: (row) =>
+      row.postedById ? (
+        <Link
+          href={CUSTOMER_ROUTES.details(row.postedById)}
+          className="rounded underline underline-offset-2 hover:text-emerald-700 focus-visible:outline-2 focus-visible:outline-emerald-600"
+        >
+          {row.postedBy ?? 'View poster'}
+        </Link>
+      ) : (
+        (row.postedBy ?? '—')
+      ),
+  },
   {
     id: 'duration',
     header: 'Job Duration',
@@ -54,19 +73,7 @@ const columns: DataTableColumn<LiveJobRow>[] = [
   {
     id: 'budget',
     header: 'Job Budget',
-    cell: (row) =>
-      row.budget === undefined
-        ? '—'
-        : new Intl.NumberFormat(
-            'en-NG',
-            row.currency && /^[A-Z]{3}$/.test(row.currency)
-              ? {
-                  style: 'currency',
-                  currency: row.currency,
-                  maximumFractionDigits: 2,
-                }
-              : {},
-          ).format(row.budget),
+    cell: formatJobBudget,
   },
   {
     id: 'applicants',
@@ -79,6 +86,11 @@ const columns: DataTableColumn<LiveJobRow>[] = [
     header: 'Job Status',
     cell: (row) => (row.status ? <JobStatusBadge status={row.status} /> : '—'),
   },
+  {
+    id: 'actions',
+    header: 'Actions',
+    cell: (row) => <LiveJobActions job={row} />,
+  },
 ];
 
 export function LiveJobsPage() {
@@ -89,6 +101,7 @@ export function LiveJobsPage() {
   return (
     <div className="space-y-4">
       <h1 className="text-lg font-semibold">Jobs</h1>
+      <JobSummary />
       <TableToolbar
         label="Job count"
         icon={BriefcaseBusiness}

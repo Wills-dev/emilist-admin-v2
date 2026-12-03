@@ -14,14 +14,17 @@ export function JobsSkeleton({ tableOnly = false }: { tableOnly?: boolean }) {
         </>
       )}
       <div className="space-y-2 bg-white p-3">
-        <div className="grid grid-cols-9 gap-3 py-4">
-          {Array.from({ length: 9 }, (_, index) => (
+        <div className="grid grid-cols-10 gap-3 py-4">
+          {Array.from({ length: 10 }, (_, index) => (
             <Skeleton key={index} className="h-4" />
           ))}
         </div>
         {Array.from({ length: 10 }, (_, index) => (
-          <div key={index} className="grid h-16 grid-cols-9 items-center gap-3">
-            {Array.from({ length: 9 }, (_, cell) => (
+          <div
+            key={index}
+            className="grid h-16 grid-cols-10 items-center gap-3"
+          >
+            {Array.from({ length: 10 }, (_, cell) => (
               <Skeleton key={cell} className="h-4" />
             ))}
           </div>
