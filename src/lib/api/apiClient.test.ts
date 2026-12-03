@@ -4,7 +4,7 @@ beforeEach(() => {
   vi.resetModules();
 });
 
-it('allows product details reads but blocks unconfirmed product mutations', async () => {
+it('allows confirmed details reads but blocks unconfirmed mutations', async () => {
   const { apiClient } = await import('./apiClient');
   const adapter = vi.fn().mockResolvedValue({
     data: {},
@@ -30,11 +30,20 @@ it('allows product details reads but blocks unconfirmed product mutations', asyn
       { adapter },
     ),
   ).rejects.toMatchObject({ code: 'configuration' });
-  expect(adapter).toHaveBeenCalledTimes(1);
+  await apiClient.get('/api/admin/jobs/sample/details', { adapter });
+  await expect(
+    apiClient.post('/api/admin/jobs/sample/details', {}, { adapter }),
+  ).rejects.toMatchObject({ code: 'configuration' });
+  await apiClient.get('/api/admin/jobs/sample/applicants', { adapter });
+  await expect(
+    apiClient.post('/api/admin/jobs/sample/applicants', {}, { adapter }),
+  ).rejects.toMatchObject({ code: 'configuration' });
+  expect(adapter).toHaveBeenCalledTimes(3);
 });
 
 it.each([
   '/api/admin/jobs',
+  '/api/admin/jobs/summary',
   '/api/admin/materials/products',
   '/api/admin/materials/summary',
 ])('allows only the exact same-origin collection GET %s', async (endpoint) => {

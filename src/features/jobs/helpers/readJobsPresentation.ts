@@ -49,6 +49,7 @@ export function readJobsPresentation(body: unknown) {
           [text(poster?.firstName), text(poster?.lastName)]
             .filter(Boolean)
             .join(' ') || text(poster?.uniqueId),
+        postedById: text(poster?._id),
         duration: collectionText(row, 'duration'),
         budget: number(row.value.budget),
         currency: collectionText(row, 'currency'),

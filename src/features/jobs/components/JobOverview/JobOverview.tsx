@@ -63,7 +63,9 @@ export function JobOverview({ detail }: { detail: JobDetail }) {
           <div className="flex items-center gap-1">
             <Users className="size-3 text-neutral-500" />
             <dt className="sr-only">Applicants</dt>
-            <dd>{job.applicants} applicants</dd>
+            <dd>
+              {job.applicants} applicant{job.applicants === 1 ? '' : 's'}
+            </dd>
           </div>
         </dl>
         <ProfileSummaryCard

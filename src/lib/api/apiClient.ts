@@ -29,7 +29,11 @@ apiClient.interceptors.request.use((config) => {
   const jobsRequest =
     !config.baseURL &&
     config.method === 'get' &&
-    config.url === '/api/admin/jobs';
+    (config.url === '/api/admin/jobs' ||
+      config.url === '/api/admin/jobs/summary' ||
+      /^\/api\/admin\/jobs\/[^/?#]+\/(?:details|applicants)$/.test(
+        config.url ?? '',
+      ));
   const materialProductsRequest =
     !config.baseURL &&
     config.method === 'get' &&

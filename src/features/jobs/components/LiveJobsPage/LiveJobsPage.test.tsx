@@ -1,3 +1,6 @@
+vi.mock('@/features/jobs/components/JobSummary/JobSummary', () => ({
+  JobSummary: () => null,
+}));
 import { render, screen } from '@testing-library/react';
 import { expect, it, vi } from 'vitest';
 import { LiveJobsPage } from './LiveJobsPage';
@@ -57,4 +60,33 @@ it('renders an unavailable date without crashing when it is absent', () => {
   render(<LiveJobsPage />);
   expect(screen.getByText('Example Jobs')).toBeInTheDocument();
   expect(screen.getByLabelText('Unavailable')).toBeInTheDocument();
+});
+
+it('links the supplied poster identity and makes the job title interactive', () => {
+  state.query = {
+    data: {
+      data: {
+        jobs: [
+          {
+            id: 'sample-job',
+            title: 'Sample installation',
+            postedBy: {
+              _id: 'sample-poster',
+              firstName: 'Sample',
+              lastName: 'Poster',
+            },
+            status: 'pending',
+          },
+        ],
+      },
+    },
+  };
+  render(<LiveJobsPage />);
+  expect(screen.getByRole('link', { name: 'Sample Poster' })).toHaveAttribute(
+    'href',
+    '/customers/sample-poster',
+  );
+  expect(
+    screen.getByRole('link', { name: 'Sample installation' }),
+  ).toHaveAttribute('href', '/jobs/sample-job');
 });

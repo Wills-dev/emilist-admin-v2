@@ -16,6 +16,7 @@ export function TableToolbar({
   icon: Icon = UsersRound,
   filterControls,
   filterLabel = 'Status',
+  searchPlaceholder = 'Search name, ID, email, username',
 }: {
   label: string;
   count: string | number;
@@ -29,6 +30,7 @@ export function TableToolbar({
   icon?: LucideIcon;
   filterControls?: ReactNode;
   filterLabel?: string;
+  searchPlaceholder?: string;
 }) {
   const [filterOpen, setFilterOpen] = useState(false);
   return (
@@ -60,7 +62,7 @@ export function TableToolbar({
               maxLength={200}
               value={search}
               onChange={(event) => onSearch(event.target.value)}
-              placeholder="Search name, ID, email, username"
+              placeholder={searchPlaceholder}
               className="h-9 rounded-lg border-slate-100 bg-white pl-7 text-[10px]"
             />
           </div>
