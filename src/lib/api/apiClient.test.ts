@@ -38,7 +38,11 @@ it('allows confirmed details reads but blocks unconfirmed mutations', async () =
   await expect(
     apiClient.post('/api/admin/jobs/sample/applicants', {}, { adapter }),
   ).rejects.toMatchObject({ code: 'configuration' });
-  expect(adapter).toHaveBeenCalledTimes(3);
+  await apiClient.get('/api/admin/jobs/sample/invoices', { adapter });
+  await expect(
+    apiClient.post('/api/admin/jobs/sample/invoices', {}, { adapter }),
+  ).rejects.toMatchObject({ code: 'configuration' });
+  expect(adapter).toHaveBeenCalledTimes(4);
 });
 
 it.each([

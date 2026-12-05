@@ -16,13 +16,13 @@ function json(body: unknown, status = 200) {
 export async function handleGetJobs(
   request: NextRequest,
   token?: string,
-  scope: 'list' | 'summary' | 'details' | 'applicants' = 'list',
+  scope: 'list' | 'summary' | 'details' | 'applicants' | 'invoices' = 'list',
   jobId?: string,
 ) {
   if (!token || token.length > 3500 || /\s/.test(token))
     return json({ message: 'Authentication required.' }, 401);
   if (
-    (scope === 'details' || scope === 'applicants') &&
+    (scope === 'details' || scope === 'applicants' || scope === 'invoices') &&
     (!jobId ||
       jobId.length > 200 ||
       ['.', '..'].includes(jobId) ||
@@ -47,7 +47,7 @@ export async function handleGetJobs(
     return json({ message: 'Jobs API is not configured.' }, 503);
   }
   const url = new URL(
-    `${settings.apiUrl.replace(/\/$/, '')}/admin/jobs${scope === 'summary' ? '/summary' : scope === 'details' || scope === 'applicants' ? `/${encodeURIComponent(jobId!)}/${scope}` : ''}`,
+    `${settings.apiUrl.replace(/\/$/, '')}/admin/jobs${scope === 'summary' ? '/summary' : scope === 'details' || scope === 'applicants' || scope === 'invoices' ? `/${encodeURIComponent(jobId!)}/${scope}` : ''}`,
   );
   for (const [key, value] of Object.entries(filters.data)) {
     if (value !== '') url.searchParams.set(key, String(value));

@@ -1,4 +1,5 @@
 'use client';
+import { LiveJobInvoices } from '@/features/jobs/components/LiveJobInvoices/LiveJobInvoices';
 import Link from 'next/link';
 import {
   ChevronLeft,
@@ -136,6 +137,8 @@ export function LiveJobInfo({
       )}
       {tab === 'applicants' ? (
         <LiveJobApplicants jobId={jobId} />
+      ) : tab === 'invoices' ? (
+        <LiveJobInvoices jobId={jobId} />
       ) : (
         <div className="grid min-w-0 items-start gap-4 min-[80rem]:grid-cols-[minmax(0,1.8fr)_minmax(16rem,1fr)]">
           <div className="min-w-0 space-y-4">

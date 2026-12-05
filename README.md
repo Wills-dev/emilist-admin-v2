@@ -603,9 +603,22 @@ the supplied `data.applications` response. Selection lives in the `applicant` UR
 parameter. The tabs toolbar contains the search bar and collapsible filters; search
 filters only the current loaded page without forwarding an unsupported parameter. Each job tab has its own layout-shaped
 route-loading skeleton; Applicants also uses its skeleton during the initial query.
-Invoices and Payments remain unconnected, without simulated loading or data.
+Invoices are connected as described below; Payments remains unconnected. Neither tab displays fabricated operational data.
 
 Job tab transitions reuse the shared entrance animation and respect reduced motion.
 Applicant counts use singular/plural labels; live Pause buttons use the existing
 reference green styling. Unsupplied experience years, completed-job counts, verified
 status, and online presence are not inferred from the applicant response.
+
+### Live job invoice endpoint
+
+The Invoices tab requests `GET /admin/jobs/{jobId}/invoices` through the same-origin
+session handler and centralized Axios client. No query filters are forwarded.
+TanStack Query caches each job’s invoice response separately and passes cancellation
+through the service. Successful JSON is preserved without response-schema rejection.
+The tab uses its invoice-card skeleton, safe authorization errors, retry, and
+background-refresh feedback. Invoice cards map the supplied `data.invoices` fields; sidebar totals use `data.log`
+and `data.totalPayable`. Null due dates and absent billed-to/paid-date fields remain
+unavailable. Per-invoice totals are not inferred from subtotals. The aggregate
+payable amount has no supplied currency, so it displays as a formatted number.
+Downloads remain disabled without file URLs or a download endpoint.
