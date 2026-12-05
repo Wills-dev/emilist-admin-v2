@@ -177,3 +177,67 @@ it('rejects invalid applicant filters before dispatch', async () => {
   ).toBe(400);
   expect(upstream).not.toHaveBeenCalled();
 });
+
+it('fetches only the supplied invoice path and passes unknown JSON through', async () => {
+  const body = { message: 'success', data: { unknownInvoiceShape: true } };
+  upstream.mockResolvedValueOnce(Response.json(body));
+  const result = await handleGetJobs(
+    request('?page=2&status=ignored'),
+    'session-token',
+    'invoices',
+    'sample job',
+  );
+  expect(result.status).toBe(200);
+  expect(await result.json()).toEqual(body);
+  expect(result.headers.get('cache-control')).toBe('private, no-store');
+  expect(String(upstream.mock.calls[0]?.[0])).toBe(
+    'https://backend.example.invalid/api/v1/admin/jobs/sample%20job/invoices',
+  );
+});
+it('requires authentication for invoices without dispatching anonymous requests', async () => {
+  expect(
+    (await handleGetJobs(request(), undefined, 'invoices', 'sample')).status,
+  ).toBe(401);
+  expect(upstream).not.toHaveBeenCalled();
+});
+it.each(['', '.', '..', 'other/job', 'other\\job'])(
+  'rejects unsafe invoice job identifiers %s',
+  async (id) => {
+    expect(
+      (await handleGetJobs(request(), 'session-token', 'invoices', id)).status,
+    ).toBe(400);
+    expect(upstream).not.toHaveBeenCalled();
+  },
+);
+
+it('fetches the exact payments endpoint without query filters and preserves unknown JSON', async () => {
+  const body = { message: 'success', data: { unknownPaymentShape: true } };
+  upstream.mockResolvedValueOnce(Response.json(body));
+  const result = await handleGetJobs(
+    request('?page=2&search=ignored'),
+    'session-token',
+    'payments',
+    'sample job',
+  );
+  expect(result.status).toBe(200);
+  expect(await result.json()).toEqual(body);
+  expect(result.headers.get('cache-control')).toBe('private, no-store');
+  expect(String(upstream.mock.calls[0]?.[0])).toBe(
+    'https://backend.example.invalid/api/v1/admin/jobs/sample%20job/payments',
+  );
+});
+it('requires a session before dispatching payment requests', async () => {
+  expect(
+    (await handleGetJobs(request(), undefined, 'payments', 'sample')).status,
+  ).toBe(401);
+  expect(upstream).not.toHaveBeenCalled();
+});
+it.each(['', '.', '..', 'other/job', 'other\\job'])(
+  'rejects unsafe payment job identifiers %s',
+  async (id) => {
+    expect(
+      (await handleGetJobs(request(), 'session-token', 'payments', id)).status,
+    ).toBe(400);
+    expect(upstream).not.toHaveBeenCalled();
+  },
+);

@@ -38,7 +38,35 @@ it('allows confirmed details reads but blocks unconfirmed mutations', async () =
   await expect(
     apiClient.post('/api/admin/jobs/sample/applicants', {}, { adapter }),
   ).rejects.toMatchObject({ code: 'configuration' });
-  expect(adapter).toHaveBeenCalledTimes(3);
+  await apiClient.get('/api/admin/jobs/sample/invoices', { adapter });
+  await expect(
+    apiClient.post('/api/admin/jobs/sample/invoices', {}, { adapter }),
+  ).rejects.toMatchObject({ code: 'configuration' });
+  await apiClient.get('/api/admin/jobs/sample/invoices/invoice/download', {
+    adapter,
+  });
+  await expect(
+    apiClient.post(
+      '/api/admin/jobs/sample/invoices/invoice/download',
+      {},
+      { adapter },
+    ),
+  ).rejects.toMatchObject({ code: 'configuration' });
+  await apiClient.get('/api/admin/jobs/sample/payments', { adapter });
+  await expect(
+    apiClient.post('/api/admin/jobs/sample/payments', {}, { adapter }),
+  ).rejects.toMatchObject({ code: 'configuration' });
+  await apiClient.get('/api/admin/jobs/sample/payments/payment/receipt', {
+    adapter,
+  });
+  await expect(
+    apiClient.post(
+      '/api/admin/jobs/sample/payments/payment/receipt',
+      {},
+      { adapter },
+    ),
+  ).rejects.toMatchObject({ code: 'configuration' });
+  expect(adapter).toHaveBeenCalledTimes(7);
 });
 
 it.each([
