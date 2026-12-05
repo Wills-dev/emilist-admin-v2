@@ -31,6 +31,9 @@ apiClient.interceptors.request.use((config) => {
     config.method === 'get' &&
     (config.url === '/api/admin/jobs' ||
       config.url === '/api/admin/jobs/summary' ||
+      /^\/api\/admin\/jobs\/[^/?#]+\/invoices\/[^/?#]+\/download$/.test(
+        config.url ?? '',
+      ) ||
       /^\/api\/admin\/jobs\/[^/?#]+\/(?:details|applicants|invoices)$/.test(
         config.url ?? '',
       ));

@@ -1,5 +1,6 @@
 'use client';
 import Link from 'next/link';
+import { DownloadJobInvoice } from '@/features/jobs/components/DownloadJobInvoice/DownloadJobInvoice';
 import { readJobInvoices } from '@/features/jobs/helpers/readJobInvoices';
 import {
   formatJobBudget,
@@ -78,6 +79,12 @@ export function LiveJobInvoices({ jobId }: { jobId: string }) {
                       currency: invoice.currency,
                     })}
                     status={invoice.status}
+                    downloadControl={
+                      <DownloadJobInvoice
+                        jobId={jobId}
+                        invoiceId={invoice.id}
+                      />
+                    }
                   />
                 ))}
               </div>

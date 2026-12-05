@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { ReceiptText } from 'lucide-react';
 import { StatusBadge } from '@/components/ui/StatusBadge/StatusBadge';
@@ -14,6 +15,7 @@ export function JobInvoicePresentation({
   total,
   currency,
   status,
+  downloadControl,
 }: {
   title: string;
   number?: string;
@@ -27,6 +29,7 @@ export function JobInvoicePresentation({
   total?: string;
   currency?: string;
   status?: string;
+  downloadControl?: ReactNode;
 }) {
   const normalized = status?.toLowerCase();
   return (
@@ -105,15 +108,17 @@ export function JobInvoicePresentation({
           )}
         </dl>
       </div>
-      <button
-        type="button"
-        disabled
-        title="Invoice files and backend downloads are unavailable"
-        className="flex w-full items-center justify-center gap-2 rounded-lg bg-white px-3 py-3 text-[10px] disabled:cursor-not-allowed"
-      >
-        <ReceiptText className="size-4 text-neutral-500" />
-        Download Invoice
-      </button>
+      {downloadControl ?? (
+        <button
+          type="button"
+          disabled
+          title="Invoice files and backend downloads are unavailable"
+          className="flex w-full items-center justify-center gap-2 rounded-lg bg-white px-3 py-3 text-[10px] disabled:cursor-not-allowed"
+        >
+          <ReceiptText className="size-4 text-neutral-500" />
+          Download Invoice
+        </button>
+      )}
     </article>
   );
 }

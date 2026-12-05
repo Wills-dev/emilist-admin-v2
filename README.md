@@ -621,4 +621,15 @@ background-refresh feedback. Invoice cards map the supplied `data.invoices` fiel
 and `data.totalPayable`. Null due dates and absent billed-to/paid-date fields remain
 unavailable. Per-invoice totals are not inferred from subtotals. The aggregate
 payable amount has no supplied currency, so it displays as a formatted number.
-Downloads remain disabled without file URLs or a download endpoint.
+Live invoice downloads use the supplied PDF endpoint described below; fixture downloads remain disabled.
+
+### Job invoice PDF downloads
+
+Live invoice cards request `GET /admin/jobs/{jobId}/invoices/{invoiceId}/download`
+through a same-origin authenticated streaming handler. The existing API base URL,
+session token, bounded timeout and cancellation apply. Only GET is enabled; upstream
+authorization remains authoritative. The handler uses private no-store PDF attachment
+headers and a sanitized filename, without forwarding backend cookies or error details.
+The browser checks the PDF signature before starting a Blob download and revokes its
+object URL afterward. Buttons show Downloading, prevent duplicate clicks, and give
+safe error feedback. Downloads do not retry automatically or simulate saved state.

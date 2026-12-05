@@ -81,7 +81,7 @@ test('invoices use their own endpoint, skeleton and retry without unrelated requ
   );
   await expect(
     page.getByRole('button', { name: 'Download Invoice' }),
-  ).toBeDisabled();
+  ).toBeEnabled();
   await page.reload();
   await expect(
     page.getByRole('article', { name: 'Invoice 1', exact: true }),
