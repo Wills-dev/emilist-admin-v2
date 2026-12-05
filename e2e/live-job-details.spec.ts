@@ -56,6 +56,11 @@ test('job info uses its detail endpoint on navigation and refresh without a list
       json: { message: 'success', data: { unknownInvoices: true } },
     }),
   );
+  await page.route('**/api/admin/jobs/sample-live-job/payments', (route) =>
+    route.fulfill({
+      json: { message: 'success', data: { unknownPayments: true } },
+    }),
+  );
   let release: () => void = () => {};
   const pending = new Promise<void>((resolve) => {
     release = resolve;

@@ -52,7 +52,21 @@ it('allows confirmed details reads but blocks unconfirmed mutations', async () =
       { adapter },
     ),
   ).rejects.toMatchObject({ code: 'configuration' });
-  expect(adapter).toHaveBeenCalledTimes(5);
+  await apiClient.get('/api/admin/jobs/sample/payments', { adapter });
+  await expect(
+    apiClient.post('/api/admin/jobs/sample/payments', {}, { adapter }),
+  ).rejects.toMatchObject({ code: 'configuration' });
+  await apiClient.get('/api/admin/jobs/sample/payments/payment/receipt', {
+    adapter,
+  });
+  await expect(
+    apiClient.post(
+      '/api/admin/jobs/sample/payments/payment/receipt',
+      {},
+      { adapter },
+    ),
+  ).rejects.toMatchObject({ code: 'configuration' });
+  expect(adapter).toHaveBeenCalledTimes(7);
 });
 
 it.each([

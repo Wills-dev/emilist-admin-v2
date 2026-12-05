@@ -1,4 +1,5 @@
 'use client';
+import { LiveJobPayments } from '@/features/jobs/components/LiveJobPayments/LiveJobPayments';
 import { LiveJobInvoices } from '@/features/jobs/components/LiveJobInvoices/LiveJobInvoices';
 import Link from 'next/link';
 import {
@@ -18,7 +19,6 @@ import { JobDetailSkeleton } from '@/features/jobs/components/JobDetailSkeleton/
 import { JobStatusBadge } from '@/features/jobs/components/JobStatusBadge/JobStatusBadge';
 import { ProfileSummaryCard } from '@/components/molecules/ProfileSummaryCard/ProfileSummaryCard';
 import { CopyValue } from '@/components/molecules/CopyValue/CopyValue';
-import { EmptyState } from '@/components/molecules/EmptyState/EmptyState';
 import { Button } from '@/components/ui/Button/Button';
 import { useGetJobDetails } from '@/features/jobs/hooks/useGetJobDetails/useGetJobDetails';
 import {
@@ -139,125 +139,118 @@ export function LiveJobInfo({
         <LiveJobApplicants jobId={jobId} />
       ) : tab === 'invoices' ? (
         <LiveJobInvoices jobId={jobId} />
+      ) : tab === 'payments' ? (
+        <LiveJobPayments jobId={jobId} />
       ) : (
         <div className="grid min-w-0 items-start gap-4 min-[80rem]:grid-cols-[minmax(0,1.8fr)_minmax(16rem,1fr)]">
           <div className="min-w-0 space-y-4">
             <div className="rounded-xl bg-white p-3">
               <JobTabs jobId={jobId} />
             </div>
-            {tab !== 'details' ? (
-              <div className="rounded-xl bg-white p-6">
-                <EmptyState
-                  title={`${tab.charAt(0).toUpperCase()}${tab.slice(1)} unavailable`}
-                  description="This job section is not connected yet."
+            <article className="min-w-0 space-y-4 rounded-xl bg-white p-4">
+              <header className="flex flex-wrap justify-between gap-3 border-b border-slate-100 pb-4">
+                <div className="min-w-0">
+                  <p className="text-[10px] text-neutral-500 italic">
+                    {job?.createdAt
+                      ? `Listed on ${formatJobDate(job.createdAt)}`
+                      : 'Listing date unavailable'}
+                  </p>
+                  <h1 className="mt-2 text-lg font-semibold">
+                    {job?.title ?? 'Job Details'}
+                  </h1>
+                  <div className="mt-2 text-xs break-all text-neutral-500">
+                    Job ID: <CopyValue value={jobId} label="job ID" />
+                  </div>
+                </div>
+                <div className="text-right">
+                  {job?.status && <JobStatusBadge status={job.status} />}
+                  <p className="mt-2 text-xs text-neutral-500">
+                    budget starts from{' '}
+                    <strong className="text-emerald-600">
+                      {job ? formatJobBudget(job) : '—'}
+                    </strong>
+                  </p>
+                </div>
+              </header>
+              <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-4">
+                <dl className="grid gap-3 rounded-lg border border-slate-100 p-3 text-xs sm:grid-cols-2">
+                  {attributes.map(({ label, value, icon: Icon }) => (
+                    <div key={label} className="flex items-center gap-2">
+                      <Icon className="size-3 text-neutral-500" />
+                      <dt className="sr-only">{label}</dt>
+                      <dd>{value}</dd>
+                    </div>
+                  ))}
+                </dl>
+                <ProfileSummaryCard
+                  name={job?.postedBy ?? 'Owner unavailable'}
+                  initials={initials}
+                  username={detail?.ownerUsername}
+                  avatarSrc={
+                    detail?.ownerImage &&
+                    isPublicUploadImageUrl(detail.ownerImage)
+                      ? detail.ownerImage
+                      : undefined
+                  }
+                  role="Job Owner"
+                  showRating={false}
+                  nameAsLink
+                  href={
+                    job?.postedById
+                      ? CUSTOMER_ROUTES.details(job.postedById)
+                      : undefined
+                  }
                 />
               </div>
-            ) : (
-              <article className="min-w-0 space-y-4 rounded-xl bg-white p-4">
-                <header className="flex flex-wrap justify-between gap-3 border-b border-slate-100 pb-4">
-                  <div className="min-w-0">
-                    <p className="text-[10px] text-neutral-500 italic">
-                      {job?.createdAt
-                        ? `Listed on ${formatJobDate(job.createdAt)}`
-                        : 'Listing date unavailable'}
-                    </p>
-                    <h1 className="mt-2 text-lg font-semibold">
-                      {job?.title ?? 'Job Details'}
-                    </h1>
-                    <div className="mt-2 text-xs break-all text-neutral-500">
-                      Job ID: <CopyValue value={jobId} label="job ID" />
-                    </div>
-                  </div>
-                  <div className="text-right">
-                    {job?.status && <JobStatusBadge status={job.status} />}
-                    <p className="mt-2 text-xs text-neutral-500">
-                      budget starts from{' '}
-                      <strong className="text-emerald-600">
-                        {job ? formatJobBudget(job) : '—'}
-                      </strong>
-                    </p>
-                  </div>
-                </header>
-                <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-4">
-                  <dl className="grid gap-3 rounded-lg border border-slate-100 p-3 text-xs sm:grid-cols-2">
-                    {attributes.map(({ label, value, icon: Icon }) => (
-                      <div key={label} className="flex items-center gap-2">
-                        <Icon className="size-3 text-neutral-500" />
-                        <dt className="sr-only">{label}</dt>
-                        <dd>{value}</dd>
-                      </div>
-                    ))}
-                  </dl>
-                  <ProfileSummaryCard
-                    name={job?.postedBy ?? 'Owner unavailable'}
-                    initials={initials}
-                    username={detail?.ownerUsername}
-                    avatarSrc={
-                      detail?.ownerImage &&
-                      isPublicUploadImageUrl(detail.ownerImage)
-                        ? detail.ownerImage
-                        : undefined
-                    }
-                    role="Job Owner"
-                    showRating={false}
-                    nameAsLink
-                    href={
-                      job?.postedById
-                        ? CUSTOMER_ROUTES.details(job.postedById)
-                        : undefined
-                    }
-                  />
-                </div>
-                <section aria-label="Job media">
-                  <RemoteImageGallery
-                    label="Job"
-                    name={job?.title ?? 'Job'}
-                    images={[]}
-                    emptyNotice={
-                      detail?.mediaEmpty
-                        ? 'No job images supplied'
-                        : 'Images unavailable'
-                    }
-                    attachmentsNotice={
-                      detail?.filesEmpty
-                        ? 'No attachments supplied.'
-                        : 'Attachments unavailable.'
-                    }
-                  />
-                </section>
-                <section
-                  aria-label="Job expert"
-                  className="border-b border-slate-100 pb-4"
-                >
-                  <ProfileSummaryCard
-                    name={
-                      detail?.expertName ?? job?.expert ?? 'Expert unavailable'
-                    }
-                    initials={job?.expert?.slice(0, 2).toUpperCase() ?? '—'}
-                    username={detail?.expertUsername}
-                    nameAsLink
-                    href={
-                      detail?.expertUserId
-                        ? CUSTOMER_ROUTES.details(detail.expertUserId)
-                        : undefined
-                    }
-                    role="Expert"
-                    showRating={false}
-                  />
-                </section>
-                <section
-                  aria-label="Job description"
-                  className="space-y-4 rounded-lg bg-neutral-50 p-4 text-xs leading-5 text-neutral-500"
-                >
-                  <h2 className="w-fit rounded-full bg-white px-3 py-1 text-slate-950">
-                    Job Description
-                  </h2>
-                  <p className="whitespace-pre-line">
-                    {detail?.description ?? 'Description unavailable.'}
-                  </p>
-                </section>
-              </article>
-            )}
+              <section aria-label="Job media">
+                <RemoteImageGallery
+                  label="Job"
+                  name={job?.title ?? 'Job'}
+                  images={[]}
+                  emptyNotice={
+                    detail?.mediaEmpty
+                      ? 'No job images supplied'
+                      : 'Images unavailable'
+                  }
+                  attachmentsNotice={
+                    detail?.filesEmpty
+                      ? 'No attachments supplied.'
+                      : 'Attachments unavailable.'
+                  }
+                />
+              </section>
+              <section
+                aria-label="Job expert"
+                className="border-b border-slate-100 pb-4"
+              >
+                <ProfileSummaryCard
+                  name={
+                    detail?.expertName ?? job?.expert ?? 'Expert unavailable'
+                  }
+                  initials={job?.expert?.slice(0, 2).toUpperCase() ?? '—'}
+                  username={detail?.expertUsername}
+                  nameAsLink
+                  href={
+                    detail?.expertUserId
+                      ? CUSTOMER_ROUTES.details(detail.expertUserId)
+                      : undefined
+                  }
+                  role="Expert"
+                  showRating={false}
+                />
+              </section>
+              <section
+                aria-label="Job description"
+                className="space-y-4 rounded-lg bg-neutral-50 p-4 text-xs leading-5 text-neutral-500"
+              >
+                <h2 className="w-fit rounded-full bg-white px-3 py-1 text-slate-950">
+                  Job Description
+                </h2>
+                <p className="whitespace-pre-line">
+                  {detail?.description ?? 'Description unavailable.'}
+                </p>
+              </section>
+            </article>
           </div>
           {tab === 'details' && (
             <LiveJobMilestones milestones={detail?.milestones} />

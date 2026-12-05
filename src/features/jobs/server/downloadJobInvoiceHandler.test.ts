@@ -103,3 +103,55 @@ it.each([401, 403, 404])(
     });
   },
 );
+
+it('streams a receipt from only the supplied payment receipt endpoint', async () => {
+  const { handleDownloadJobDocument } =
+    await import('./downloadJobDocumentHandler');
+  upstream.mockResolvedValueOnce(
+    new Response('%PDF-1.4\n%%EOF', {
+      headers: { 'Content-Type': 'application/pdf' },
+    }),
+  );
+  const result = await handleDownloadJobDocument(
+    request(),
+    'session-token',
+    'sample job',
+    'sample payment',
+    'receipt',
+  );
+  expect(result.status).toBe(200);
+  expect(upstream.mock.calls[0]?.[0]).toBe(
+    'https://backend.example.invalid/api/v1/admin/jobs/sample%20job/payments/sample%20payment/receipt',
+  );
+  expect(result.headers.get('content-disposition')).toBe(
+    'attachment; filename="receipt-sample_payment.pdf"',
+  );
+  expect(await result.text()).toBe('%PDF-1.4\n%%EOF');
+});
+it('requires authentication and valid receipt identifiers before dispatch', async () => {
+  const { handleDownloadJobDocument } =
+    await import('./downloadJobDocumentHandler');
+  expect(
+    (
+      await handleDownloadJobDocument(
+        request(),
+        undefined,
+        'job',
+        'payment',
+        'receipt',
+      )
+    ).status,
+  ).toBe(401);
+  expect(
+    (
+      await handleDownloadJobDocument(
+        request(),
+        'token',
+        'job',
+        '../payment',
+        'receipt',
+      )
+    ).status,
+  ).toBe(400);
+  expect(upstream).not.toHaveBeenCalled();
+});

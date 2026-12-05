@@ -603,7 +603,7 @@ the supplied `data.applications` response. Selection lives in the `applicant` UR
 parameter. The tabs toolbar contains the search bar and collapsible filters; search
 filters only the current loaded page without forwarding an unsupported parameter. Each job tab has its own layout-shaped
 route-loading skeleton; Applicants also uses its skeleton during the initial query.
-Invoices are connected as described below; Payments remains unconnected. Neither tab displays fabricated operational data.
+Invoices and Payments are connected as described below. Neither tab displays fabricated operational data.
 
 Job tab transitions reuse the shared entrance animation and respect reduced motion.
 Applicant counts use singular/plural labels; live Pause buttons use the existing
@@ -633,3 +633,22 @@ headers and a sanitized filename, without forwarding backend cookies or error de
 The browser checks the PDF signature before starting a Blob download and revokes its
 object URL afterward. Buttons show Downloading, prevent duplicate clicks, and give
 safe error feedback. Downloads do not retry automatically or simulate saved state.
+
+### Live job payments endpoint
+
+The Payments tab requests `GET /admin/jobs/{jobId}/payments` through the same-origin
+session handler and centralized Axios client. No unsupported query filters are
+forwarded. TanStack Query owns per-job caching, cancellation, and refresh. Successful
+JSON is preserved without response-schema rejection. The payment-summary/table
+skeleton matches the tab, with localized retry and authorization feedback. Payment rows map the supplied `data.payments` array, including recipient, currency,
+status, and nullable reference. Completed/upcoming values use their supplied totals;
+zeroes remain visible. Summary currency is displayed only when all returned rows
+share one valid currency. Payment-log counts come directly from `data.log`;
+unsupplied part-payment and total-payable values are not invented.
+
+Payment receipt buttons request the supplied
+`GET /admin/jobs/{jobId}/payments/{paymentId}/receipt` PDF endpoint. Invoice and
+receipt downloads share the authenticated streaming handler, Blob/PDF validation,
+sanitary filenames, pending/cancellation behavior, and error feedback. Receipts
+download as `receipt-{paymentId}.pdf` and can be opened for printing. No payment
+mutation, browser print popup, or successful payment state is simulated.
