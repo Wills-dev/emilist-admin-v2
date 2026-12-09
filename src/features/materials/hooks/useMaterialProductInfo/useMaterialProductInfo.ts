@@ -35,7 +35,7 @@ export function useMaterialProductInfo(productId: string) {
   });
   const product = readMaterialProductDetails(query.data, productId);
   function setSearch(value: string) {
-    const next = new URLSearchParams(params.toString());
+    const next = new URLSearchParams(window.location.search);
     if (value) next.set('search', value);
     else next.delete('search');
     next.delete('page');
@@ -46,7 +46,7 @@ export function useMaterialProductInfo(productId: string) {
     );
   }
   function setPage(page: number) {
-    const next = new URLSearchParams(params.toString());
+    const next = new URLSearchParams(window.location.search);
     next.set('page', String(page));
     window.history.replaceState(null, '', `${pathname}?${next}`);
   }

@@ -67,6 +67,10 @@ it('passes comment search to the server-query control', () => {
   fireEvent.change(screen.getByRole('textbox', { name: 'Search comments' }), {
     target: { value: 'quality' },
   });
+  expect(state.setSearch).not.toHaveBeenCalled();
+  fireEvent.keyDown(screen.getByRole('textbox', { name: 'Search comments' }), {
+    key: 'Enter',
+  });
   expect(state.setSearch).toHaveBeenCalledWith('quality');
 });
 

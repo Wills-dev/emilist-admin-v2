@@ -29,7 +29,7 @@ export function useGetMaterialProducts() {
       ['network', 'timeout'].includes(error.code),
   });
   function update(values: Partial<MaterialProductsFilters>) {
-    const next = new URLSearchParams(params.toString());
+    const next = new URLSearchParams(window.location.search);
     for (const [key, value] of Object.entries(values)) {
       if (value === '' || value === 'all') next.delete(key);
       else next.set(key, String(value));

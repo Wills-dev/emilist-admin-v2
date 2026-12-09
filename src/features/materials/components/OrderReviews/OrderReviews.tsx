@@ -1,5 +1,6 @@
 'use client';
-import { Search, Star, ThumbsUp, ThumbsDown } from 'lucide-react';
+import { Star, ThumbsUp, ThumbsDown } from 'lucide-react';
+import { SearchInput } from '@/components/molecules/SearchInput/SearchInput';
 import { EmptyState } from '@/components/molecules/EmptyState/EmptyState';
 import { materialReviewSummary } from '@/features/materials/helpers/materialOrderDetailHelpers';
 import { useOrderPresentation } from '@/features/materials/hooks/useOrderPresentation/useOrderPresentation';
@@ -124,19 +125,14 @@ export function OrderReviews({
                 ? 'COMMENTS'
                 : `${comments.length} COMMENTS`}
         </h2>
-        <div className="relative mt-4 mb-5">
-          <Search className="absolute top-2 left-3 size-4 text-neutral-500" />
-          <input
-            aria-label="Search comments"
-            maxLength={200}
-            value={search ?? table.search}
-            onChange={(event) =>
-              (onSearch ?? table.setSearch)(event.target.value)
-            }
-            placeholder="Search Comments"
-            className="h-8 w-full rounded-full border-0 bg-neutral-100 pr-3 pl-9 text-xs focus-visible:outline-2 focus-visible:outline-emerald-600"
-          />
-        </div>
+        <SearchInput
+          label="Search comments"
+          value={search ?? table.search}
+          onSearch={onSearch ?? table.setSearch}
+          placeholder="Search Comments"
+          className="mt-4 mb-5"
+          inputClassName="h-8 rounded-full border-0 bg-neutral-100 text-xs"
+        />
         {commentsUnavailable ? (
           <EmptyState
             title="Comments unavailable"

@@ -31,7 +31,7 @@ export function useFixtureTable<T>({
   );
   const result = fixturePage(filtered, query.page, pageSize);
   function update(values: { search?: string; status?: string; page?: number }) {
-    const next = new URLSearchParams(params.toString());
+    const next = new URLSearchParams(window.location.search);
     for (const [key, value] of Object.entries(values)) {
       if (
         value === '' ||

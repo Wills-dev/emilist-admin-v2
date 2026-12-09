@@ -32,7 +32,7 @@ export function useGetMaterialSummary() {
     startDate?: string;
     endDate?: string;
   }) {
-    const next = new URLSearchParams(params.toString());
+    const next = new URLSearchParams(window.location.search);
     for (const key of ['range', 'startDate', 'endDate']) next.delete(key);
     for (const [key, value] of Object.entries(values))
       if (value) next.set(key, value);

@@ -91,6 +91,10 @@ test('applicants use their own skeleton, query filters and independent retry', a
     )
     .toBe(true);
   await expect(page).not.toHaveURL(/page=2/);
+  await expect(page).not.toHaveURL(/search=/);
+  await expect(page.getByLabel('Filter by application status')).toHaveValue(
+    'accepted',
+  );
   await page.reload();
   await page.getByRole('button', { name: 'Toggle status filter' }).click();
   await expect(page.getByLabel('Filter by application status')).toHaveValue(

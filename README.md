@@ -141,7 +141,7 @@ The responsive shell retains a fixed header and an independently scrolling conte
 
 `/jobs` provides five job metrics and a nine-row listing with applicant counts, expert references, customer links, status filtering, search, and local pagination. `/materials` provides the Product Catalog; `/materials/orders` provides Orders. Both share five materials metrics, persistent route-based section links, and search, filtering, and pagination. Orders support combined delivery and payment filters.
 
-These screens use typed presentation fixtures in `features/jobs` and `features/materials`, with nine reference records and one explicitly labelled additional sample per collection. Metric totals are design values, not counts of downloaded records. Product image assets are not available; labelled image placeholders are shown. All administrative mutations remain unavailable pending backend contracts. No backend services or endpoints are implemented for these modules.
+These screens use typed presentation fixtures in `features/jobs` and `features/materials`, with nine reference records and one explicitly labelled additional sample per collection. Metric totals are design values, not counts of downloaded records. Product image assets are not available; labelled image placeholders are shown. All administrative mutations remain unavailable pending backend contracts. Authenticated jobs and materials reads are documented in the integration sections below; unsupported operations remain unavailable.
 
 Shared `DataTable`, `TableToolbar`, `SummaryMetrics`, `Pagination`, `RecordActions`, `RecordStatus`, and `ManagementSkeleton` components provide the common presentation. `hooks/useFixtureTable` owns local URL state; feature hooks select and filter domain fixtures. Confirmed API services and TanStack Query hooks will belong to each feature when integration contracts are available. Protected backend data must never use the static preview access policy.
 
@@ -652,3 +652,34 @@ receipt downloads share the authenticated streaming handler, Blob/PDF validation
 sanitary filenames, pending/cancellation behavior, and error feedback. Receipts
 download as `receipt-{paymentId}.pdf` and can be opened for printing. No payment
 mutation, browser print popup, or successful payment state is simulated.
+
+### Live material orders endpoint
+
+Signed-in `/materials/orders` requests `GET /admin/materials/orders` through the
+existing same-origin session transport and centralized Axios client. Supported
+URL filters are page, limit, search, deliveryStatus and paymentStatus; changing
+search or filters resets the page. Only documented request parameters are forwarded.
+Successful JSON is preserved without response-schema rejection, and TanStack Query
+owns caching, cancellation and refresh. The page reuses the confirmed material
+summary endpoint rather than displaying synthetic metric values. Matching toolbar,
+table-row and pagination skeletons, retry and authorization states are implemented.
+Order rows map the supplied `data.orders` fields and `pagination.page/total/pages`.
+Buyer and merchant names link to their profiles; known products link to product info.
+Missing product, merchant, date and delivery fields remain unavailable. Sale prices
+use the supplied sale total, not the unit price; no currency is invented because the
+response omits it. Live order-detail actions remain disabled until their endpoint
+is supplied. Status filter values are entered without guessing backend enums.
+The separate product-orders preview is unchanged: no product filter or endpoint
+was supplied for live product-specific orders. Catalog/orders transport and table
+skeletons share feature-owned implementations.
+
+### Search interaction
+
+All search inputs use the shared SearchInput molecule: table toolbars, comments,
+spotlight candidates, and dashboard quick search. Typing stays local until 500 ms
+after the last edit; Enter or the search icon submits immediately and cancels the
+pending timer. Identical submissions are deduplicated, composition input waits
+until completion, and unmounts or external URL changes cancel stale drafts.
+Committed URL search and pagination behavior remain owned by the existing feature
+hooks. URL writes merge the current location at submission time, preserving filters
+changed while a search is pending. This does not enable backend search for fixture-only or unavailable services.

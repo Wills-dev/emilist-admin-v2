@@ -19,7 +19,7 @@ export function useJobApplicants(detail: JobDetail) {
     selected,
     select: (id: string) => {
       if (!detail.applicants.some((row) => row.id === id)) return;
-      const next = new URLSearchParams(params.toString());
+      const next = new URLSearchParams(window.location.search);
       next.set('applicant', id);
       window.history.replaceState(null, '', `${pathname}?${next}`);
     },
