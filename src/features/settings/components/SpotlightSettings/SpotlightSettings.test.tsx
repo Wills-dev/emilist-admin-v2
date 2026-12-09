@@ -23,7 +23,7 @@ it('keeps one independent selection per category without enabling publication', 
   expect(screen.getByRole('button', { name: 'Publish' })).toBeDisabled();
   await user.type(
     screen.getByRole('textbox', { name: 'Search spotlight candidates' }),
-    'missing',
+    'missing{Enter}',
   );
   expect(screen.getAllByText('No candidates match your filters.')).toHaveLength(
     2,

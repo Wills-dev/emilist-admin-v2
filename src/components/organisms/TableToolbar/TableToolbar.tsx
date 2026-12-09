@@ -1,8 +1,8 @@
 'use client';
 import { useState, type ReactNode } from 'react';
 import type { LucideIcon } from 'lucide-react';
-import { Search, SlidersHorizontal, UsersRound } from 'lucide-react';
-import { Input } from '@/components/ui/Input/Input';
+import { SlidersHorizontal, UsersRound } from 'lucide-react';
+import { SearchInput } from '@/components/molecules/SearchInput/SearchInput';
 export function TableToolbar({
   label,
   count,
@@ -17,6 +17,7 @@ export function TableToolbar({
   filterControls,
   filterLabel = 'Status',
   searchPlaceholder = 'Search name, ID, email, username',
+  hideStatusFilter = false,
 }: {
   label: string;
   count: string | number;
@@ -31,6 +32,7 @@ export function TableToolbar({
   filterControls?: ReactNode;
   filterLabel?: string;
   searchPlaceholder?: string;
+  hideStatusFilter?: boolean;
 }) {
   const [filterOpen, setFilterOpen] = useState(false);
   return (
@@ -52,39 +54,34 @@ export function TableToolbar({
           >
             <SlidersHorizontal className="size-4" />
           </button>
-          <div className="relative min-w-0 flex-1 sm:w-56">
-            <Search
-              aria-hidden="true"
-              className="absolute top-3 left-2 size-3.5 text-slate-400"
-            />
-            <Input
-              aria-label={`Search ${label.toLowerCase()}`}
-              maxLength={200}
-              value={search}
-              onChange={(event) => onSearch(event.target.value)}
-              placeholder={searchPlaceholder}
-              className="h-9 rounded-lg border-slate-100 bg-white pl-7 text-[10px]"
-            />
-          </div>
+          <SearchInput
+            label={`Search ${label.toLowerCase()}`}
+            value={search}
+            onSearch={onSearch}
+            placeholder={searchPlaceholder}
+            className="flex-1 sm:w-56"
+          />
           {action}
         </div>
       </div>
       {filterOpen && (
         <div className="flex flex-wrap gap-3 motion-safe:animate-[overview-enter_200ms_ease-out]">
-          <label className="mt-3 flex items-center gap-3 text-xs text-slate-500">
-            {filterLabel}
-            <select
-              aria-label={`Filter by ${filterLabel.toLowerCase()}`}
-              value={status}
-              onChange={(event) => onStatus(event.target.value)}
-              className="rounded-lg border border-slate-200 bg-white p-2 focus-visible:outline-2 focus-visible:outline-emerald-600"
-            >
-              <option value="all">All statuses</option>
-              {statuses.map((value) => (
-                <option key={value}>{value}</option>
-              ))}
-            </select>
-          </label>
+          {!hideStatusFilter && (
+            <label className="mt-3 flex items-center gap-3 text-xs text-slate-500">
+              {filterLabel}
+              <select
+                aria-label={`Filter by ${filterLabel.toLowerCase()}`}
+                value={status}
+                onChange={(event) => onStatus(event.target.value)}
+                className="rounded-lg border border-slate-200 bg-white p-2 focus-visible:outline-2 focus-visible:outline-emerald-600"
+              >
+                <option value="all">All statuses</option>
+                {statuses.map((value) => (
+                  <option key={value}>{value}</option>
+                ))}
+              </select>
+            </label>
+          )}
           {filterControls}
         </div>
       )}

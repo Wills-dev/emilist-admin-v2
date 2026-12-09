@@ -28,7 +28,7 @@ export function useGetJobs() {
       ['network', 'timeout', 'server'].includes(error.code),
   });
   function update(key: string, value: string) {
-    const next = new URLSearchParams(params.toString());
+    const next = new URLSearchParams(window.location.search);
     if (!value || value === 'all') next.delete(key);
     else next.set(key, value);
     if (key !== 'page') next.delete('page');

@@ -29,7 +29,7 @@ export function useGetJobApplicants(jobId: string) {
       ['network', 'timeout'].includes(error.code),
   });
   function update(values: Partial<JobApplicantsFilters>) {
-    const next = new URLSearchParams(params.toString());
+    const next = new URLSearchParams(window.location.search);
     for (const [key, value] of Object.entries(values)) {
       if (value === '') next.delete(key);
       else next.set(key, String(value));
@@ -43,7 +43,7 @@ export function useGetJobApplicants(jobId: string) {
     );
   }
   function setSearch(value: string) {
-    const next = new URLSearchParams(params.toString());
+    const next = new URLSearchParams(window.location.search);
     if (value) next.set('search', value);
     else next.delete('search');
     next.delete('applicant');
@@ -54,7 +54,7 @@ export function useGetJobApplicants(jobId: string) {
     );
   }
   function select(id: string) {
-    const next = new URLSearchParams(params.toString());
+    const next = new URLSearchParams(window.location.search);
     next.set('applicant', id);
     window.history.replaceState(null, '', `${pathname}?${next}`);
   }

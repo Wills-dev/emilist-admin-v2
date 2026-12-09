@@ -73,6 +73,7 @@ it.each([
   '/api/admin/jobs',
   '/api/admin/jobs/summary',
   '/api/admin/materials/products',
+  '/api/admin/materials/orders',
   '/api/admin/materials/summary',
 ])('allows only the exact same-origin collection GET %s', async (endpoint) => {
   const { apiClient } = await import('./apiClient');

@@ -63,7 +63,7 @@ export function useSupportTable() {
   });
 
   const update = (key: string, value: string) => {
-    const next = new URLSearchParams(params.toString());
+    const next = new URLSearchParams(window.location.search);
     if (!value || value === 'all') next.delete(key);
     else next.set(key, value);
     next.delete('page');

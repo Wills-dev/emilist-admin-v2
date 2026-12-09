@@ -23,7 +23,7 @@ export function useOrdersTable(productId?: string) {
     ...table,
     payment,
     setPayment: (value: string) => {
-      const next = new URLSearchParams(params.toString());
+      const next = new URLSearchParams(window.location.search);
       if (value === 'all') next.delete('payment');
       else next.set('payment', value);
       next.delete('page');

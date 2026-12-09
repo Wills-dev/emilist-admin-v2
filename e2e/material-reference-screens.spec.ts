@@ -21,6 +21,14 @@ test('listing reference, orders table, and order detail work on desktop and mobi
   await page.route('**/api/admin-auth/current-user', (route) =>
     route.fulfill({ json: ADMIN_MFA_RESPONSE_FIXTURE }),
   );
+  await page.route('**/api/admin/materials/orders?**', (route) =>
+    route.fulfill({
+      json: { message: 'success', data: { unknownOrders: true } },
+    }),
+  );
+  await page.route('**/api/admin/materials/summary?**', (route) =>
+    route.fulfill({ json: { data: {} } }),
+  );
   const calls: URL[] = [];
   let catalogRequests = 0;
   await page.route('**/api/admin/materials/products?**', (route) => {
@@ -111,15 +119,9 @@ test('listing reference, orders table, and order detail work on desktop and mobi
   await page.goto('/materials/orders');
   await expect(page).toHaveURL(/\/materials\/orders$/);
   await expect(
-    page.getByRole('link', { name: 'View', exact: true }),
-  ).toHaveCount(9);
-  await expect(
-    page.getByRole('table', { name: /Material Orders/ }),
+    page.getByRole('heading', { name: 'Orders unavailable' }),
   ).toBeVisible();
-  await page.screenshot({
-    path: `/tmp/emilist-orders-reference-${mobile ? 'mobile' : 'desktop'}.png`,
-  });
-  await page.getByRole('link', { name: 'View', exact: true }).nth(3).click();
+  await page.goto('/materials/orders/order-demo-record-60-004');
   await expect(
     page.getByRole('heading', {
       name: 'Dangote Cement — Order Details',

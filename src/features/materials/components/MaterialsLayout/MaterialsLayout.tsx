@@ -25,7 +25,10 @@ export function MaterialsLayout({
     !/^\/materials\/listings\/[^/]+\/orders$/.test(pathname)
   )
     return <>{children}</>;
-  if (liveCatalog && pathname === ROUTES.materials)
+  if (
+    liveCatalog &&
+    (pathname === ROUTES.materials || pathname === ROUTES.materialOrders)
+  )
     return (
       <div className="space-y-4">
         <h1 className="sr-only">Materials</h1>

@@ -1,7 +1,7 @@
 'use client';
-import { Star, Search, SlidersHorizontal } from 'lucide-react';
+import { Star, SlidersHorizontal } from 'lucide-react';
 import { useState } from 'react';
-import { Input } from '@/components/ui/Input/Input';
+import { SearchInput } from '@/components/molecules/SearchInput/SearchInput';
 import { SettingsSection } from '@/features/settings/components/SettingsSection/SettingsSection';
 import { useSpotlightSelection } from '@/features/settings/hooks/useSpotlightSelection/useSpotlightSelection';
 export function SpotlightSettings() {
@@ -22,16 +22,13 @@ export function SpotlightSettings() {
           >
             <SlidersHorizontal className="size-4" />
           </button>
-          <label className="relative min-w-0 flex-1 sm:w-52">
-            <span className="sr-only">Search spotlight candidates</span>
-            <Search className="absolute top-3 left-2 size-3.5 text-slate-400" />
-            <Input
-              value={selection.search}
-              onChange={(event) => selection.setSearch(event.target.value)}
-              placeholder="Search name, ID, username"
-              className="h-9 min-w-0 border-slate-100 bg-white pl-7 text-[10px]"
-            />
-          </label>
+          <SearchInput
+            label="Search spotlight candidates"
+            value={selection.search}
+            onSearch={selection.setSearch}
+            placeholder="Search name, ID, username"
+            className="flex-1 sm:w-52"
+          />
           <button
             type="button"
             disabled

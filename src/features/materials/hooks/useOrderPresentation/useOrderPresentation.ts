@@ -10,7 +10,7 @@ export function useOrderPresentation(comments: readonly MaterialComment[]) {
       ? 'specifications'
       : 'description';
   function update(key: string, value: string) {
-    const next = new URLSearchParams(params.toString());
+    const next = new URLSearchParams(window.location.search);
     if (value) next.set(key, value);
     else next.delete(key);
     window.history.replaceState(

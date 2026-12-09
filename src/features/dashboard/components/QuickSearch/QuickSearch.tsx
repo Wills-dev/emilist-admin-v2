@@ -1,7 +1,7 @@
 'use client';
 import { useState } from 'react';
-import { Search, UsersRound } from 'lucide-react';
-import { Input } from '@/components/ui/Input/Input';
+import { UsersRound } from 'lucide-react';
+import { SearchInput } from '@/components/molecules/SearchInput/SearchInput';
 export function QuickSearch() {
   const [search, setSearch] = useState('');
   return (
@@ -14,23 +14,14 @@ export function QuickSearch() {
         Quick Search
       </h2>
       <p className="mt-2 text-xs text-[#788096]">Find customers quickly</p>
-      <form
-        role="search"
-        className="relative mt-2 xl:mt-3"
-        onSubmit={(event) => event.preventDefault()}
-      >
-        <Search
-          aria-hidden="true"
-          className="pointer-events-none absolute top-2.5 left-2 size-3.5 text-slate-500"
-        />
-        <Input
-          aria-label="Search customers"
-          value={search}
-          onChange={(event) => setSearch(event.target.value)}
-          placeholder="Search name, ID, email, username"
-          className="h-8 rounded-lg border-slate-200 bg-white pr-2 pl-7 text-[10px]"
-        />
-      </form>
+      <SearchInput
+        label="Search customers"
+        value={search}
+        onSearch={setSearch}
+        placeholder="Search name, ID, email, username"
+        className="mt-2 xl:mt-3"
+        inputClassName="h-8 border-slate-200"
+      />
       {search && (
         <p role="status" className="mt-2 text-[10px] leading-4 text-slate-500">
           Customer search requires a connected service.
