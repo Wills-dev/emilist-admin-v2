@@ -245,3 +245,35 @@ it('allows support list requests with query parameters', async () => {
 
   expect(adapter).toHaveBeenCalledOnce();
 });
+
+it('allows only the exact same-origin return POST', async () => {
+  const { apiClient } = await import('./apiClient');
+  const adapter = vi.fn().mockResolvedValue({
+    data: undefined,
+    status: 204,
+    statusText: 'No Content',
+    headers: {},
+    config: {},
+  });
+  await apiClient.post(
+    '/api/admin/materials/orders/sample/returns',
+    { reason: 'Sample return' },
+    { adapter },
+  );
+  for (const method of ['get', 'put', 'delete'] as const)
+    await expect(
+      apiClient.request({
+        url: '/api/admin/materials/orders/sample/returns',
+        method,
+        adapter,
+      }),
+    ).rejects.toMatchObject({ code: 'configuration' });
+  await expect(
+    apiClient.post(
+      '/api/admin/materials/orders/sample/returns',
+      {},
+      { adapter, baseURL: 'https://other.example.invalid' },
+    ),
+  ).rejects.toMatchObject({ code: 'configuration' });
+  expect(adapter).toHaveBeenCalledTimes(1);
+});

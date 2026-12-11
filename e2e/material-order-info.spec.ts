@@ -57,7 +57,7 @@ test('order info keeps product context, forwards detail filters, and refreshes w
   ).toBeVisible();
   await expect(
     page.getByRole('button', { name: 'Initiate Return' }),
-  ).toBeDisabled();
+  ).toBeEnabled();
   await expect(
     page.getByRole('complementary', { name: 'Product reviews' }),
   ).toBeAttached();
@@ -104,4 +104,78 @@ test('order info keeps product context, forwards detail filters, and refreshes w
   await page.getByRole('button', { name: 'Retry order details' }).click();
   await expect(page.getByText('Unable to load order details.')).toHaveCount(0);
   expect(listCalls).toBe(beforeRefresh);
+});
+
+test('order response populates detail and return modal after direct navigation', async ({
+  page,
+  context,
+}) => {
+  const { materialOrderDetailFixture } =
+    await import('../src/features/materials/test/materialOrderDetailFixture');
+  await context.addCookies([
+    {
+      name: 'emilist_admin_token',
+      value: 'synthetic-session',
+      url: 'http://127.0.0.1:4317',
+      httpOnly: true,
+    },
+  ]);
+  await page.route('**/api/admin-auth/current-user', (route) =>
+    route.fulfill({ json: ADMIN_MFA_RESPONSE_FIXTURE }),
+  );
+  let listCalls = 0;
+  await page.route('**/api/admin/materials/orders?**', (route) => {
+    listCalls++;
+    return route.fulfill({ json: materialOrdersFixture() });
+  });
+  let canReturn = true;
+  await page.route(
+    '**/api/admin/materials/orders/sample-order-1/details?**',
+    (route) => {
+      const body = materialOrderDetailFixture();
+      body.data.canInitiateReturn = canReturn;
+      return route.fulfill({ json: body });
+    },
+  );
+  await page.goto(
+    '/materials/orders/sample-order-1?productId=sample-product-1',
+  );
+  await expect(
+    page.getByRole('heading', { name: 'Sample Cement', exact: true }),
+  ).toBeVisible();
+  await expect(page.getByText('123 Sample Street')).toBeVisible();
+  await expect(page.getByText('Order product description.')).toBeVisible();
+  await expect(
+    page.getByRole('link', { name: 'buyer123', exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: '0 Reviews', exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByText('No comments yet', { exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('img', { name: 'Sample Cement image 1', exact: true }),
+  ).toBeAttached();
+  await page
+    .getByRole('button', { name: 'Initiate Return', exact: true })
+    .click();
+  const dialog = page.getByRole('dialog');
+  await expect(
+    dialog.getByText('Sample Cement', { exact: true }),
+  ).toBeVisible();
+  await expect(
+    dialog.getByText('Sample Merchant', { exact: false }),
+  ).toBeVisible();
+  await expect(dialog.getByText('₦4,000', { exact: true })).toBeVisible();
+  await expect(
+    dialog.getByText('Quantity: 1 bag', { exact: true }),
+  ).toBeVisible();
+  await dialog.getByRole('button', { name: 'Cancel', exact: true }).click();
+  canReturn = false;
+  await page.reload();
+  await expect(
+    page.getByRole('button', { name: 'Initiate Return', exact: true }),
+  ).toBeDisabled();
+  expect(listCalls).toBe(0);
 });
