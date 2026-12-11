@@ -49,10 +49,22 @@ apiClient.interceptors.request.use((config) => {
       /^\/api\/admin\/materials\/(?:products|orders)\/[^/?#]+\/details$/.test(
         config.url ?? '',
       ));
-  const paymentSummaryRequest =
+  const paymentsRequest =
     !config.baseURL &&
     config.method === 'get' &&
-    config.url === '/api/admin/payments/summary';
+    (config.url === '/api/admin/payments/summary' ||
+      config.url === '/api/admin/payments' ||
+      config.url === '/api/admin/payments/withdrawals');
+  const paymentActionsRequest =
+    !config.baseURL &&
+    ((config.method === 'get' &&
+      /^\/api\/admin\/payments\/[^/?#]+\/(?:details|pdf)$/.test(
+        config.url ?? '',
+      )) ||
+      (config.method === 'post' &&
+        /^\/api\/admin\/payments\/withdrawals\/[^/?#]+\/(?:approve|decline)$/.test(
+          config.url ?? '',
+        )));
   const materialReturnRequest =
     !config.baseURL &&
     config.method === 'post' &&
@@ -60,7 +72,8 @@ apiClient.interceptors.request.use((config) => {
       config.url ?? '',
     );
   if (
-    paymentSummaryRequest ||
+    paymentActionsRequest ||
+    paymentsRequest ||
     loginRequest ||
     supportRequest ||
     jobsRequest ||

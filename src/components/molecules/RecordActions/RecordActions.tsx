@@ -12,7 +12,8 @@ export function RecordActions({
   onView,
   links = [],
   notice = 'Requires backend integration',
-  portal = false,
+  portal = true,
+  commands = [],
 }: {
   name: string;
   actions: readonly string[];
@@ -22,6 +23,11 @@ export function RecordActions({
   links?: readonly { label: string; href: string }[];
   notice?: string;
   portal?: boolean;
+  commands?: readonly {
+    label: string;
+    onSelect: () => void;
+    disabled?: boolean;
+  }[];
 }) {
   const detailsRef = useRef<HTMLDetailsElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -55,10 +61,18 @@ export function RecordActions({
       )
         close();
     }
+    function escape(event: KeyboardEvent) {
+      if (event.key === 'Escape') {
+        close();
+        detailsRef.current?.querySelector('summary')?.focus();
+      }
+    }
+    document.addEventListener('keydown', escape);
     document.addEventListener('pointerdown', outside);
     window.addEventListener('resize', close);
     window.addEventListener('scroll', close, true);
     return () => {
+      document.removeEventListener('keydown', escape);
       document.removeEventListener('pointerdown', outside);
       window.removeEventListener('resize', close);
       window.removeEventListener('scroll', close, true);
@@ -112,6 +126,17 @@ export function RecordActions({
           {link.label}
         </Link>
       ))}
+      {commands.map((command) => (
+        <button
+          key={command.label}
+          type="button"
+          disabled={command.disabled}
+          onClick={command.onSelect}
+          className="block w-full rounded px-2 py-2 text-left text-xs text-slate-700 hover:bg-emerald-50 focus-visible:outline-2 focus-visible:outline-emerald-600 disabled:text-slate-400"
+        >
+          {command.label}
+        </button>
+      ))}
       {actions.map((action) => (
         <button
           key={action}
@@ -139,12 +164,17 @@ export function RecordActions({
         if (!rect) return;
         const below = window.innerHeight - rect.bottom - 8;
         const above = rect.top - 8;
+        const row = event.currentTarget.closest('tr');
+        const rows = row?.parentElement?.children;
+        const nearEnd =
+          !!row && !!rows && Array.from(rows).indexOf(row) >= rows.length - 2;
+        const openUp = above > 0 && (nearEnd || (below < 200 && above > below));
         setPosition({
           left: Math.max(
             8,
             Math.min(rect.right - 192, window.innerWidth - 200),
           ),
-          ...(below >= 200 || below >= above
+          ...(!openUp
             ? {
                 top: rect.bottom + 4,
                 maxHeight: Math.max(48, Math.min(320, below - 4)),

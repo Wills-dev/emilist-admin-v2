@@ -738,3 +738,71 @@ failed transactions show count and monetary value, and gross volume shows amount
 and transaction count. Amounts use the response currency, preserving fractional
 values and zeros; missing fields remain unavailable. Synthetic transaction rows
 remain independent of the summary currency selection.
+
+### Payments table request
+
+The Payments page requests `GET /admin/payments` through the authenticated handler,
+using the same server base URL and centralized browser client as other integrations.
+It forwards only page, limit, search, status, type, paymentMethod, serviceType,
+currency, startDate and endDate. URL-backed search is debounced or submitted with
+Enter/the search icon. Applying filters resets pagination and preserves summary
+range and currency. Date filters use the shared date range picker; no status/type
+or method enum is assumed before a backend contract is supplied. A matching table
+skeleton, safe authorization/errors and retry feedback are implemented. Successful
+JSON is returned unchanged without schema rejection. The supplied `data.transactions` and `data.pagination` populate the table and
+server pagination. Each amount uses its own response currency. The table defaults
+to All currencies and omits `currency`; its NGN/GBP/USD/EUR selector resets the
+page on change. Summary currency uses the separate `summaryCurrency` page parameter
+(mapped to `currency` only for summary requests), so it cannot filter the table.
+Counterparty names link to customer profiles when the supplied sender or receiver
+uniquely matches the displayed name; ambiguous or missing identities remain text.
+Transaction View uses the confirmed details endpoint and shared receipt layout.
+The live listing never substitutes synthetic transactions.
+Existing fixture transaction-detail screens remain independent.
+
+### Withdrawal requests
+
+Payments has URL-backed All Payments and Withdrawal Requests tabs. The summary
+stays mounted while switching tabs. Withdrawals use the same authenticated transport
+at `GET /admin/payments/withdrawals` and forward only page, limit, search, status,
+currency, startDate and endDate. Search, currency, date controls, request cancellation,
+skeletons and error handling reuse the payments workflow. Successful JSON passes
+through unchanged; withdrawal rows map the supplied normalized transactions and pagination. Columns
+include bank/account holder, linked requester, amount, payment method, status and
+balances before/after. Pending requests offer View, Approve and Decline; other
+statuses offer View only, with all actions visibly unavailable pending endpoints. Approval and decline are unavailable until mutation endpoints
+are supplied. All Payments row menus contain connected View and Download as PDF actions. Payment filter dropdowns use the
+supplied Completed/Failed/Pending statuses and observed DEBIT/CREDIT and
+Card/BankTransfer values; unknown URL filter values are retained as selectable entries.
+
+### Withdrawal decisions and transaction details
+
+Transaction View opens an accessible dialog and requests
+`GET /admin/payments/{id}/details`, using the response's internal `id`, never its
+`transactionId` reference. The supplied detail response populates the shared receipt layout. Pending withdrawals offer
+Approve/Decline reason forms. They post only `{ reason }` to the confirmed approval
+or decline endpoint with that same internal ID. Server session, same-origin JSON,
+identifier and reason checks apply; backend eligibility/authorization is authoritative.
+No automatic mutation retry or optimistic balance change occurs. Pending actions
+block duplicate submission and dismissal. Ambiguous results block another decision
+until refresh. Successful acknowledgements refresh payments, withdrawals and summary;
+no completed Paystack transfer or released funds are inferred. PDF uses the confirmed transaction PDF endpoint.
+
+### Table action visibility
+
+Shared table action columns are sticky on the right with opaque row backgrounds,
+so action buttons remain reachable during horizontal scrolling. Shared action menus
+render outside table overflow by default, open above either of the final two rows
+or when viewport space below is limited, and stay within the viewport. Escape closes
+the menu and restores trigger focus. Payment actions use this same menu primitive.
+
+### Live transaction receipts
+
+Transaction dialogs and fixture detail screens share the original receipt layout,
+including credit/debit decoration and processing/success/failed presentation. The
+live dialog maps the supplied direct details response by internal `id`; amounts,
+status, description and participants come from details rather than stale list fields.
+Transaction references remain display/copy values. PDF actions in the menu and receipt
+use `GET /admin/payments/{id}/pdf`, authenticated on the server with safe attachment
+headers and no cache. Browser downloads validate the PDF signature, prevent duplicate
+clicks, support cancellation, and show safe error feedback. No local receipt is fabricated.

@@ -11,9 +11,10 @@ import { getPaymentSummary } from '@/features/payments/services/getPaymentSummar
 export function useGetPaymentSummary() {
   const params = useSearchParams();
   const pathname = usePathname();
-  const parsed = paymentSummaryFiltersSchema.safeParse(
-    Object.fromEntries(params),
-  );
+  const parsed = paymentSummaryFiltersSchema.safeParse({
+    range: params.get('range') ?? undefined,
+    currency: params.get('summaryCurrency') ?? undefined,
+  });
   const filters = parsed.success
     ? parsed.data
     : paymentSummaryFiltersSchema.parse({});
@@ -33,8 +34,9 @@ export function useGetPaymentSummary() {
   function update(values: Partial<PaymentSummaryFilters>) {
     const next = new URLSearchParams(window.location.search);
     for (const [key, value] of Object.entries(values)) {
-      if (value === undefined) next.delete(key);
-      else next.set(key, value);
+      if (value === undefined)
+        next.delete(key === 'currency' ? 'summaryCurrency' : key);
+      else next.set(key === 'currency' ? 'summaryCurrency' : key, value);
     }
     window.history.replaceState(null, '', `${pathname}?${next}`);
   }

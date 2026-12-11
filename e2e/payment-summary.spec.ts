@@ -29,6 +29,9 @@ test('payment summary loads, filters supported currencies, and retries safely', 
       json: { message: 'success', data: { unconfirmed: true } },
     });
   });
+  await page.route('**/api/admin/payments?**', (route) =>
+    route.fulfill({ json: { data: {} } }),
+  );
   await page.goto('/payments');
   await expect(
     page.getByRole('status', { name: 'Loading payment summary' }),
@@ -115,6 +118,9 @@ test('summary cards render response totals and selected currency', async ({
         new URL(route.request().url()).searchParams.get('currency') ?? 'NGN',
       ),
     }),
+  );
+  await page.route('**/api/admin/payments?**', (route) =>
+    route.fulfill({ json: { data: {} } }),
   );
   await page.goto('/payments');
   const summary = page.getByRole('region', {
