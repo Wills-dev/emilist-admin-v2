@@ -690,11 +690,14 @@ View links open `/materials/orders/[orderId]?productId=...` and request
 transport. Only productId, page, limit and search are forwarded. Search resets the
 review page while preserving the selected product, and URL writes preserve current
 filters. Response-schema rejection remains disabled. The page uses the shared
-order-detail layout, skeleton, reviews, profile cards and media presentation; full
-response mapping awaits the JSON example. Known fields may be reused from the
-current provider’s order-list cache, matching both order and selected product. A
-refresh requests only details and never falls back to fetching all orders. Return
-and quantity changes remain unavailable without confirmed mutation endpoints.
+order-detail layout, skeleton, reviews, profile cards and media presentation. The supplied
+detail response maps the selected product, gallery, description, merchant, buyer
+photo and shipping address, ratings, payment and delivery status. Charged order
+cost uses `totalAmount` (including discounts), with the supplied currency; product
+unit price remains separate. The return modal uses the same mapped summary and
+respects `canInitiateReturn`. Known fields may be reused from the current provider’s
+order-list cache only when details are unavailable, matching order and product. A
+refresh requests only details and never falls back to fetching all orders. Quantity changes remain unavailable. Returns use the confirmed mutation described below.
 
 ### Persistent materials summary
 
@@ -705,3 +708,16 @@ Only summary period/custom-date parameters carry between tabs; table searches an
 filters stay on their own pages. Summary skeletons represent initial loads or an
 uncached period, while background refresh retains the cards with updating feedback.
 Query cache freshness and authorization behavior are unchanged.
+
+### Audited material order returns
+
+Live order info opens the shared return modal and posts only `{ reason }` to
+`POST /admin/materials/orders/{orderId}/returns`. The server requires a session,
+same-origin JSON, a bounded body, a safe path identifier, and a nonempty reason;
+backend authorization and return eligibility remain authoritative. HTTP success
+acknowledges submission without inferring a refund amount or completed stock change.
+The mutation never retries automatically. Pending submissions block duplicate clicks
+and dismissal; confirmed submissions refresh orders, product stock and summary
+caches. Ambiguous network/server results prevent resubmission until the order is
+refreshed. Permission/conflict errors use safe inline feedback. Fixture returns and
+de-listing remain disabled. No live financial mutation is performed by the tests.

@@ -49,7 +49,19 @@ apiClient.interceptors.request.use((config) => {
       /^\/api\/admin\/materials\/(?:products|orders)\/[^/?#]+\/details$/.test(
         config.url ?? '',
       ));
-  if (loginRequest || supportRequest || jobsRequest || materialProductsRequest)
+  const materialReturnRequest =
+    !config.baseURL &&
+    config.method === 'post' &&
+    /^\/api\/admin\/materials\/orders\/[^/?#]+\/returns$/.test(
+      config.url ?? '',
+    );
+  if (
+    loginRequest ||
+    supportRequest ||
+    jobsRequest ||
+    materialProductsRequest ||
+    materialReturnRequest
+  )
     return config;
 
   throw new ApiError(

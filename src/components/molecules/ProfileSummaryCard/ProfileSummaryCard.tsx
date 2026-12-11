@@ -6,6 +6,7 @@ import { BadgeCheck, Star } from 'lucide-react';
 export function ProfileSummaryCard({
   name,
   username,
+  address,
   initials,
   avatarSrc,
   role,
@@ -20,6 +21,7 @@ export function ProfileSummaryCard({
 }: {
   name: string;
   username?: string;
+  address?: string;
   initials: string;
   avatarSrc?: string;
   role: string;
@@ -86,6 +88,7 @@ export function ProfileSummaryCard({
           ) : (
             <p className="text-[10px] break-all text-emerald-600">{username}</p>
           ))}
+        {address && <p className="mt-1 text-xs text-neutral-600">{address}</p>}
         {showRating && (
           <div
             aria-label={`${rating} out of 5, ${reviews} ${reviewsKind === 'sample' ? 'sample ' : ''}review${reviews === 1 ? '' : 's'}`}

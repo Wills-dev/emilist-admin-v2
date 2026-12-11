@@ -1,5 +1,8 @@
 'use client';
 import Link from 'next/link';
+import { formatMaterialPrice } from '@/features/materials/helpers/formatMaterialPrice';
+import { isPublicUploadImageUrl } from '@/config/publicUploadImages';
+import { LiveOrderReturnDialog } from '@/features/materials/components/LiveOrderReturnDialog/LiveOrderReturnDialog';
 import { MaterialDetailLayout } from '@/features/materials/components/MaterialDetailLayout/MaterialDetailLayout';
 import { MaterialDetailHeader } from '@/features/materials/components/MaterialDetailHeader/MaterialDetailHeader';
 import { MaterialOrderSkeleton } from '@/features/materials/components/MaterialOrderSkeleton/MaterialOrderSkeleton';
@@ -13,7 +16,7 @@ import { useMaterialOrderInfo } from '@/features/materials/hooks/useMaterialOrde
 import { ApiError } from '@/lib/api/apiError';
 import { CUSTOMER_ROUTES, MATERIAL_ROUTES, ROUTES } from '@/constants/routes';
 export function LiveMaterialOrderInfo({ orderId }: { orderId: string }) {
-  const { query, order, filters, setSearch, invalidFilters } =
+  const { query, order, details, filters, setSearch, setPage, invalidFilters } =
     useMaterialOrderInfo(orderId);
   const denied =
     query.error instanceof ApiError &&
@@ -62,20 +65,29 @@ export function LiveMaterialOrderInfo({ orderId }: { orderId: string }) {
           : undefined
       }
       actions={
-        <Button
-          disabled
-          className="h-9 rounded-xl bg-[#20c46b] text-xs text-white"
-          title="Returns are not connected yet."
-        >
-          Initiate Return
-        </Button>
+        <LiveOrderReturnDialog
+          orderId={orderId}
+          order={order}
+          details={details}
+          disabled={
+            query.isError ||
+            query.isFetching ||
+            details?.canInitiateReturn === false
+          }
+        />
       }
       sidebar={
         <OrderReviews
           source="live"
-          unavailable
-          commentsUnavailable
-          detail={{ comments: [], reviewCounts: [] }}
+          unavailable={!details?.ratings?.reviewCounts}
+          commentsUnavailable={details?.ratings?.comments === undefined}
+          summary={details?.ratings}
+          pagination={details?.ratings?.pagination}
+          onPageChange={setPage}
+          detail={{
+            comments: details?.ratings?.comments ?? [],
+            reviewCounts: details?.ratings?.reviewCounts ?? [],
+          }}
           search={filters.search}
           onSearch={setSearch}
         />
@@ -119,7 +131,11 @@ export function LiveMaterialOrderInfo({ orderId }: { orderId: string }) {
             : 'Order date unavailable'
         }
         pricePrefix="costs"
-        price={order?.salePrice?.toLocaleString('en-NG') ?? '—'}
+        price={
+          order?.salePrice === undefined
+            ? '—'
+            : formatMaterialPrice(order.salePrice, details?.currency)
+        }
         secondary={
           <span
             className="rounded bg-neutral-50 px-2 text-sm text-slate-600"
@@ -140,8 +156,18 @@ export function LiveMaterialOrderInfo({ orderId }: { orderId: string }) {
               .map((part) => part[0])
               .join('') ?? '—'
           }
+          username={details?.merchantUsername}
+          avatarSrc={
+            details?.merchantImage &&
+            isPublicUploadImageUrl(details.merchantImage)
+              ? details.merchantImage
+              : undefined
+          }
           role="Merchant"
-          showRating={false}
+          showRating={details?.ratings?.merchantRating !== undefined}
+          rating={details?.ratings?.merchantRating?.toFixed(1)}
+          reviews={details?.ratings?.merchantReviewCount}
+          reviewsKind="live"
           nameAsLink
           href={
             order?.merchant.id
@@ -154,7 +180,7 @@ export function LiveMaterialOrderInfo({ orderId }: { orderId: string }) {
       <RemoteImageGallery
         label="Order"
         name={order?.productName ?? 'Order'}
-        images={[]}
+        images={details?.images ?? []}
         emptyNotice="Images unavailable"
       />
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
@@ -167,6 +193,13 @@ export function LiveMaterialOrderInfo({ orderId }: { orderId: string }) {
               .map((part) => part[0])
               .join('') ?? '—'
           }
+          username={details?.buyerUsername}
+          avatarSrc={
+            details?.buyerImage && isPublicUploadImageUrl(details.buyerImage)
+              ? details.buyerImage
+              : undefined
+          }
+          address={details?.shippingAddress}
           role="Buyer"
           showRating={false}
           nameAsLink
@@ -179,7 +212,11 @@ export function LiveMaterialOrderInfo({ orderId }: { orderId: string }) {
         <MaterialOrderStatus kind="delivery" status={order?.deliveryStatus} />
       </div>
       <MaterialProductInformation
-        detail={{ description: [], specifications: [], comments: [] }}
+        detail={{
+          description: details?.description ?? [],
+          specifications: details?.specifications ?? [],
+          comments: [],
+        }}
       />
     </MaterialDetailLayout>
   );
