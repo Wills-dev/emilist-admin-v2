@@ -721,3 +721,20 @@ and dismissal; confirmed submissions refresh orders, product stock and summary
 caches. Ambiguous network/server results prevent resubmission until the order is
 refreshed. Permission/conflict errors use safe inline feedback. Fixture returns and
 de-listing remain disabled. No live financial mutation is performed by the tests.
+
+### Payment summary request
+
+Payments requests `GET /admin/payments/summary` through the authenticated same-origin
+handler and centralized client. URL-backed range and currency filters preserve table
+state. Currency options are NGN, GBP, USD and EUR; the initial selection is All/NGN. All omits `range` from both the page URL and
+the upstream request, including after refresh.
+The existing summary interval choices are used; the request accepts bounded range
+strings because this endpoint's range enum has not been supplied. Initial loading
+uses five card-shaped skeletons, with recoverable errors and query cancellation.
+Successful JSON is passed through without response-schema rejection. Summary cards
+map the supplied nested totals, counts and signed percentage changes. Escrow uses
+active records, user balance uses wallet count, withdrawals use request count,
+failed transactions show count and monetary value, and gross volume shows amount
+and transaction count. Amounts use the response currency, preserving fractional
+values and zeros; missing fields remain unavailable. Synthetic transaction rows
+remain independent of the summary currency selection.

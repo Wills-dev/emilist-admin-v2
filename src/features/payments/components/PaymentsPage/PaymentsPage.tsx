@@ -1,34 +1,18 @@
 'use client';
-import {
-  Wallet,
-  Banknote,
-  Clock,
-  CircleX,
-  ChartNoAxesCombined,
-  CreditCard,
-} from 'lucide-react';
-import { SummaryMetrics } from '@/components/molecules/SummaryMetrics/SummaryMetrics';
+import { CreditCard } from 'lucide-react';
+import { PaymentSummary } from '@/features/payments/components/PaymentSummary/PaymentSummary';
 import { TableToolbar } from '@/components/organisms/TableToolbar/TableToolbar';
 import { DataTable } from '@/components/organisms/DataTable/DataTable';
 import { Pagination } from '@/components/molecules/Pagination/Pagination';
-import {
-  PAYMENT_METRICS,
-  PAYMENT_COUNT,
-} from '@/features/payments/fixtures/paymentFixtures';
+import { PAYMENT_COUNT } from '@/features/payments/fixtures/paymentFixtures';
 import { paymentColumns } from '@/features/payments/helpers/paymentColumns';
 import { usePaymentsTable } from '@/features/payments/hooks/usePaymentsTable/usePaymentsTable';
-const icons = [Wallet, Banknote, Clock, CircleX, ChartNoAxesCombined];
 export function PaymentsPage() {
   const table = usePaymentsTable();
   return (
     <div className="space-y-4">
       <h1 className="sr-only">Payments</h1>
-      <SummaryMetrics
-        metrics={PAYMENT_METRICS.map((metric, index) => ({
-          ...metric,
-          icon: icons[index] || Wallet,
-        }))}
-      />
+      <PaymentSummary />
       <TableToolbar
         label="Transaction count"
         icon={CreditCard}

@@ -49,6 +49,10 @@ apiClient.interceptors.request.use((config) => {
       /^\/api\/admin\/materials\/(?:products|orders)\/[^/?#]+\/details$/.test(
         config.url ?? '',
       ));
+  const paymentSummaryRequest =
+    !config.baseURL &&
+    config.method === 'get' &&
+    config.url === '/api/admin/payments/summary';
   const materialReturnRequest =
     !config.baseURL &&
     config.method === 'post' &&
@@ -56,6 +60,7 @@ apiClient.interceptors.request.use((config) => {
       config.url ?? '',
     );
   if (
+    paymentSummaryRequest ||
     loginRequest ||
     supportRequest ||
     jobsRequest ||
