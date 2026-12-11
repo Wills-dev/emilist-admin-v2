@@ -96,3 +96,15 @@ export interface ServiceRecord {
   coverage: readonly string[];
   locations: readonly string[];
 }
+
+// Shared detail presentation accepts unavailable fields until a detail contract is supplied.
+export type CustomerDetailPresentation = Omit<
+  Customer,
+  'complete' | 'status'
+> & {
+  complete?: boolean;
+  status?: CustomerStatus;
+  uniqueId?: string;
+  displayImage?: string;
+  bio?: string;
+};

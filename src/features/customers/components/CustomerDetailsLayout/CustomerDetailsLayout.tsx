@@ -1,6 +1,7 @@
 import { SuspendAccountDialog } from '@/features/customers/components/SuspendAccountDialog/SuspendAccountDialog';
 import type { ReactNode } from 'react';
 import Link from 'next/link';
+import { CustomerPortrait } from '@/features/customers/components/CustomerPortrait/CustomerPortrait';
 import {
   ChevronLeft,
   BadgeCheck,
@@ -10,21 +11,20 @@ import {
   TrendingUp,
 } from 'lucide-react';
 import { ROUTES } from '@/constants/routes';
-import type { Customer } from '@/features/customers/types/customerTypes';
-import {
-  customerName,
-  formatNaira,
-} from '@/features/customers/helpers/customerHelpers';
+import type { CustomerDetailPresentation } from '@/features/customers/types/customerTypes';
+import { formatNaira } from '@/features/customers/helpers/customerHelpers';
 import { CustomerTabs } from '@/features/customers/components/CustomerTabs/CustomerTabs';
 import { CopyValue } from '@/components/molecules/CopyValue/CopyValue';
 export function CustomerDetailsLayout({
   customer,
   children,
+  live = false,
 }: {
-  customer: Customer;
+  customer: CustomerDetailPresentation;
+  live?: boolean;
   children: ReactNode;
 }) {
-  const name = customerName(customer);
+  const name = customer.fullName || customer.username || 'Customer Info';
   const initials = name
     .split(' ')
     .slice(0, 2)
@@ -54,7 +54,23 @@ export function CustomerDetailsLayout({
               </button>
             ),
           )}
-          <SuspendAccountDialog customer={customer} />
+          {live ? (
+            <button
+              type="button"
+              disabled
+              className="rounded-xl bg-rose-50 px-4 py-2 text-xs text-rose-500"
+            >
+              Suspend Account
+            </button>
+          ) : (
+            <SuspendAccountDialog
+              customer={{
+                ...customer,
+                complete: customer.complete ?? false,
+                status: customer.status ?? 'Inactive',
+              }}
+            />
+          )}
         </div>
       </div>
       <section
@@ -63,15 +79,12 @@ export function CustomerDetailsLayout({
       >
         <div className="flex min-w-0 items-center gap-5">
           <div className="relative shrink-0">
-            <span
-              title="Customer portrait not supplied"
-              className="flex size-18 items-center justify-center rounded-full bg-emerald-50 text-xl text-emerald-800"
-            >
-              {initials}
-            </span>
+            <CustomerPortrait src={customer.displayImage} initials={initials} />
             {customer.verified && (
               <BadgeCheck
-                aria-label="Verified in sample data only"
+                aria-label={
+                  live ? 'Verified customer' : 'Verified in sample data only'
+                }
                 className="absolute -top-1 -right-1 size-6 rounded-full border-3 border-white bg-emerald-50 p-0.5 text-emerald-700"
               />
             )}
@@ -96,7 +109,12 @@ export function CustomerDetailsLayout({
               {customer.email}
             </p>
             <div className="mt-2 flex flex-wrap gap-3 text-[10px] text-emerald-600">
-              <CopyValue value={`@${customer.username}`} label="username" />
+              {customer.username && (
+                <CopyValue value={`@${customer.username}`} label="username" />
+              )}
+              {customer.uniqueId && (
+                <CopyValue value={customer.uniqueId} label="user ID" />
+              )}
               <CopyValue value={customer.id} label="customer ID" />
             </div>
           </div>
@@ -137,9 +155,11 @@ export function CustomerDetailsLayout({
       <p className="rounded-xl bg-white px-2 py-2 text-[10px] text-[#788096]">
         {customer.professions?.join(' | ') ||
           'No professional categories provided'}
-        <span className="ml-3 text-slate-400">
-          Sample profile · No live account data
-        </span>
+        {!live && (
+          <span className="ml-3 text-slate-400">
+            Sample profile · No live account data
+          </span>
+        )}
       </p>
       <CustomerTabs customerId={customer.id} />
       {children}

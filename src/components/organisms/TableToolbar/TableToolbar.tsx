@@ -1,5 +1,5 @@
 'use client';
-import { useState, type ReactNode } from 'react';
+import { useId, useState, type ReactNode } from 'react';
 import type { LucideIcon } from 'lucide-react';
 import { SlidersHorizontal, UsersRound } from 'lucide-react';
 import { SearchInput } from '@/components/molecules/SearchInput/SearchInput';
@@ -35,6 +35,7 @@ export function TableToolbar({
   hideStatusFilter?: boolean;
 }) {
   const [filterOpen, setFilterOpen] = useState(false);
+  const filterId = useId();
   return (
     <div className="bg-white p-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -49,6 +50,7 @@ export function TableToolbar({
             type="button"
             aria-label="Toggle status filter"
             aria-expanded={filterOpen}
+            aria-controls={filterId}
             onClick={() => setFilterOpen(!filterOpen)}
             className="flex size-9 items-center justify-center rounded-lg border border-slate-100 text-slate-500 transition-colors hover:bg-emerald-50 focus-visible:outline-2 focus-visible:outline-emerald-600 motion-reduce:transition-none"
           >
@@ -64,27 +66,36 @@ export function TableToolbar({
           {action}
         </div>
       </div>
-      {filterOpen && (
-        <div className="flex flex-wrap gap-3 motion-safe:animate-[overview-enter_200ms_ease-out]">
-          {!hideStatusFilter && (
-            <label className="mt-3 flex items-center gap-3 text-xs text-slate-500">
-              {filterLabel}
-              <select
-                aria-label={`Filter by ${filterLabel.toLowerCase()}`}
-                value={status}
-                onChange={(event) => onStatus(event.target.value)}
-                className="rounded-lg border border-slate-200 bg-white p-2 focus-visible:outline-2 focus-visible:outline-emerald-600"
-              >
-                <option value="all">All statuses</option>
-                {statuses.map((value) => (
-                  <option key={value}>{value}</option>
-                ))}
-              </select>
-            </label>
-          )}
-          {filterControls}
+      <div
+        id={filterId}
+        aria-hidden={!filterOpen}
+        inert={!filterOpen}
+        className={`grid transition-[grid-template-rows,opacity] duration-200 ease-in-out motion-reduce:transition-none ${filterOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'}`}
+      >
+        <div className="min-h-0 overflow-hidden">
+          <div
+            className={`flex flex-wrap gap-3 transition-transform duration-200 ease-in-out motion-reduce:transition-none ${filterOpen ? 'translate-y-0' : '-translate-y-2'}`}
+          >
+            {!hideStatusFilter && (
+              <label className="mt-3 flex items-center gap-3 text-xs text-slate-500">
+                {filterLabel}
+                <select
+                  aria-label={`Filter by ${filterLabel.toLowerCase()}`}
+                  value={status}
+                  onChange={(event) => onStatus(event.target.value)}
+                  className="rounded-lg border border-slate-200 bg-white p-2 focus-visible:outline-2 focus-visible:outline-emerald-600"
+                >
+                  <option value="all">All statuses</option>
+                  {statuses.map((value) => (
+                    <option key={value}>{value}</option>
+                  ))}
+                </select>
+              </label>
+            )}
+            {filterControls}
+          </div>
         </div>
-      )}
+      </div>
     </div>
   );
 }

@@ -1,0 +1,32 @@
+export function customerDetailFixture() {
+  return {
+    message: 'success',
+    data: {
+      id: 'sample-live',
+      uniqueId: 'sample123',
+      fullName: 'Sample Customer',
+      firstName: 'Sample',
+      middleName: null,
+      lastName: 'Customer',
+      username: null,
+      email: 'sample@example.invalid',
+      countryCode: '234',
+      mobile: '1234567890',
+      businessMobile: '1234567891',
+      whatsAppNumber: null,
+      homeAddress: '1 Sample Street',
+      city: 'Sample City',
+      state: 'Sample State',
+      country: 'Sample Country',
+      gender: null,
+      languages: ['English', 'French'],
+      bio: 'Sample customer biography.',
+      displayImage: null,
+      isVerified: false,
+      profileComplete: true,
+      status: 'Active',
+      suspension: {},
+      dateJoined: '2026-06-04T21:47:28.249Z',
+    },
+  };
+}

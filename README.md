@@ -817,3 +817,63 @@ feedback and recoverable errors are implemented. Successful JSON passes through
 without response-schema rejection; the supplied `activeCustomers`, `pendingKyc`, `inactiveCustomers`, `experts` and
 `merchants` populate cards, preserving zero totals. `totalCustomers` supplies the
 customer count using the same query. Missing or invalid fields remain unavailable. Customer table rows remain the existing fixture presentation.
+
+### Customer list request
+
+The customer listing uses `GET /admin/customers` through the authenticated centralized
+transport, forwarding only page, limit, search, status, kyc, type and profileComplete.
+Search is debounced and supports Enter/search-icon submission. URL-backed filters
+reset the page and preserve other current filters; no backend enum is assumed.
+The summary retains its independent query. Table-shaped loading, safe errors and
+retry are provided. Successful JSON passes through without response-schema rejection.
+Customer row and pagination mapping await the response example; this listing does
+not substitute fixtures. Existing fixture customer detail screens remain independent.
+
+The supplied customer list response maps `data.customers` and the direct
+`page`, `total`, and `totalPages` pagination fields. Names and username/user-ID labels
+link to customer profiles. Missing names remain unavailable; a unique ID is shown
+separately when username is absent. Phone country codes, addresses, profile completion
+and statuses use supplied fields. The Create new customer button retains its original
+green styling and remains disabled until a creation endpoint is supplied.
+
+Customer table Status uses All, Active, Inactive and Suspended options. Profile
+complete uses All, Complete (`true`) and Incomplete (`false`). KYC is removed from
+the table controls and is ignored by the listing query, including older KYC URLs;
+updating table filters clears that URL parameter.
+
+### Live customer User Details
+
+The first customer detail tab requests `GET /admin/customers/{customerId}/details`
+through the authenticated transport. It reuses the original customer profile header,
+wallet section, tabs and User Details field grid instead of the materials merchant
+placeholder. Unknown successful JSON is preserved without schema rejection; field
+mapping awaits the supplied response example. Direct visits and refreshes request
+only details without a customer-list fallback. Account and wallet mutations remain
+disabled. Other customer tabs retain their existing integration requirements.
+
+The supplied direct customer detail object now populates the original header and
+User Details grid: names, email, unique ID, date joined, languages, address and
+location, phone numbers, profile completion and account status. Null values stay
+unavailable; absent username is not invented from the user ID. Safe supplied photos
+use the approved upload host with initials on missing/failed images. Verification
+uses `isVerified`; no wallet balance or professional categories are inferred from
+this response. Biography is rendered as text, never executable HTML.
+
+### Customer services request
+
+Live customer Services requests `GET /admin/customers/{customerId}/services` using
+the same authenticated transport and shared server profile-request handler. The
+original profile header and tabs are retained, with the existing service-shaped
+skeleton, recoverable errors and retry. Successful JSON passes through unchanged;
+service profiles, credentials, gallery and metrics mapping await the response example.
+No synthetic service/verification records are shown for live customers. Fixture
+customer service screens remain available for their existing sample routes.
+
+The supplied Services response is a direct `data` array. Profiles are scoped to the
+selected `userId` and render the original two-column service/evidence arrangement.
+Business details, service category selection, rates/currency, coverage and job metrics
+use supplied fields, including zero values. Business images use the shared safe-upload
+gallery; pasted Markdown image links are normalized before the gallery's URL checks.
+`isVerified` alone controls the verification badge; `expertType` does not override it.
+Empty certification, membership and insurance arrays show empty states. Nonempty
+credential record field mapping still needs a supplied example.

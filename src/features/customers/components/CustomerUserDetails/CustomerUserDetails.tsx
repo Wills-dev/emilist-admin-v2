@@ -1,27 +1,25 @@
 import { DetailField } from '@/components/molecules/DetailField/DetailField';
-import type { Customer } from '@/features/customers/types/customerTypes';
-export function CustomerUserDetails({ customer }: { customer: Customer }) {
+import type { CustomerDetailPresentation } from '@/features/customers/types/customerTypes';
+export function CustomerUserDetails({
+  customer,
+}: {
+  customer: CustomerDetailPresentation;
+}) {
   const d = customer.details;
   return (
     <section aria-label="User Details" className="rounded-2xl bg-white p-4">
       <h2 className="sr-only">User Details</h2>
       <dl className="grid gap-3 sm:grid-cols-6">
-        <DetailField label="Registered On" className="sm:col-span-2">
+        <DetailField label="Registered On" className="sm:col-span-3">
           {d?.registered || customer.joined}
         </DetailField>
-        <DetailField label="Gender" className="sm:col-span-2">
-          {d?.gender}
-        </DetailField>
-        <DetailField label="Language" className="sm:col-span-2">
+        <DetailField label="Language" className="sm:col-span-3">
           {d?.language}
         </DetailField>
-        <DetailField label="First Name" className="sm:col-span-2">
+        <DetailField label="First Name" className="sm:col-span-3">
           {d?.firstName || customer.fullName.split(' ')[0]}
         </DetailField>
-        <DetailField label="Middle Name" className="sm:col-span-2">
-          {d?.middleName}
-        </DetailField>
-        <DetailField label="Last Name" className="sm:col-span-2">
+        <DetailField label="Last Name" className="sm:col-span-3">
           {d?.lastName}
         </DetailField>
         <DetailField label="House address" className="sm:col-span-3">
@@ -49,12 +47,22 @@ export function CustomerUserDetails({ customer }: { customer: Customer }) {
           label="Profile Completion Status"
           className="sm:col-span-3"
         >
-          {customer.complete ? 'Complete' : 'Incomplete'}
+          {customer.complete === undefined
+            ? '—'
+            : customer.complete
+              ? 'Complete'
+              : 'Incomplete'}
         </DetailField>
         <DetailField label="Status" className="sm:col-span-3">
           {customer.status}
         </DetailField>
       </dl>
+      {customer.bio && (
+        <div className="mt-4 rounded-lg bg-neutral-50 p-4 text-sm text-slate-600">
+          <h3 className="mb-2 text-xs text-slate-500">Bio</h3>
+          <p className="whitespace-pre-line">{customer.bio}</p>
+        </div>
+      )}
     </section>
   );
 }
