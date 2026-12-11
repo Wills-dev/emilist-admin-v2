@@ -8,6 +8,6 @@ export interface Payment {
   direction: 'Inflow' | 'Outflow';
   description: string;
   amount: number;
-  method: 'Bank Transfer' | 'Wallet';
+  method: string;
   status: PaymentStatus;
 }

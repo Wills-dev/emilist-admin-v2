@@ -46,7 +46,12 @@ export function DataTable<T>({
               <th
                 key={column.id}
                 scope="col"
-                className={cn('px-3 py-4 font-normal', column.className)}
+                className={cn(
+                  'px-3 py-4 font-normal',
+                  column.className,
+                  column.id === 'actions' &&
+                    'sticky right-0 z-20 bg-white shadow-sm',
+                )}
               >
                 {column.header}
               </th>
@@ -55,12 +60,19 @@ export function DataTable<T>({
         </thead>
         <tbody>
           {rows.length ? (
-            rows.map((row) => (
+            rows.map((row, rowIndex) => (
               <tr key={rowKey(row)} className="h-16 odd:bg-[#f8f9fa]">
                 {columns.map((column) => (
                   <td
                     key={column.id}
-                    className={cn('px-3 py-4 text-[#535c70]', column.className)}
+                    className={cn(
+                      'px-3 py-4 text-[#535c70]',
+                      column.className,
+                      column.id === 'actions' && [
+                        'sticky right-0 z-10 shadow-sm',
+                        rowIndex % 2 === 0 ? 'bg-[#f8f9fa]' : 'bg-white',
+                      ],
+                    )}
                   >
                     {column.cell(row)}
                   </td>
