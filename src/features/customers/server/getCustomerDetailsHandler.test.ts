@@ -1,0 +1,60 @@
+import { it, expect, vi, afterEach } from 'vitest';
+import { NextRequest } from 'next/server';
+vi.mock('server-only', () => ({}));
+import { handleGetCustomerDetails } from './getCustomerDetailsHandler';
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
+});
+const request = () =>
+  new NextRequest(
+    'https://admin.example.invalid/api/admin/customers/customer-id/details',
+  );
+it('requires a session and safe identifier before dispatch', async () => {
+  const upstream = vi.fn();
+  vi.stubGlobal('fetch', upstream);
+  expect(
+    (await handleGetCustomerDetails(request(), undefined, 'id')).status,
+  ).toBe(401);
+  expect(
+    (await handleGetCustomerDetails(request(), 'token', '../other')).status,
+  ).toBe(400);
+  expect(upstream).not.toHaveBeenCalled();
+});
+it('forwards the exact selected customer endpoint and accepts unknown JSON', async () => {
+  vi.stubEnv('EMILIST_API_URL', 'https://backend.example.invalid/api/v1');
+  const body = { message: 'success', data: { unknown: true } };
+  const upstream = vi.fn().mockResolvedValue(Response.json(body));
+  vi.stubGlobal('fetch', upstream);
+  const response = await handleGetCustomerDetails(
+    request(),
+    'token',
+    'customer-id',
+  );
+  expect(await response.json()).toEqual(body);
+  expect(String(upstream.mock.calls[0]?.[0])).toBe(
+    'https://backend.example.invalid/api/v1/admin/customers/customer-id/details',
+  );
+  expect(upstream.mock.calls[0]?.[1]).toMatchObject({
+    headers: { Authorization: 'Bearer token' },
+    cache: 'no-store',
+  });
+});
+
+it('services uses the same authenticated transport and preserves unknown JSON', async () => {
+  const { handleGetCustomerServices } =
+    await import('./getCustomerDetailsHandler');
+  vi.stubEnv('EMILIST_API_URL', 'https://backend.example.invalid/api/v1');
+  const body = { message: 'success', data: { unconfirmed: true } };
+  const upstream = vi.fn().mockResolvedValue(Response.json(body));
+  vi.stubGlobal('fetch', upstream);
+  const response = await handleGetCustomerServices(
+    request(),
+    'token',
+    'customer-id',
+  );
+  expect(await response.json()).toEqual(body);
+  expect(String(upstream.mock.calls[0]?.[0])).toBe(
+    'https://backend.example.invalid/api/v1/admin/customers/customer-id/services',
+  );
+});

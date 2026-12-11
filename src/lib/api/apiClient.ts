@@ -52,7 +52,11 @@ apiClient.interceptors.request.use((config) => {
   const customerSummaryRequest =
     !config.baseURL &&
     config.method === 'get' &&
-    config.url === '/api/admin/customers/summary';
+    (config.url === '/api/admin/customers/summary' ||
+      config.url === '/api/admin/customers' ||
+      /^\/api\/admin\/customers\/[^/?#]+\/(?:details|services)$/.test(
+        config.url ?? '',
+      ));
   const paymentsRequest =
     !config.baseURL &&
     config.method === 'get' &&

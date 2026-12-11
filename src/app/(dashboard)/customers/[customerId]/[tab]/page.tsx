@@ -1,3 +1,8 @@
+import { cookies } from 'next/headers';
+import { SESSION_COOKIE } from '@/features/auth/server/adminSessionResponse';
+import { CUSTOMERS } from '@/features/customers/fixtures/customerFixtures';
+import { LiveCustomerDetails } from '@/features/customers/components/LiveCustomerDetails/LiveCustomerDetails';
+import { LiveCustomerServices } from '@/features/customers/components/LiveCustomerServices/LiveCustomerServices';
 import { Suspense } from 'react';
 import { notFound } from 'next/navigation';
 import { CUSTOMER_TAB_PATHS } from '@/constants/routes';
@@ -18,7 +23,16 @@ export default async function Page({
     ([, path]) => path === tab,
   )?.[0];
   if (!key || key === 'details') notFound();
-  if (key === 'services') return <CustomerServices customerId={customerId} />;
+  if (key === 'services') {
+    if (CUSTOMERS.some((customer) => customer.id === customerId))
+      return <CustomerServices customerId={customerId} />;
+    if (!(await cookies()).get(SESSION_COOKIE)?.value) notFound();
+    return (
+      <LiveCustomerDetails customerId={customerId}>
+        <LiveCustomerServices customerId={customerId} />
+      </LiveCustomerDetails>
+    );
+  }
   if (key === 'subscriptions')
     return (
       <Suspense fallback={<CustomerTabSkeleton tab={tab} />}>
