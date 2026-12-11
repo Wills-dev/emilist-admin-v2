@@ -667,8 +667,7 @@ Order rows map the supplied `data.orders` fields and `pagination.page/total/page
 Buyer and merchant names link to their profiles; known products link to product info.
 Missing product, merchant, date and delivery fields remain unavailable. Sale prices
 use the supplied sale total, not the unit price; no currency is invented because the
-response omits it. Live order-detail actions remain disabled until their endpoint
-is supplied. Status filter values are entered without guessing backend enums.
+response omits it. View opens the supplied live order-detail endpoint with the selected product ID. Status filter values are entered without guessing backend enums.
 The separate product-orders preview is unchanged: no product filter or endpoint
 was supplied for live product-specific orders. Catalog/orders transport and table
 skeletons share feature-owned implementations.
@@ -683,3 +682,26 @@ until completion, and unmounts or external URL changes cancel stale drafts.
 Committed URL search and pagination behavior remain owned by the existing feature
 hooks. URL writes merge the current location at submission time, preserving filters
 changed while a search is pending. This does not enable backend search for fixture-only or unavailable services.
+
+### Live material order details
+
+View links open `/materials/orders/[orderId]?productId=...` and request
+`GET /admin/materials/orders/{orderId}/details` through the existing authenticated
+transport. Only productId, page, limit and search are forwarded. Search resets the
+review page while preserving the selected product, and URL writes preserve current
+filters. Response-schema rejection remains disabled. The page uses the shared
+order-detail layout, skeleton, reviews, profile cards and media presentation; full
+response mapping awaits the JSON example. Known fields may be reused from the
+current provider’s order-list cache, matching both order and selected product. A
+refresh requests only details and never falls back to fetching all orders. Return
+and quantity changes remain unavailable without confirmed mutation endpoints.
+
+### Persistent materials summary
+
+The authenticated materials summary is composed in the shared materials layout,
+outside the catalog/orders route loading boundaries. Switching between those two
+tabs preserves the mounted summary and its cached cards while each table loads.
+Only summary period/custom-date parameters carry between tabs; table searches and
+filters stay on their own pages. Summary skeletons represent initial loads or an
+uncached period, while background refresh retains the cards with updating feedback.
+Query cache freshness and authorization behavior are unchanged.

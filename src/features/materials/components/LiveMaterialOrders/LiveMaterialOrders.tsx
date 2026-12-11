@@ -4,7 +4,6 @@ import { readMaterialOrders } from '@/features/materials/helpers/readMaterialOrd
 import { liveMaterialOrderColumns } from '@/features/materials/helpers/liveMaterialOrderColumns';
 import { DataTable } from '@/components/organisms/DataTable/DataTable';
 import { Pagination } from '@/components/molecules/Pagination/Pagination';
-import { MaterialSummary } from '@/features/materials/components/MaterialSummary/MaterialSummary';
 import { MaterialOrdersSkeleton } from '@/features/materials/components/MaterialOrdersSkeleton/MaterialOrdersSkeleton';
 import { MaterialsTabs } from '@/features/materials/components/MaterialsTabs/MaterialsTabs';
 import { useGetMaterialOrders } from '@/features/materials/hooks/useGetMaterialOrders/useGetMaterialOrders';
@@ -23,7 +22,6 @@ export function LiveMaterialOrders() {
   return (
     <div className="space-y-4">
       <h2 className="sr-only">Material Orders</h2>
-      <MaterialSummary />
       <TableToolbar
         leading={<MaterialsTabs />}
         label="Orders"

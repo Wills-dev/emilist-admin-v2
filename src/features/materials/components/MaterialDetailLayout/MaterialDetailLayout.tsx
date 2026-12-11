@@ -16,7 +16,7 @@ export function MaterialDetailLayout({
   children,
 }: {
   back: DetailLink;
-  related: DetailLink;
+  related?: DetailLink;
   actions: ReactNode;
   sidebar: ReactNode;
   feedback?: ReactNode;
@@ -34,9 +34,11 @@ export function MaterialDetailLayout({
           {back.label}
         </Link>
         <div className="flex flex-wrap gap-3">
-          <Link href={related.href} className={link}>
-            {related.label}
-          </Link>
+          {related && (
+            <Link href={related.href} className={link}>
+              {related.label}
+            </Link>
+          )}
           {actions}
         </div>
       </div>

@@ -103,16 +103,17 @@ export const liveMaterialOrderColumns: DataTableColumn<LiveMaterialOrder>[] = [
     id: 'actions',
     header: 'Actions',
     className: 'w-20',
-    cell: (row) => (
-      <button
-        type="button"
-        disabled
-        aria-label={`View order ${row.id ?? ''}`}
-        title="Order details are not connected yet."
-        className="rounded px-2 py-1 text-xs text-slate-400 disabled:cursor-not-allowed"
-      >
-        View
-      </button>
-    ),
+    cell: (row) =>
+      row.id ? (
+        <Link
+          href={MATERIAL_ROUTES.order(row.id, row.productId)}
+          aria-label={`View order ${row.id}`}
+          className="rounded px-2 py-1 text-xs text-indigo-500 hover:underline focus-visible:outline-2 focus-visible:outline-emerald-600"
+        >
+          View
+        </Link>
+      ) : (
+        <span>—</span>
+      ),
   },
 ];

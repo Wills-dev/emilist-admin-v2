@@ -67,11 +67,14 @@ test('material orders forward URL filters with a matching skeleton and independe
   await expect(table.locator('tbody tr').nth(1)).toContainText('—');
   await expect(table.locator('tbody tr').first()).toContainText('15,000');
   await expect(
-    table.getByRole('button', {
+    table.getByRole('link', {
       name: 'View order sample-order-1',
       exact: true,
     }),
-  ).toBeDisabled();
+  ).toHaveAttribute(
+    'href',
+    '/materials/orders/sample-order-1?productId=sample-product-1',
+  );
 
   await page
     .getByRole('textbox', { name: 'Search orders', exact: true })
