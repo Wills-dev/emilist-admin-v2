@@ -806,3 +806,14 @@ Transaction references remain display/copy values. PDF actions in the menu and r
 use `GET /admin/payments/{id}/pdf`, authenticated on the server with safe attachment
 headers and no cache. Browser downloads validate the PDF signature, prevent duplicate
 clicks, support cancellation, and show safe error feedback. No local receipt is fabricated.
+
+### Customer summary request
+
+Customer cards request `GET /admin/customers/summary` through the same authenticated
+server transport and centralized client. No table filters or invented query parameters
+are forwarded. The five card labels cover active customers, pending KYC, inactive
+customers, experts and merchants. Matching initial skeletons, cached background-refresh
+feedback and recoverable errors are implemented. Successful JSON passes through
+without response-schema rejection; the supplied `activeCustomers`, `pendingKyc`, `inactiveCustomers`, `experts` and
+`merchants` populate cards, preserving zero totals. `totalCustomers` supplies the
+customer count using the same query. Missing or invalid fields remain unavailable. Customer table rows remain the existing fixture presentation.

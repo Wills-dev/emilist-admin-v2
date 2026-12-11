@@ -1,28 +1,20 @@
 'use client';
-import { SummaryMetrics } from '@/components/molecules/SummaryMetrics/SummaryMetrics';
-import {
-  UsersRound,
-  ShieldCheck,
-  UserRoundX,
-  Award,
-  Store,
-} from 'lucide-react';
+import { CustomerSummary } from '@/features/customers/components/CustomerSummary/CustomerSummary';
 import type { Customer } from '@/features/customers/types/customerTypes';
-import {
-  CUSTOMER_METRICS,
-  CUSTOMER_TOTAL,
-} from '@/features/customers/fixtures/customerFixtures';
+import { useGetCustomerSummary } from '@/features/customers/hooks/useGetCustomerSummary/useGetCustomerSummary';
+import { readCustomerSummary } from '@/features/customers/helpers/readCustomerSummary';
 import { useFixtureTable } from '@/hooks/useFixtureTable/useFixtureTable';
 import { customerColumns } from '@/features/customers/helpers/customerColumns';
 import { DataTable } from '@/components/organisms/DataTable/DataTable';
 import { Pagination } from '@/components/molecules/Pagination/Pagination';
 import { TableToolbar } from '@/components/organisms/TableToolbar/TableToolbar';
-const icons = [UsersRound, ShieldCheck, UserRoundX, Award, Store];
 export function CustomersList({
   customers,
 }: {
   customers: readonly Customer[];
 }) {
+  const summaryQuery = useGetCustomerSummary();
+  const summary = readCustomerSummary(summaryQuery.data);
   const table = useFixtureTable({
     rows: customers,
     pageSize: 9,
@@ -33,15 +25,10 @@ export function CustomersList({
   return (
     <div className="space-y-4">
       <h1 className="sr-only">Customers</h1>
-      <SummaryMetrics
-        metrics={CUSTOMER_METRICS.map((metric, index) => ({
-          ...metric,
-          icon: icons[index] || UsersRound,
-        }))}
-      />
+      <CustomerSummary query={summaryQuery} />
       <TableToolbar
         label="Customer count"
-        count={CUSTOMER_TOTAL}
+        count={summary.totalCustomers ?? '—'}
         search={table.search}
         status={table.status}
         statuses={['Active', 'Inactive', 'Suspended']}
