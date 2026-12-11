@@ -2,7 +2,7 @@
 import { readMaterialSummary } from '@/features/materials/helpers/readMaterialSummary';
 import { SummaryMetrics } from '@/components/molecules/SummaryMetrics/SummaryMetrics';
 import { DateRangePicker } from '@/components/molecules/DateRangePicker/DateRangePicker';
-import { Skeleton } from '@/components/ui/Skeleton/Skeleton';
+import { MaterialSummarySkeleton } from '@/features/materials/components/MaterialSummarySkeleton/MaterialSummarySkeleton';
 import { Button } from '@/components/ui/Button/Button';
 import { useGetMaterialSummary } from '@/features/materials/hooks/useGetMaterialSummary/useGetMaterialSummary';
 
@@ -43,18 +43,7 @@ export function MaterialSummary() {
         />
       </div>
       {query.isPending && !invalidFilters ? (
-        <div
-          role="status"
-          aria-label="Loading material summary"
-          className="grid gap-3 sm:grid-cols-2 min-[70rem]:grid-cols-5"
-        >
-          {cards.map(({ label }) => (
-            <div key={label} className="rounded-lg bg-white p-3">
-              <Skeleton className="h-4 w-32" />
-              <Skeleton className="mt-5 h-7 w-20" />
-            </div>
-          ))}
-        </div>
+        <MaterialSummarySkeleton />
       ) : (
         <SummaryMetrics metrics={cards} />
       )}

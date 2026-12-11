@@ -1,7 +1,3 @@
-vi.mock(
-  '@/features/materials/components/MaterialSummary/MaterialSummary',
-  () => ({ MaterialSummary: () => null }),
-);
 import { render, screen } from '@testing-library/react';
 import { expect, it, vi } from 'vitest';
 import { LiveProductCatalog } from './LiveProductCatalog';
@@ -10,7 +6,10 @@ const state = vi.hoisted(() => ({
   query: {} as Record<string, unknown>,
   invalid: false,
 }));
-vi.mock('next/navigation', () => ({ usePathname: () => '/materials' }));
+vi.mock('next/navigation', () => ({
+  usePathname: () => '/materials',
+  useSearchParams: () => new URLSearchParams(),
+}));
 vi.mock(
   '@/features/materials/hooks/useGetMaterialProducts/useGetMaterialProducts',
   () => ({

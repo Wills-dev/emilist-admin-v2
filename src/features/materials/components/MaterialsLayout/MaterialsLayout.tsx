@@ -14,9 +14,11 @@ const metrics = [
 export function MaterialsLayout({
   children,
   liveCatalog = false,
+  summary,
 }: {
   children: ReactNode;
   liveCatalog?: boolean;
+  summary?: ReactNode;
 }) {
   const pathname = usePathname();
   if (
@@ -32,6 +34,7 @@ export function MaterialsLayout({
     return (
       <div className="space-y-4">
         <h1 className="sr-only">Materials</h1>
+        {summary}
         {children}
       </div>
     );

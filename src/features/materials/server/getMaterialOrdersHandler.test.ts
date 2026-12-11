@@ -67,3 +67,50 @@ it('preserves permission failures without exposing upstream details', async () =
     message: 'Unable to load material orders.',
   });
 });
+
+it('fetches only the documented order details path and four supported filters', async () => {
+  const { handleGetMaterialCollection } =
+    await import('./getMaterialCollectionHandler');
+  const body = { message: 'success', data: { unknownOrderDetails: true } };
+  upstream.mockResolvedValueOnce(Response.json(body));
+  const result = await handleGetMaterialCollection(
+    request(
+      '?page=2&limit=5&search=quality&productId=selected-product&deliveryStatus=ignored',
+    ),
+    'session-token',
+    'orders',
+    'sample order',
+  );
+  expect(result.status).toBe(200);
+  expect(await result.json()).toEqual(body);
+  expect(String(upstream.mock.calls[0]?.[0])).toBe(
+    'https://backend.example.invalid/api/v1/admin/materials/orders/sample%20order/details?page=2&limit=5&search=quality&productId=selected-product',
+  );
+});
+it.each(['.', '..', 'other/order', 'other\\order', ''])(
+  'rejects unsafe order detail identifiers %s before dispatch',
+  async (id) => {
+    const { handleGetMaterialCollection } =
+      await import('./getMaterialCollectionHandler');
+    expect(
+      (await handleGetMaterialCollection(request(), 'token', 'orders', id))
+        .status,
+    ).toBe(400);
+    expect(upstream).not.toHaveBeenCalled();
+  },
+);
+it('rejects invalid order-detail query filters before dispatch', async () => {
+  const { handleGetMaterialCollection } =
+    await import('./getMaterialCollectionHandler');
+  expect(
+    (
+      await handleGetMaterialCollection(
+        request('?limit=0'),
+        'token',
+        'orders',
+        'sample-order',
+      )
+    ).status,
+  ).toBe(400);
+  expect(upstream).not.toHaveBeenCalled();
+});

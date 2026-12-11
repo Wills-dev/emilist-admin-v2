@@ -46,7 +46,7 @@ apiClient.interceptors.request.use((config) => {
     (config.url === '/api/admin/materials/orders' ||
       config.url === '/api/admin/materials/summary' ||
       config.url === '/api/admin/materials/products' ||
-      /^\/api\/admin\/materials\/products\/[^/?#]+\/details$/.test(
+      /^\/api\/admin\/materials\/(?:products|orders)\/[^/?#]+\/details$/.test(
         config.url ?? '',
       ));
   if (loginRequest || supportRequest || jobsRequest || materialProductsRequest)

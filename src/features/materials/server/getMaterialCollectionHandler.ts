@@ -1,7 +1,10 @@
 import 'server-only';
 import type { NextRequest } from 'next/server';
 import { getAuthServerEnv } from '@/config/authServerEnv';
-import { materialOrdersFiltersSchema } from '@/features/materials/schemas/materialOrdersApiSchemas';
+import {
+  materialOrdersFiltersSchema,
+  materialOrderDetailsFiltersSchema,
+} from '@/features/materials/schemas/materialOrdersApiSchemas';
 import { materialProductsFiltersSchema } from '@/features/materials/schemas/materialProductsApiSchemas';
 
 function json(body: unknown, status = 200) {
@@ -14,27 +17,42 @@ export async function handleGetMaterialCollection(
   request: NextRequest,
   token: string | undefined,
   collection: 'products' | 'orders',
-  productId?: string,
+  entityId?: string,
 ) {
   if (
-    productId !== undefined &&
-    (!productId ||
-      productId.length > 200 ||
-      ['.', '..'].includes(productId) ||
-      productId.includes('/') ||
-      productId.includes('\\'))
+    entityId !== undefined &&
+    (!entityId ||
+      entityId.length > 200 ||
+      ['.', '..'].includes(entityId) ||
+      entityId.includes('/') ||
+      entityId.includes('\\'))
   )
-    return json({ message: 'Invalid product identifier.' }, 400);
+    return json(
+      {
+        message:
+          collection === 'orders'
+            ? 'Invalid order identifier.'
+            : 'Invalid product identifier.',
+      },
+      400,
+    );
   if (!token || token.length > 3500 || /\s/.test(token))
     return json({ message: 'Authentication required.' }, 401);
   const filters = (
     collection === 'orders'
-      ? materialOrdersFiltersSchema
+      ? entityId
+        ? materialOrderDetailsFiltersSchema
+        : materialOrdersFiltersSchema
       : materialProductsFiltersSchema
   ).safeParse(
     Object.fromEntries(
       [...request.nextUrl.searchParams].filter(
-        ([key]) => !productId || ['page', 'limit', 'search'].includes(key),
+        ([key]) =>
+          !entityId ||
+          (collection === 'orders'
+            ? ['productId', 'page', 'limit', 'search']
+            : ['page', 'limit', 'search']
+          ).includes(key),
       ),
     ),
   );
@@ -63,7 +81,7 @@ export async function handleGetMaterialCollection(
     );
   }
   const url = new URL(
-    `${settings.apiUrl.replace(/\/$/, '')}/admin/materials/${collection}${productId ? `/${encodeURIComponent(productId)}/details` : ''}`,
+    `${settings.apiUrl.replace(/\/$/, '')}/admin/materials/${collection}${entityId ? `/${encodeURIComponent(entityId)}/details` : ''}`,
   );
   for (const [key, value] of Object.entries(filters.data)) {
     if (value !== '') url.searchParams.set(key, String(value));
