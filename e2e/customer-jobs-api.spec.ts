@@ -68,8 +68,8 @@ test('customer Jobs preserves original table design and sends selected filters',
     .getByRole('button', { name: 'Toggle status filter', exact: true })
     .click();
   await page
-    .getByRole('textbox', { name: 'Status', exact: true })
-    .fill('pending');
+    .getByRole('combobox', { name: 'Status', exact: true })
+    .selectOption('pending');
   await page
     .getByRole('button', { name: 'Apply job filters', exact: true })
     .click();
@@ -81,12 +81,12 @@ test('customer Jobs preserves original table design and sends selected filters',
   fail = true;
   await page.reload();
   await expect(
-    page.getByText('Unable to load customer jobs.', { exact: true }),
+    page
+      .getByRole('alert', { name: 'Page loading error' })
+      .getByText('Unable to load customer jobs.', { exact: true }),
   ).toBeVisible();
   fail = false;
-  await page
-    .getByRole('button', { name: 'Retry customer jobs', exact: true })
-    .click();
+  await page.getByRole('button', { name: 'Reload page', exact: true }).click();
   await expect(
     page.getByRole('columnheader', { name: 'Job Role', exact: true }),
   ).toBeVisible();

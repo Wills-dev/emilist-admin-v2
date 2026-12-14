@@ -80,7 +80,7 @@ export function JobActionDialog({
               type="button"
               disabled
               title="Backend integration required"
-              className="flex-1 rounded-lg border border-rose-400 px-4 py-3 text-sm text-rose-500 disabled:cursor-not-allowed disabled:opacity-60"
+              className="flex-1 rounded-lg border border-rose-400 px-4 py-3 text-sm text-rose-500 transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-60 motion-reduce:transition-none"
             >
               Reject Job Listing
             </button>
@@ -99,7 +99,7 @@ export function JobActionDialog({
             form="job-action-form"
             disabled
             title="Backend integration required; no job state will change"
-            className={`flex-1 rounded-lg px-4 py-3 text-sm font-medium text-white disabled:cursor-not-allowed disabled:opacity-60 ${review || definition.tone === 'success' ? 'bg-[#20c46b]' : definition.tone === 'warning' ? 'bg-orange-400' : 'bg-[#ff527c]'}`}
+            className={`flex-1 rounded-lg bg-emerald-500 px-4 py-3 text-sm font-medium text-white transition-colors duration-200 hover:bg-emerald-600 disabled:cursor-not-allowed disabled:opacity-60 motion-reduce:transition-none`}
           >
             {definition.confirm}
           </button>

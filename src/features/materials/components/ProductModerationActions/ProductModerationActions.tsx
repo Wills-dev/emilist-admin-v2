@@ -109,7 +109,7 @@ export function ProductModerationActions({
                 aria-label="Close product action"
                 disabled={pending}
                 onClick={close}
-                className="rounded p-1 focus-visible:outline-2 focus-visible:outline-emerald-600"
+                className="rounded p-1 transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-emerald-600 motion-reduce:transition-none"
               >
                 <X className="size-5" />
               </button>
@@ -170,11 +170,7 @@ export function ProductModerationActions({
                 <Button
                   type="submit"
                   disabled={pending || state.uncertain || mutating}
-                  className={
-                    action === 'delist'
-                      ? 'bg-rose-500 text-white'
-                      : 'bg-emerald-500 text-white'
-                  }
+                  className="bg-emerald-500 text-white hover:bg-emerald-600"
                 >
                   {pending
                     ? 'Submitting…'

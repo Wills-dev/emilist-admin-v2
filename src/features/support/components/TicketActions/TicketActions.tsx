@@ -141,7 +141,7 @@ export function TicketActions({
                 pending || (action === 'resolve' ? !onResolve : !onAssign)
               }
               title={pending ? 'Saving ticket changes' : undefined}
-              className="flex-1 rounded-lg bg-[#20c46b] px-4 py-3 text-sm text-white disabled:cursor-not-allowed disabled:opacity-60"
+              className="flex-1 rounded-lg bg-[#20c46b] px-4 py-3 text-sm text-white transition-colors duration-200 hover:bg-emerald-600 disabled:cursor-not-allowed disabled:opacity-60 motion-reduce:transition-none"
             >
               {pending
                 ? action === 'escalate'

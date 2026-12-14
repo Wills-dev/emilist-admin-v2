@@ -36,7 +36,7 @@ export function OverviewMetrics() {
               type="button"
               disabled
               title="Requires backend integration"
-              className="mt-3 flex items-center gap-2 text-xs text-[#009b4f] underline underline-offset-2 disabled:cursor-not-allowed xl:mt-4"
+              className="mt-3 flex items-center gap-2 text-xs text-[#009b4f] underline underline-offset-2 transition-colors duration-200 disabled:cursor-not-allowed motion-reduce:transition-none xl:mt-4"
             >
               {metric.action}
               <ArrowRight className="size-3.5" />

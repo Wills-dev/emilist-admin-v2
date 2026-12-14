@@ -16,7 +16,7 @@ export default function GlobalError({
           <p>Please try again.</p>
           <button
             type="button"
-            className="rounded-md border px-4 py-2 focus-visible:outline-2"
+            className="rounded-md border px-4 py-2 transition-colors duration-200 focus-visible:outline-2 motion-reduce:transition-none"
             onClick={reset}
           >
             Try again

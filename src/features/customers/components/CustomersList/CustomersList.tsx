@@ -1,4 +1,5 @@
 'use client';
+import { FilterApplyButton } from '@/components/molecules/FilterApplyButton/FilterApplyButton';
 import { PageError } from '@/components/molecules/PageError/PageError';
 import { DataTable } from '@/components/organisms/DataTable/DataTable';
 import { Pagination } from '@/components/molecules/Pagination/Pagination';
@@ -103,9 +104,7 @@ export function CustomersList() {
                   )}
                 </select>
               </label>
-              <Button type="submit" variant="outline">
-                Apply customer filters
-              </Button>
+              <FilterApplyButton label="Apply customer filters" />
             </form>
           }
           action={

@@ -1,4 +1,6 @@
 'use client';
+import { FilterApplyButton } from '@/components/molecules/FilterApplyButton/FilterApplyButton';
+import { FilterSelect } from '@/components/molecules/FilterSelect/FilterSelect';
 import { PageError } from '@/components/molecules/PageError/PageError';
 import { useGetCustomerJobs } from '@/features/customers/hooks/useGetCustomerJobs/useGetCustomerJobs';
 import { TableToolbar } from '@/components/organisms/TableToolbar/TableToolbar';
@@ -38,15 +40,20 @@ export function LiveCustomerJobs({ customerId }: { customerId: string }) {
               }}
               className="mt-3 flex flex-wrap items-end gap-3"
             >
-              <label className="space-y-1 text-xs text-slate-500">
-                Status
-                <input
-                  name="status"
-                  defaultValue={filters.status}
-                  maxLength={100}
-                  className="block rounded-lg border border-slate-200 bg-white p-2"
-                />
-              </label>
+              <FilterSelect
+                label="Status"
+                name="status"
+                defaultValue={filters.status}
+                options={[
+                  'pending',
+                  'listed',
+                  'active',
+                  'paused',
+                  'overdue',
+                  'completed',
+                  'canceled',
+                ]}
+              />
               <label className="space-y-1 text-xs text-slate-500">
                 Jobs per page
                 <select
@@ -61,9 +68,7 @@ export function LiveCustomerJobs({ customerId }: { customerId: string }) {
                   )}
                 </select>
               </label>
-              <Button type="submit" variant="outline">
-                Apply job filters
-              </Button>
+              <FilterApplyButton label="Apply job filters" />
             </form>
           }
         />

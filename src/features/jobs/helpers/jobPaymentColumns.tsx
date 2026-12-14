@@ -72,7 +72,7 @@ export const jobPaymentColumns: readonly DataTableColumn<JobPayment>[] = [
         disabled
         aria-label={`Print payment ${row.reference}`}
         title="Printing requires a verified backend record"
-        className="rounded p-2 text-slate-500 disabled:cursor-not-allowed"
+        className="rounded p-2 text-slate-500 transition-colors duration-200 disabled:cursor-not-allowed motion-reduce:transition-none"
       >
         <Printer className="size-4" />
       </button>

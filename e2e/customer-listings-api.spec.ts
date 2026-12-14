@@ -62,8 +62,8 @@ test('customer listings uses original columns, documented filters and centered r
     .getByRole('button', { name: 'Toggle status filter', exact: true })
     .click();
   await page
-    .getByRole('textbox', { name: 'Status', exact: true })
-    .fill('pending');
+    .getByRole('combobox', { name: 'Status', exact: true })
+    .selectOption('pending');
   await page
     .getByRole('button', { name: 'Apply listing filters', exact: true })
     .click();

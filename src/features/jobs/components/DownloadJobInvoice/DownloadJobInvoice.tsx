@@ -16,7 +16,7 @@ export function DownloadJobInvoice({
       onClick={download}
       disabled={isPending}
       aria-busy={isPending}
-      className="flex w-full items-center justify-center gap-2 rounded-lg bg-white px-3 py-3 text-[10px] hover:bg-emerald-50 focus-visible:outline-2 focus-visible:outline-emerald-600 disabled:cursor-wait disabled:opacity-60"
+      className="flex w-full items-center justify-center gap-2 rounded-lg bg-white px-3 py-3 text-[10px] transition-colors duration-200 hover:bg-emerald-50 focus-visible:outline-2 focus-visible:outline-emerald-600 disabled:cursor-wait disabled:opacity-60 motion-reduce:transition-none"
     >
       <Icon
         aria-hidden="true"

@@ -121,7 +121,7 @@ export function AuthScreen({ screen }: { screen: AuthScreenName }) {
               <button
                 type="button"
                 disabled
-                className="text-emerald-700 opacity-50"
+                className="text-emerald-700 opacity-50 transition-colors duration-200 motion-reduce:transition-none"
               >
                 Resend
               </button>

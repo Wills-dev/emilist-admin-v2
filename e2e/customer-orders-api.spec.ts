@@ -52,8 +52,8 @@ test('customer Orders uses documented filters, original columns and centered rel
     .getByRole('button', { name: 'Toggle status filter', exact: true })
     .click();
   await page
-    .getByRole('textbox', { name: 'Status', exact: true })
-    .fill('pending');
+    .getByRole('combobox', { name: 'Status', exact: true })
+    .selectOption('pending');
   await page
     .getByRole('combobox', { name: 'Orders per page', exact: true })
     .selectOption('20');

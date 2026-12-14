@@ -73,7 +73,7 @@ export function DatePicker({
               <button
                 type="button"
                 aria-label="Close calendar"
-                className="rounded p-1 text-neutral-500 hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-emerald-600"
+                className="rounded p-1 text-neutral-500 transition-colors duration-200 hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-emerald-600 motion-reduce:transition-none"
               >
                 <X className="size-4" />
               </button>

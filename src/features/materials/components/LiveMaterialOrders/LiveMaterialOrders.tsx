@@ -1,4 +1,6 @@
 'use client';
+import { FilterApplyButton } from '@/components/molecules/FilterApplyButton/FilterApplyButton';
+import { FilterSelect } from '@/components/molecules/FilterSelect/FilterSelect';
 import { PageError } from '@/components/molecules/PageError/PageError';
 import Link from 'next/link';
 import { readMaterialOrders } from '@/features/materials/helpers/readMaterialOrders';
@@ -51,24 +53,25 @@ export function LiveMaterialOrders() {
               }}
               className="mt-3 flex flex-wrap items-end gap-3"
             >
-              <label className="space-y-1 text-xs text-slate-500">
-                Delivery status
-                <input
-                  name="deliveryStatus"
-                  defaultValue={filters.deliveryStatus}
-                  maxLength={100}
-                  className="block rounded-lg border border-slate-200 bg-white p-2 focus-visible:outline-2 focus-visible:outline-emerald-600"
-                />
-              </label>
-              <label className="space-y-1 text-xs text-slate-500">
-                Payment status
-                <input
-                  name="paymentStatus"
-                  defaultValue={filters.paymentStatus}
-                  maxLength={100}
-                  className="block rounded-lg border border-slate-200 bg-white p-2 focus-visible:outline-2 focus-visible:outline-emerald-600"
-                />
-              </label>
+              <FilterSelect
+                label="Delivery status"
+                name="deliveryStatus"
+                defaultValue={filters.deliveryStatus}
+                options={[
+                  'orderConfirmed',
+                  'outForDelivery',
+                  'delivered',
+                  'received',
+                  'returned',
+                  'canceled',
+                ]}
+              />
+              <FilterSelect
+                label="Payment status"
+                name="paymentStatus"
+                defaultValue={filters.paymentStatus}
+                options={['paid', 'unpaid', 'pending', 'failed']}
+              />
               <label className="space-y-1 text-xs text-slate-500">
                 Orders per page
                 <select
@@ -83,9 +86,7 @@ export function LiveMaterialOrders() {
                   )}
                 </select>
               </label>
-              <Button type="submit" variant="outline">
-                Apply order filters
-              </Button>
+              <FilterApplyButton label="Apply order filters" />
             </form>
           }
         />

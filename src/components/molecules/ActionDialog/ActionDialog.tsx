@@ -14,7 +14,6 @@ export function ActionDialog({
   onOpenChange,
   note = 'Preview only. Backend integration is required to submit changes.',
   width = 'md',
-  tone = 'success',
 }: {
   title: string;
   description?: string;
@@ -82,7 +81,7 @@ export function ActionDialog({
                 update(false);
                 onConfirm?.();
               }}
-              className={`flex-1 rounded-lg px-3 py-2.5 text-xs text-white transition-colors focus-visible:outline-2 focus-visible:outline-emerald-600 disabled:cursor-not-allowed disabled:opacity-60 motion-reduce:transition-none ${tone === 'danger' ? 'bg-[#ff527c] hover:bg-rose-600' : 'bg-[#20c46b] hover:bg-emerald-600'}`}
+              className={`flex-1 rounded-lg bg-emerald-500 px-3 py-2.5 text-xs text-white transition-colors hover:bg-emerald-600 focus-visible:outline-2 focus-visible:outline-emerald-600 disabled:cursor-not-allowed disabled:opacity-60 motion-reduce:transition-none`}
             >
               {confirmLabel}
             </button>

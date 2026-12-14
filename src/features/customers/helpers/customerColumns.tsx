@@ -52,7 +52,7 @@ function unavailable(label: string) {
       type="button"
       disabled
       title="Requires backend integration"
-      className="cursor-not-allowed text-[11px] whitespace-nowrap text-slate-500"
+      className="cursor-not-allowed text-[11px] whitespace-nowrap text-slate-500 transition-colors duration-200 motion-reduce:transition-none"
     >
       {label}
     </button>
@@ -64,7 +64,7 @@ function rowOptions(id: string) {
       type="button"
       disabled
       aria-label={`Actions unavailable for ${id}`}
-      className="text-slate-400"
+      className="text-slate-400 transition-colors duration-200 motion-reduce:transition-none"
     >
       <MoreVertical className="size-4" />
     </button>
@@ -449,7 +449,7 @@ export const transactionColumns: DataTableColumn<TransactionRecord>[] = [
         type="button"
         disabled
         aria-label="Receipt unavailable"
-        className="text-rose-200"
+        className="text-rose-200 transition-colors duration-200 motion-reduce:transition-none"
       >
         <FileText className="size-4" />
       </button>
@@ -464,7 +464,7 @@ export const transactionColumns: DataTableColumn<TransactionRecord>[] = [
         type="button"
         disabled
         aria-label="Download unavailable"
-        className="text-neutral-300"
+        className="text-neutral-300 transition-colors duration-200 motion-reduce:transition-none"
       >
         <Download className="size-4" />
       </button>
@@ -489,7 +489,7 @@ export const subscriptionColumns: DataTableColumn<SubscriptionRecord>[] = [
         type="button"
         disabled
         title="No receipt document is connected"
-        className="flex items-center gap-1 rounded-full border border-slate-100 bg-white px-2 py-1 text-[11px] whitespace-nowrap text-neutral-500"
+        className="flex items-center gap-1 rounded-full border border-slate-100 bg-white px-2 py-1 text-[11px] whitespace-nowrap text-neutral-500 transition-colors duration-200 enabled:hover:bg-neutral-50 motion-reduce:transition-none"
       >
         <FileText className="size-3 text-rose-400" />
         {row.receipt}
@@ -507,7 +507,7 @@ export const subscriptionColumns: DataTableColumn<SubscriptionRecord>[] = [
         type="button"
         disabled
         aria-label="Print receipt unavailable"
-        className="text-slate-400"
+        className="text-slate-400 transition-colors duration-200 motion-reduce:transition-none"
       >
         <Printer className="size-4" />
       </button>

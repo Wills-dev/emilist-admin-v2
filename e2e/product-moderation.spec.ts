@@ -128,8 +128,29 @@ test('product info uses the same reason modal and confirmed endpoint', async ({
     },
   );
   await page.goto('/materials/listings/sample-product-1');
-  await page.getByRole('button', { name: 'De-List Item', exact: true }).click();
+  const delist = page.getByRole('button', {
+    name: 'De-List Item',
+    exact: true,
+  });
+  // Verify the actual hover color stays green rather than inheriting a dark primary.
+  await delist.hover();
+  await expect
+    .poll(() =>
+      delist.evaluate((element) => {
+        const probe = document.createElement('canvas').getContext('2d');
+        if (!probe) return false;
+        probe.fillStyle = getComputedStyle(element).backgroundColor;
+        probe.fillRect(0, 0, 1, 1);
+        const [red, green, blue] = probe.getImageData(0, 0, 1, 1).data;
+        return green! > red! && green! > blue!;
+      }),
+    )
+    .toBe(true);
+  await delist.click();
   const dialog = page.getByRole('dialog');
+  await expect(
+    dialog.getByRole('button', { name: 'Delist Product', exact: true }),
+  ).toHaveClass(/bg-emerald-500/);
   await dialog
     .getByRole('textbox', { name: 'Reason (optional)' })
     .fill(' Needs correction ');

@@ -1,4 +1,6 @@
 'use client';
+import { FilterApplyButton } from '@/components/molecules/FilterApplyButton/FilterApplyButton';
+import { FilterSelect } from '@/components/molecules/FilterSelect/FilterSelect';
 import type { ReactNode } from 'react';
 import type { CustomerListingRow } from '@/features/customers/helpers/readCustomerListings';
 import { PageError } from '@/components/molecules/PageError/PageError';
@@ -49,15 +51,12 @@ export function LiveCustomerListings({
               }}
               className="mt-3 flex flex-wrap items-end gap-3"
             >
-              <label className="space-y-1 text-xs text-slate-500">
-                Status
-                <input
-                  name="status"
-                  defaultValue={filters.status}
-                  maxLength={100}
-                  className="block rounded-lg border border-slate-200 bg-white p-2"
-                />
-              </label>
+              <FilterSelect
+                label="Status"
+                name="status"
+                defaultValue={filters.status}
+                options={['pending', 'listed', 'delisted']}
+              />
               <label className="space-y-1 text-xs text-slate-500">
                 Listings per page
                 <select
@@ -72,9 +71,7 @@ export function LiveCustomerListings({
                   )}
                 </select>
               </label>
-              <Button type="submit" variant="outline">
-                Apply listing filters
-              </Button>
+              <FilterApplyButton label="Apply listing filters" />
             </form>
           }
         />

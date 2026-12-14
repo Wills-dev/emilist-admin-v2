@@ -93,12 +93,12 @@ test('payments request shows a table skeleton, debounces search, forwards filter
   fail = true;
   await page.reload();
   await expect(
-    page.getByText('Unable to load payments.', { exact: true }),
+    page
+      .getByRole('alert', { name: 'Page loading error' })
+      .getByText('Unable to load payments.', { exact: true }),
   ).toBeVisible();
   fail = false;
-  await page
-    .getByRole('button', { name: 'Retry payments', exact: true })
-    .click();
+  await page.getByRole('button', { name: 'Reload page', exact: true }).click();
   await expect(
     page.getByText('Payments unavailable', { exact: true }),
   ).toBeVisible();

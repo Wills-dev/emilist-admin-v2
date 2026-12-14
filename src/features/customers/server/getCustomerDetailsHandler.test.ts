@@ -147,3 +147,74 @@ it('forwards sales search, status and pagination through the authenticated trans
     (await handleGetCustomerSales(request(), undefined, 'customer-id')).status,
   ).toBe(401);
 });
+
+it('forwards documented customer transaction filters without rejecting unknown successful JSON', async () => {
+  const { handleGetCustomerTransactions } =
+    await import('./getCustomerDetailsHandler');
+  vi.stubEnv('EMILIST_API_URL', 'https://backend.example.invalid/api/v1');
+  const body = { message: 'success', data: { unknown: true } };
+  const upstream = vi.fn().mockResolvedValue(Response.json(body));
+  vi.stubGlobal('fetch', upstream);
+  const response = await handleGetCustomerTransactions(
+    new NextRequest(
+      'https://admin.example.invalid/api/admin/customers/customer-id/transactions?page=2&limit=20&search=invoice&status=pending&type=sample-type&ignored=value',
+    ),
+    'token',
+    'customer-id',
+  );
+  expect(await response.json()).toEqual(body);
+  expect(String(upstream.mock.calls[0]?.[0])).toBe(
+    'https://backend.example.invalid/api/v1/admin/customers/customer-id/transactions?page=2&limit=20&search=invoice&status=pending&type=sample-type',
+  );
+  expect(
+    (await handleGetCustomerTransactions(request(), undefined, 'customer-id'))
+      .status,
+  ).toBe(401);
+  expect(
+    (
+      await handleGetCustomerTransactions(
+        new NextRequest('https://admin.example.invalid/transactions?page=-1'),
+        'token',
+        'customer-id',
+      )
+    ).status,
+  ).toBe(400);
+  expect(upstream).toHaveBeenCalledTimes(1);
+});
+it('requests customer subscriptions with only pagination and preserves unknown JSON', async () => {
+  const { handleGetCustomerSubscriptions } =
+    await import('./getCustomerDetailsHandler');
+  vi.stubEnv('EMILIST_API_URL', 'https://backend.example.invalid/api/v1');
+  const body = { message: 'success', data: { unknown: true } };
+  const upstream = vi.fn().mockResolvedValue(Response.json(body));
+  vi.stubGlobal('fetch', upstream);
+  const response = await handleGetCustomerSubscriptions(
+    new NextRequest(
+      'https://admin.example.invalid/api/admin/customers/customer-id/subscriptions?page=2&limit=20&search=ignored&status=ignored&type=ignored',
+    ),
+    'token',
+    'customer-id',
+  );
+  expect(await response.json()).toEqual(body);
+  expect(String(upstream.mock.calls[0]?.[0])).toBe(
+    'https://backend.example.invalid/api/v1/admin/customers/customer-id/subscriptions?page=2&limit=20',
+  );
+  expect(upstream.mock.calls[0]?.[1]).toMatchObject({
+    headers: { Authorization: 'Bearer token' },
+    cache: 'no-store',
+  });
+  expect(
+    (await handleGetCustomerSubscriptions(request(), undefined, 'customer-id'))
+      .status,
+  ).toBe(401);
+  expect(
+    (
+      await handleGetCustomerSubscriptions(
+        new NextRequest('https://admin.example.invalid/subscriptions?limit=0'),
+        'token',
+        'customer-id',
+      )
+    ).status,
+  ).toBe(400);
+  expect(upstream).toHaveBeenCalledTimes(1);
+});

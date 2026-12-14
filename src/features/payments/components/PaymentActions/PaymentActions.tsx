@@ -219,11 +219,7 @@ export function PaymentActions({
                       state.details.isPending ||
                       state.details.isError
                     }
-                    className={
-                      action === 'decline'
-                        ? 'bg-rose-500 text-white'
-                        : 'bg-emerald-500 text-white'
-                    }
+                    className="bg-emerald-500 text-white hover:bg-emerald-600"
                   >
                     {pending
                       ? 'Submitting…'
