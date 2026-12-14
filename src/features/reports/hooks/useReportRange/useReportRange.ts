@@ -25,14 +25,14 @@ export function useReportRange() {
     dates: isCustom ? custom : { from: period.from, to: period.to },
     setDates: (value: DateRange) => {
       if (!validDateRange(value)) return;
-      const next = new URLSearchParams(params.toString());
+      const next = new URLSearchParams(window.location.search);
       next.set('range', 'custom');
       next.set('from', value.from);
       next.set('to', value.to);
       window.history.replaceState(null, '', `${pathname}?${next}`);
     },
     setRange: (range: string) => {
-      const next = new URLSearchParams(params.toString());
+      const next = new URLSearchParams(window.location.search);
       next.set('range', range);
       next.delete('from');
       next.delete('to');

@@ -26,6 +26,10 @@ apiClient.interceptors.request.use((config) => {
     (config.url === '/api/admin/support-requests' ||
       config.url?.startsWith('/api/admin/support-requests/') ||
       config.url?.startsWith('/api/admin/support-requests?'));
+  const reportsRequest =
+    !config.baseURL &&
+    config.method === 'get' &&
+    config.url === '/api/admin/reports';
   const jobsRequest =
     !config.baseURL &&
     config.method === 'get' &&
@@ -73,6 +77,16 @@ apiClient.interceptors.request.use((config) => {
         /^\/api\/admin\/payments\/withdrawals\/[^/?#]+\/(?:approve|decline)$/.test(
           config.url ?? '',
         )));
+  const customerAccountActionRequest =
+    !config.baseURL &&
+    config.method === 'post' &&
+    /^\/api\/admin\/customers\/[^/?#]+\/(?:suspensions|reactivate|password-reset|messages)$/.test(
+      config.url ?? '',
+    );
+  const jobListingActionRequest =
+    !config.baseURL &&
+    config.method === 'post' &&
+    /^\/api\/admin\/jobs\/[^/?#]+\/actions$/.test(config.url ?? '');
   const productModerationRequest =
     !config.baseURL &&
     config.method === 'post' &&
@@ -92,8 +106,11 @@ apiClient.interceptors.request.use((config) => {
     loginRequest ||
     supportRequest ||
     jobsRequest ||
+    reportsRequest ||
     materialProductsRequest ||
     productModerationRequest ||
+    jobListingActionRequest ||
+    customerAccountActionRequest ||
     materialReturnRequest
   )
     return config;

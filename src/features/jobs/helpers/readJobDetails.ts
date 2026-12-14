@@ -69,6 +69,11 @@ export function readJobDetails(body: unknown, jobId: string) {
     ownerUsername: text(owner?.uniqueId),
     ownerImage: text(owner?.displayImage),
     milestones,
+    availableActions: Array.isArray(data.availableActions)
+      ? data.availableActions.filter(
+          (value): value is string => typeof value === 'string',
+        )
+      : undefined,
     actions: Array.isArray(data.availableActions)
       ? data.availableActions.filter(
           (value): value is string => typeof value === 'string',

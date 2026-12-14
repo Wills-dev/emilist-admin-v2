@@ -5,15 +5,28 @@ import { PageError } from '@/components/molecules/PageError/PageError';
 import { useGetCustomerJobs } from '@/features/customers/hooks/useGetCustomerJobs/useGetCustomerJobs';
 import { TableToolbar } from '@/components/organisms/TableToolbar/TableToolbar';
 import { DataTable } from '@/components/organisms/DataTable/DataTable';
+import type { ReactNode } from 'react';
+import type { CustomerJobRow } from '@/features/customers/helpers/readCustomerJobs';
 import { customerJobColumns } from '@/features/customers/helpers/customerJobColumns';
 import { readCustomerJobs } from '@/features/customers/helpers/readCustomerJobs';
 import { Pagination } from '@/components/molecules/Pagination/Pagination';
 import { Button } from '@/components/ui/Button/Button';
 import { Skeleton } from '@/components/ui/Skeleton/Skeleton';
-export function LiveCustomerJobs({ customerId }: { customerId: string }) {
+export function LiveCustomerJobs({
+  customerId,
+  renderActions,
+}: {
+  customerId: string;
+  renderActions?: (row: CustomerJobRow) => ReactNode;
+}) {
   const { query, filters, update, invalidFilters } =
     useGetCustomerJobs(customerId);
   const data = readCustomerJobs(query.data);
+  const columns = customerJobColumns.map((column) =>
+    column.id === 'actions' && renderActions
+      ? { ...column, cell: renderActions }
+      : column,
+  );
   return (
     <>
       {query.isError && <PageError message="Unable to load customer jobs." />}
@@ -91,7 +104,7 @@ export function LiveCustomerJobs({ customerId }: { customerId: string }) {
           >
             <div className="min-w-240">
               <div className="grid grid-cols-8 gap-3 py-3">
-                {customerJobColumns.map((column) => (
+                {columns.map((column) => (
                   <Skeleton key={column.id} className="h-4" />
                 ))}
               </div>
@@ -116,7 +129,7 @@ export function LiveCustomerJobs({ customerId }: { customerId: string }) {
             <DataTable
               caption="Customer Jobs"
               rows={data.rows}
-              columns={customerJobColumns}
+              columns={columns}
               rowKey={(row) => row.key}
               fixture={false}
               emptyMessage={

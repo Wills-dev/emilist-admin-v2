@@ -1,6 +1,6 @@
 'use client';
 import Link from 'next/link';
-import { RecordActions } from '@/components/molecules/RecordActions/RecordActions';
+import { JobListingActions } from '@/features/jobs/components/JobListingActions/JobListingActions';
 import { JOB_ROUTES } from '@/constants/routes';
 import type { LiveJobRow } from '@/features/jobs/helpers/readJobsPresentation';
 export function LiveJobActions({
@@ -14,13 +14,6 @@ export function LiveJobActions({
   const terminal = ['cancel', 'canceled', 'cancelled', 'completed'].includes(
     status ?? '',
   );
-  const actions = terminal
-    ? []
-    : status === 'pending'
-      ? ['List', 'Cancel']
-      : status === 'listed'
-        ? ['Delist', 'Cancel']
-        : ['Cancel'];
   const href = job.id ? JOB_ROUTES.details(job.id) : undefined;
   if (variant === 'title')
     return href ? (
@@ -34,17 +27,10 @@ export function LiveJobActions({
       <span>{job.title ?? 'Unavailable'}</span>
     );
   return (
-    <RecordActions
-      portal
-      name={job.title ?? job.id ?? 'job'}
-      actions={actions}
+    <JobListingActions
+      job={job}
       viewHref={href}
-      viewLabel="View"
-      notice={
-        actions.length
-          ? 'Job changes are unavailable until connected.'
-          : 'Job details'
-      }
+      otherActions={terminal ? [] : ['Cancel']}
     />
   );
 }

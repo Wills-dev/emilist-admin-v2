@@ -1010,3 +1010,66 @@ labels. History shows the snapshot plan price and start date. The supplied recei
 array is empty, so receipt printing and Date Paid remain unavailable. Live customers
 never receive sample plans or billing records. No billing or receipt
 operation is enabled without its confirmed contract.
+
+### Job listing moderation
+
+Live Jobs, customer Jobs and Job Details share listing controls backed by
+`POST /admin/jobs/{jobId}/actions`. Approval confirms and sends only
+`{"action":"approve_listing"}`. Removing a listing requires a trimmed, nonempty
+reason (up to 1,000 characters) with `action=remove_listing`. Server handlers enforce
+same-origin JSON, a session cookie and safe IDs; the backend enforces allowed states.
+Supplied detail `availableActions` takes precedence over status-based presentation.
+No available-actions discovery endpoint is assumed. Successful mutations refresh
+jobs, job summary and customer caches. Sensitive mutations never retry automatically;
+uncertain outcomes block resubmission until reload. Cancel/pause/resume remain
+unconnected. Fixture jobs remain previews.
+
+### Customer account suspension and reactivation
+
+Live customer info connects `POST /admin/customers/{customerId}/suspensions` and
+`POST /admin/customers/{customerId}/reactivate`. Suspension sends lowercase type,
+a selected reason and supporting context. Reason options include policy violations,
+suspicious activity, fraud, abuse, spam, customer requests, account review and Other;
+backend acceptance remains authoritative. Temporary
+expiry is optional; a selected date is sent as `expiresAt` at midnight UTC, and an
+empty date is omitted. The shared DatePicker handles expiry. Reactivation requires
+a reason. Fixture controls remain previews. Customer and summary caches refresh on
+success, submissions never automatically retry, and uncertain results require reload
+before another submission. Server handlers enforce same-origin JSON, the session
+cookie, payload validation and safe IDs; backend authorization remains authoritative.
+
+### Customer password reset
+
+Live customer info opens a confirmation before
+`POST /admin/customers/{customerId}/password-reset`. The server forwards no request
+body, using the selected customer ID and session cookie. The dialog explains the
+one-time link's 30-minute expiry. Cancel sends nothing; pending state prevents
+repeated submissions and dismissal. Success reports an email request and disables
+another send for that mounted control. Sensitive requests never retry automatically;
+uncertain outcomes require reload. Fixture customers retain disabled controls.
+
+### Customer messages
+
+Live customer info's Send Message dialog posts subject and message to
+`POST /admin/customers/{customerId}/messages`. Both fields must contain text;
+local limits are 200 subject and 1,000 message characters to fit the existing bounded
+JSON transport. No alternate recipient is accepted from the form. The backend sends
+an in-app notification and email. Cancel preserves the unsent draft; success clears
+it and reports completion only after a successful response. Pending submissions
+prevent duplicates; uncertain results block replay. Successful response payloads
+are not schema-rejected. Fixture customers retain disabled messaging controls.
+
+### Reports request
+
+Authenticated Reports requests `GET /admin/reports` through the shared backend base,
+with no date queries by default. Explicit URL-controlled date selections send
+startDate and endDate.
+Only those documented parameters are forwarded; request dates are validated and
+successful JSON is passed through without schema rejection. The existing toolbar,
+six-card layout, titles and chart shells are retained, with a matching skeleton,
+background feedback and centered reload errors. Chart series map daily counts, job status counts and the supplied average success
+rate, category items sold, and subscriber counts grouped by returned month and plan.
+Backend definitions describe count semantics; charts preserve zero values, scale to
+the data and do not add sample cohort overlays or decorative sales percentages.
+Empty series show an empty state. Live reports do not substitute fixture metrics. The public preview
+continues to show the existing synthetic Reports design. Export remains a draft.
