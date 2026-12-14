@@ -1,4 +1,5 @@
 import 'server-only';
+import { customerOrdersFiltersSchema } from '@/features/customers/schemas/customerOrdersFilters';
 import { customerJobsFiltersSchema } from '@/features/customers/schemas/customerJobsFilters';
 import type { NextRequest } from 'next/server';
 import { getAuthServerEnv } from '@/config/authServerEnv';
@@ -36,11 +37,25 @@ export function handleGetCustomerListings(
 ) {
   return handleCustomerProfileRequest(request, token, id, 'listings');
 }
+export function handleGetCustomerOrders(
+  request: NextRequest,
+  token: string | undefined,
+  id: string,
+) {
+  return handleCustomerProfileRequest(request, token, id, 'orders');
+}
+export function handleGetCustomerSales(
+  request: NextRequest,
+  token: string | undefined,
+  id: string,
+) {
+  return handleCustomerProfileRequest(request, token, id, 'sales');
+}
 async function handleCustomerProfileRequest(
   request: NextRequest,
   token: string | undefined,
   id: string,
-  section: 'details' | 'services' | 'jobs' | 'listings',
+  section: 'details' | 'services' | 'jobs' | 'listings' | 'orders' | 'sales',
 ) {
   if (!token || token.length > 3500 || /\s/.test(token))
     return json({ message: 'Authentication required.' }, 401);
@@ -55,12 +70,19 @@ async function handleCustomerProfileRequest(
   const url = new URL(
     `${settings.apiUrl.replace(/\/$/, '')}/admin/customers/${encodeURIComponent(id)}/${section}`,
   );
-  if (section === 'jobs' || section === 'listings') {
-    const parsed = customerJobsFiltersSchema.safeParse(
-      Object.fromEntries(request.nextUrl.searchParams),
-    );
+  if (
+    section === 'jobs' ||
+    section === 'listings' ||
+    section === 'orders' ||
+    section === 'sales'
+  ) {
+    const parsed = (
+      section === 'orders'
+        ? customerOrdersFiltersSchema
+        : customerJobsFiltersSchema
+    ).safeParse(Object.fromEntries(request.nextUrl.searchParams));
     if (!parsed.success)
-      return json({ message: 'Invalid customer job filters.' }, 400);
+      return json({ message: 'Invalid customer table filters.' }, 400);
     for (const [key, value] of Object.entries(parsed.data))
       if (value !== '') url.searchParams.set(key, String(value));
   }

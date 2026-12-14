@@ -949,3 +949,30 @@ Pending submissions prevent duplicate clicks and dismissal. Ambiguous results bl
 further actions until reload. Success invalidates product, material summary and customer
 queries, including customer listings. Route-level slots compose customer tables with
 material actions without cross-feature implementation imports. Tests mock mutations.
+
+### Customer Orders request
+
+Customer Orders requests `GET /admin/customers/{customerId}/orders` with only page,
+limit and status through the shared authenticated customer transport. The original
+customer profile and orders columns are retained, with matching loading and centered
+reload errors. The status/page-size filters use URL state and reset the page on changes.
+No search request/control is added because search is not supplied for this endpoint.
+Successful JSON passes through unchanged. Customer orders map the supplied nested products
+and direct pagination, preserving per-product currencies, unit prices and quantities.
+Payment, order and delivery statuses are displayed separately. Each purchased product
+links to order information with its product ID selected; actions provide View Order.
+Pagination counts orders even when an order contains multiple product rows. Live
+customer orders never substitute sample records.
+
+### Customer Sales
+
+The customer Sales tab requests `GET /admin/customers/{customerId}/sales` with
+page, limit, debounced search and status. It reuses customer order transport,
+response mapping and table controls, reading `data.sales` with direct pagination.
+The confirmed Sales response contains one product object per sale; the shared
+adapter supports this as well as Orders product arrays. Sale rows show purchased
+products, per-product prices/currencies and quantities,
+buyer links, delivery addresses and delivery statuses. When only a buyer ID is
+supplied, the link shows that ID instead of inventing a buyer name. View Order
+preserves the selected product. Loading skeletons, centered reload errors and
+background updates follow the Orders tab.
