@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { expect, it } from 'vitest';
 import { MaterialProductActions } from './MaterialProductActions';
 import { readMaterialProductsPresentation } from '@/features/materials/helpers/readMaterialProductsPresentation';
@@ -26,7 +27,11 @@ it.each([
       },
     }).rows[0];
     if (!product) throw new Error('Expected product');
-    render(<MaterialProductActions product={product} />);
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <MaterialProductActions product={product} />
+      </QueryClientProvider>,
+    );
     const trigger = screen.getByLabelText('Actions for Sample product');
     fireEvent.click(trigger);
     expect(
@@ -36,12 +41,13 @@ it.each([
       'href',
       '/customers/sample-merchant',
     );
-    expect(
-      screen.getByRole('button', { name: `${action} — unavailable` }),
-    ).toBeDisabled();
-    expect(
-      screen.queryByRole('button', { name: `${other} — unavailable` }),
-    ).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: action })).toBeEnabled();
+    if (status === 'pending')
+      expect(screen.getByRole('button', { name: other })).toBeEnabled();
+    else
+      expect(
+        screen.queryByRole('button', { name: other }),
+      ).not.toBeInTheDocument();
     fireEvent.keyDown(trigger, { key: 'Escape' });
     expect(trigger.closest('details')).not.toHaveAttribute('open');
   },

@@ -1,8 +1,9 @@
 'use client';
+import { BackNavigation } from '@/components/molecules/BackNavigation/BackNavigation';
 import Link from 'next/link';
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { ChevronLeft, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import { ROUTES } from '@/constants/routes';
 import { TransactionReceipt } from '@/features/payments/components/TransactionReceipt/TransactionReceipt';
 import type { Payment } from '@/features/payments/types/paymentTypes';
@@ -30,10 +31,11 @@ export function TransactionDetails({ payment }: { payment: Payment }) {
           aria-label="Transaction navigation"
           className="mb-3 flex items-center justify-between gap-3"
         >
-          <Link href={ROUTES.payments} className={link}>
-            <ChevronLeft className="size-3.5" />
-            Back
-          </Link>
+          <BackNavigation
+            href={ROUTES.payments}
+            label="Payments"
+            className={link}
+          />
           <span className="rounded-full bg-emerald-50 px-2 py-1 text-[9px] text-emerald-700">
             Demo Mode
           </span>

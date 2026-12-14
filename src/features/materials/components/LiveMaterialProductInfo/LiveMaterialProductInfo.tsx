@@ -1,5 +1,7 @@
 'use client';
+import { PageError } from '@/components/molecules/PageError/PageError';
 import Link from 'next/link';
+import { ProductModerationActions } from '@/features/materials/components/ProductModerationActions/ProductModerationActions';
 import { Button } from '@/components/ui/Button/Button';
 import { isMaterialProductImageUrl } from '@/config/materialProductImages';
 import { ApiError } from '@/lib/api/apiError';
@@ -48,165 +50,167 @@ export function LiveMaterialProductInfo({ productId }: { productId: string }) {
       .join('') ?? 'M';
   const status = product?.status;
   return (
-    <MaterialDetailLayout
-      back={{ href: ROUTES.materials, label: 'Back to Product Catalog' }}
-      related={{
-        href: MATERIAL_ROUTES.productOrders(productId),
-        label: 'View Product Orders',
-      }}
-      actions={
-        <Button
-          disabled
-          className="h-9 rounded-xl bg-emerald-500 px-5 text-xs text-white"
-          title="Listing and delisting are unavailable."
-        >
-          {status === 'pending' ? 'List Item' : 'De-List Item'}
-        </Button>
-      }
-      feedback={
-        <>
-          {query.isError && (
-            <div
-              role="alert"
-              className="flex flex-wrap items-center gap-3 rounded-lg bg-white p-3 text-sm"
-            >
-              <p>Unable to refresh product information.</p>
-              <Button
-                disabled={query.isFetching}
-                variant="outline"
-                onClick={() => void query.refetch()}
-              >
-                Retry
-              </Button>
-            </div>
-          )}
-          {query.isFetching && !query.isPending && (
-            <p role="status" className="text-xs text-slate-500">
-              Updating product information…
-            </p>
-          )}
-        </>
-      }
-      sidebar={
-        query.isPending ? (
-          <aside
-            role="status"
-            aria-label="Loading product reviews"
-            className="space-y-4"
-          >
-            <Skeleton className="h-72" />
-            <Skeleton className="h-28" />
-            <Skeleton className="h-96" />
-          </aside>
-        ) : (
-          <OrderReviews
-            unavailable={!product?.ratings.reviewCounts}
-            commentsUnavailable={product?.ratings.comments === undefined}
-            source="live"
-            summary={product?.ratings}
-            detail={{
-              comments: product?.ratings.comments ?? [],
-              reviewCounts: product?.ratings.reviewCounts ?? [],
-            }}
-            pagination={product?.ratings.pagination}
-            onPageChange={setPage}
-            search={filters.search}
-            onSearch={setSearch}
+    <>
+      {query.isError && (
+        <PageError message="Unable to load product information." />
+      )}
+      <MaterialDetailLayout
+        back={{ href: ROUTES.materials, label: 'Back to Product Catalog' }}
+        related={{
+          href: MATERIAL_ROUTES.productOrders(productId),
+          label: 'View Product Orders',
+        }}
+        actions={
+          <ProductModerationActions
+            product={{ id: productId, name: product?.name, status }}
+            variant="buttons"
           />
-        )
-      }
-    >
-      <MaterialDetailHeader
-        name={name}
-        headingLevel={1}
-        identifier={productId}
-        kind="listing"
-        date={
-          product?.listedAt
-            ? new Intl.DateTimeFormat('en-GB', {
-                dateStyle: 'medium',
-                timeZone: 'UTC',
-              }).format(new Date(product.listedAt))
-            : 'Listing date unavailable'
         }
-        pricePrefix="starts from"
-        price={
+        feedback={
           <>
-            {product?.price === undefined
-              ? 'Price unavailable'
-              : formatMaterialPrice(product.price, product.currency)}
-            {product?.priceMetric ? `/${product.priceMetric}` : ''}
+            {query.isError && (
+              <div
+                role="alert"
+                className="flex flex-wrap items-center gap-3 rounded-lg bg-white p-3 text-sm"
+              >
+                <p>Unable to refresh product information.</p>
+                <Button
+                  disabled={query.isFetching}
+                  variant="outline"
+                  onClick={() => void query.refetch()}
+                >
+                  Retry
+                </Button>
+              </div>
+            )}
+            {query.isFetching && !query.isPending && (
+              <p role="status" className="text-xs text-slate-500">
+                Updating product information…
+              </p>
+            )}
           </>
         }
-        secondary={
-          <p className="rounded bg-neutral-50 px-2 py-1 text-xs text-slate-500">
-            {product?.stock === undefined
-              ? 'Stock unavailable'
-              : `${product.stock.toLocaleString('en-NG')} ${product.quantityMetric ?? ''} in stock`}
-          </p>
-        }
-      />
-      <MaterialListingAttributes
-        location={product?.location}
-        brand={product?.brand}
-        category={product?.category}
-        quantitySold={
-          product?.quantitySold === undefined
-            ? undefined
-            : `${product.quantitySold.toLocaleString('en-NG')} ${product.quantityMetric ?? ''} sold`
-        }
-        status={
-          status ? (
-            <MaterialProductStatus status={status} />
+        sidebar={
+          query.isPending ? (
+            <aside
+              role="status"
+              aria-label="Loading product reviews"
+              className="space-y-4"
+            >
+              <Skeleton className="h-72" />
+              <Skeleton className="h-28" />
+              <Skeleton className="h-96" />
+            </aside>
           ) : (
-            <span className="text-xs text-slate-500">Status unavailable</span>
+            <OrderReviews
+              unavailable={!product?.ratings.reviewCounts}
+              commentsUnavailable={product?.ratings.comments === undefined}
+              source="live"
+              summary={product?.ratings}
+              detail={{
+                comments: product?.ratings.comments ?? [],
+                reviewCounts: product?.ratings.reviewCounts ?? [],
+              }}
+              pagination={product?.ratings.pagination}
+              onPageChange={setPage}
+              search={filters.search}
+              onSearch={setSearch}
+            />
           )
         }
-      />
-      <MaterialProductGallery name={name} images={product?.images ?? []} />
-      <section
-        aria-label="Product merchant"
-        className="space-y-2 border-b border-slate-100 pb-4"
       >
-        <ProfileSummaryCard
-          name={product?.merchant ?? 'Merchant unavailable'}
-          username={product?.merchantUniqueId}
-          initials={initials}
-          avatarSrc={
-            product?.merchantDisplayImage &&
-            isMaterialProductImageUrl(product.merchantDisplayImage)
-              ? product.merchantDisplayImage
-              : undefined
+        <MaterialDetailHeader
+          name={name}
+          headingLevel={1}
+          identifier={productId}
+          kind="listing"
+          date={
+            product?.listedAt
+              ? new Intl.DateTimeFormat('en-GB', {
+                  dateStyle: 'medium',
+                  timeZone: 'UTC',
+                }).format(new Date(product.listedAt))
+              : 'Listing date unavailable'
           }
-          role="Merchant"
-          nameAsLink
-          showRating={
-            product?.ratings.merchantRating !== undefined &&
-            (product.ratings.merchantReviewCount ?? 0) > 0
+          pricePrefix="starts from"
+          price={
+            <>
+              {product?.price === undefined
+                ? 'Price unavailable'
+                : formatMaterialPrice(product.price, product.currency)}
+              {product?.priceMetric ? `/${product.priceMetric}` : ''}
+            </>
           }
-          rating={product?.ratings.merchantRating?.toFixed(1)}
-          reviews={product?.ratings.merchantReviewCount}
-          href={
-            product?.merchantId
-              ? CUSTOMER_ROUTES.details(product.merchantId)
-              : undefined
+          secondary={
+            <p className="rounded bg-neutral-50 px-2 py-1 text-xs text-slate-500">
+              {product?.stock === undefined
+                ? 'Stock unavailable'
+                : `${product.stock.toLocaleString('en-NG')} ${product.quantityMetric ?? ''} in stock`}
+            </p>
           }
         />
-        <p className="text-[10px] text-neutral-500">
-          {product?.ratings.merchantReviewCount === 0
-            ? 'No merchant reviews yet.'
-            : product?.ratings.merchantRating === undefined
-              ? 'Merchant rating unavailable.'
-              : ''}
-        </p>
-      </section>
-      <MaterialProductInformation
-        detail={{
-          description: product?.description ?? [],
-          specifications: product?.specifications ?? [],
-          comments: product?.ratings.comments ?? [],
-        }}
-      />
-    </MaterialDetailLayout>
+        <MaterialListingAttributes
+          location={product?.location}
+          brand={product?.brand}
+          category={product?.category}
+          quantitySold={
+            product?.quantitySold === undefined
+              ? undefined
+              : `${product.quantitySold.toLocaleString('en-NG')} ${product.quantityMetric ?? ''} sold`
+          }
+          status={
+            status ? (
+              <MaterialProductStatus status={status} />
+            ) : (
+              <span className="text-xs text-slate-500">Status unavailable</span>
+            )
+          }
+        />
+        <MaterialProductGallery name={name} images={product?.images ?? []} />
+        <section
+          aria-label="Product merchant"
+          className="space-y-2 border-b border-slate-100 pb-4"
+        >
+          <ProfileSummaryCard
+            name={product?.merchant ?? 'Merchant unavailable'}
+            username={product?.merchantUniqueId}
+            initials={initials}
+            avatarSrc={
+              product?.merchantDisplayImage &&
+              isMaterialProductImageUrl(product.merchantDisplayImage)
+                ? product.merchantDisplayImage
+                : undefined
+            }
+            role="Merchant"
+            nameAsLink
+            showRating={
+              product?.ratings.merchantRating !== undefined &&
+              (product.ratings.merchantReviewCount ?? 0) > 0
+            }
+            rating={product?.ratings.merchantRating?.toFixed(1)}
+            reviews={product?.ratings.merchantReviewCount}
+            href={
+              product?.merchantId
+                ? CUSTOMER_ROUTES.details(product.merchantId)
+                : undefined
+            }
+          />
+          <p className="text-[10px] text-neutral-500">
+            {product?.ratings.merchantReviewCount === 0
+              ? 'No merchant reviews yet.'
+              : product?.ratings.merchantRating === undefined
+                ? 'Merchant rating unavailable.'
+                : ''}
+          </p>
+        </section>
+        <MaterialProductInformation
+          detail={{
+            description: product?.description ?? [],
+            specifications: product?.specifications ?? [],
+            comments: product?.ratings.comments ?? [],
+          }}
+        />
+      </MaterialDetailLayout>
+    </>
   );
 }

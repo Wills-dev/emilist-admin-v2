@@ -25,7 +25,7 @@ it('allows confirmed details reads but blocks unconfirmed mutations', async () =
   ).rejects.toMatchObject({ code: 'configuration' });
   await expect(
     apiClient.post(
-      '/api/admin/materials/products/sample/delist',
+      '/api/admin/materials/products/sample/remove',
       {},
       { adapter },
     ),

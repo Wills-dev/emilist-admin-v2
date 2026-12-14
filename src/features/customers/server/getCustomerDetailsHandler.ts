@@ -29,11 +29,18 @@ export function handleGetCustomerJobs(
 ) {
   return handleCustomerProfileRequest(request, token, id, 'jobs');
 }
+export function handleGetCustomerListings(
+  request: NextRequest,
+  token: string | undefined,
+  id: string,
+) {
+  return handleCustomerProfileRequest(request, token, id, 'listings');
+}
 async function handleCustomerProfileRequest(
   request: NextRequest,
   token: string | undefined,
   id: string,
-  section: 'details' | 'services' | 'jobs',
+  section: 'details' | 'services' | 'jobs' | 'listings',
 ) {
   if (!token || token.length > 3500 || /\s/.test(token))
     return json({ message: 'Authentication required.' }, 401);
@@ -48,7 +55,7 @@ async function handleCustomerProfileRequest(
   const url = new URL(
     `${settings.apiUrl.replace(/\/$/, '')}/admin/customers/${encodeURIComponent(id)}/${section}`,
   );
-  if (section === 'jobs') {
+  if (section === 'jobs' || section === 'listings') {
     const parsed = customerJobsFiltersSchema.safeParse(
       Object.fromEntries(request.nextUrl.searchParams),
     );

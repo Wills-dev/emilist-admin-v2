@@ -1,3 +1,4 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { expect, it, vi } from 'vitest';
 import { LiveMaterialProductInfo } from './LiveMaterialProductInfo';
@@ -28,14 +29,18 @@ vi.mock(
 );
 
 it('renders the listing reference regions using the supplied detail response including real zero ratings', () => {
-  render(<LiveMaterialProductInfo productId="sample-product" />);
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <LiveMaterialProductInfo productId="sample-product" />
+    </QueryClientProvider>,
+  );
   expect(
     screen.getByRole('heading', { name: 'Sample steel' }),
   ).toBeInTheDocument();
   expect(
     screen.getByRole('link', { name: 'View Product Orders' }),
   ).toHaveAttribute('href', '/materials/listings/sample-product/orders');
-  expect(screen.getByRole('button', { name: 'De-List Item' })).toBeDisabled();
+  expect(screen.getByRole('button', { name: 'De-List Item' })).toBeEnabled();
   expect(
     screen.getByRole('region', { name: 'Product gallery' }),
   ).toBeInTheDocument();
@@ -63,7 +68,11 @@ it('renders the listing reference regions using the supplied detail response inc
   expect(screen.getByText('1,000 bag in stock')).toBeInTheDocument();
 });
 it('passes comment search to the server-query control', () => {
-  render(<LiveMaterialProductInfo productId="sample-product" />);
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <LiveMaterialProductInfo productId="sample-product" />
+    </QueryClientProvider>,
+  );
   fireEvent.change(screen.getByRole('textbox', { name: 'Search comments' }), {
     target: { value: 'quality' },
   });
@@ -75,7 +84,11 @@ it('passes comment search to the server-query control', () => {
 });
 
 it('uses the merchant displayImage and falls back to initials when it fails', () => {
-  render(<LiveMaterialProductInfo productId="sample-product" />);
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <LiveMaterialProductInfo productId="sample-product" />
+    </QueryClientProvider>,
+  );
   const merchant = screen.getByRole('region', { name: 'Product merchant' });
   const image = within(merchant).getByAltText('');
   expect(image.getAttribute('src')).toContain(

@@ -1,7 +1,14 @@
-import { render, screen } from '@testing-library/react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import type { ReactNode } from 'react';
+import { render as renderBase, screen } from '@testing-library/react';
 import { expect, it, vi } from 'vitest';
 import { LiveProductCatalog } from './LiveProductCatalog';
 import { ApiError } from '@/lib/api/apiError';
+function render(ui: ReactNode) {
+  return renderBase(
+    <QueryClientProvider client={new QueryClient()}>{ui}</QueryClientProvider>,
+  );
+}
 const state = vi.hoisted(() => ({
   query: {} as Record<string, unknown>,
   invalid: false,

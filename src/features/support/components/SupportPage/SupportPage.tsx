@@ -1,4 +1,5 @@
 'use client';
+import { PageError } from '@/components/molecules/PageError/PageError';
 import { useQuery } from '@tanstack/react-query';
 import {
   CircleDashed,
@@ -79,142 +80,152 @@ export function SupportPage() {
   if (table.isLoading || assigneesQuery.isLoading)
     return <SupportPageSkeleton />;
   return (
-    <div className="space-y-4">
-      <h1 className="sr-only">Support</h1>
-      <SummaryMetrics
-        metrics={metrics.map((metric, index) => {
-          const current = card(cards, metric.key);
-          const trend = card(current, 'trend');
-          const percentage = number(trend.signedPercentage);
-          return {
-            label: text(current.title, metric.label),
-            value: text(current.displayValue, String(metric.fallback)),
-            note: text(current.description),
-            change:
-              trend.signedPercentage === undefined
-                ? undefined
-                : `${percentage > 0 ? '+' : ''}${percentage}%`,
-            direction: text(trend.direction) as 'up' | 'down' | 'flat',
-            improvement:
-              typeof trend.isImprovement === 'boolean'
-                ? trend.isImprovement
-                : null,
-            icon: icons[index] || Clock,
-          };
-        })}
-      />
-      {table.isError && (
-        <p role="alert" className="text-xs text-rose-600">
-          Unable to load support tickets. Please refresh and try again.
-        </p>
-      )}
-      <TableToolbar
-        label="Ticket count"
-        icon={LifeBuoy}
-        count={String(table.count)}
-        search={table.search}
-        status={
-          table.status === 'all'
-            ? 'All'
-            : table.status
-                .split('_')
-                .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
-                .join(' ')
-        }
-        statuses={[
-          'All',
-          'Open',
-          'In Progress',
-          'Pending Customer',
-          'Pending Resolution',
-          'Resolved',
-          'Overdue',
-        ]}
-        onSearch={table.setSearch}
-        onStatus={(value) =>
-          table.setStatus(
-            value === 'All' ? 'all' : value.toLowerCase().replaceAll(' ', '_'),
-          )
-        }
-        filterControls={
-          <div className="mt-3 flex flex-wrap gap-3 text-xs text-slate-500">
-            <label className="flex items-center gap-2">
-              Priority
-              <select
-                aria-label="Filter by priority"
-                value={table.priority}
-                onChange={(event) => table.setPriority(event.target.value)}
-                className="rounded-lg border border-slate-200 bg-white p-2 focus-visible:outline-2 focus-visible:outline-emerald-600"
-              >
-                <option value="all">All</option>
-                {['critical', 'high', 'medium', 'low', 'normal', 'urgent'].map(
-                  (value) => (
+    <>
+      {table.isError && <PageError message="Unable to load support tickets." />}
+      <div className="space-y-4">
+        <h1 className="sr-only">Support</h1>
+        <SummaryMetrics
+          metrics={metrics.map((metric, index) => {
+            const current = card(cards, metric.key);
+            const trend = card(current, 'trend');
+            const percentage = number(trend.signedPercentage);
+            return {
+              label: text(current.title, metric.label),
+              value: text(current.displayValue, String(metric.fallback)),
+              note: text(current.description),
+              change:
+                trend.signedPercentage === undefined
+                  ? undefined
+                  : `${percentage > 0 ? '+' : ''}${percentage}%`,
+              direction: text(trend.direction) as 'up' | 'down' | 'flat',
+              improvement:
+                typeof trend.isImprovement === 'boolean'
+                  ? trend.isImprovement
+                  : null,
+              icon: icons[index] || Clock,
+            };
+          })}
+        />
+        {table.isError && (
+          <p role="alert" className="text-xs text-rose-600">
+            Unable to load support tickets. Please refresh and try again.
+          </p>
+        )}
+        <TableToolbar
+          label="Ticket count"
+          icon={LifeBuoy}
+          count={String(table.count)}
+          search={table.search}
+          status={
+            table.status === 'all'
+              ? 'All'
+              : table.status
+                  .split('_')
+                  .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+                  .join(' ')
+          }
+          statuses={[
+            'All',
+            'Open',
+            'In Progress',
+            'Pending Customer',
+            'Pending Resolution',
+            'Resolved',
+            'Overdue',
+          ]}
+          onSearch={table.setSearch}
+          onStatus={(value) =>
+            table.setStatus(
+              value === 'All'
+                ? 'all'
+                : value.toLowerCase().replaceAll(' ', '_'),
+            )
+          }
+          filterControls={
+            <div className="mt-3 flex flex-wrap gap-3 text-xs text-slate-500">
+              <label className="flex items-center gap-2">
+                Priority
+                <select
+                  aria-label="Filter by priority"
+                  value={table.priority}
+                  onChange={(event) => table.setPriority(event.target.value)}
+                  className="rounded-lg border border-slate-200 bg-white p-2 focus-visible:outline-2 focus-visible:outline-emerald-600"
+                >
+                  <option value="all">All</option>
+                  {[
+                    'critical',
+                    'high',
+                    'medium',
+                    'low',
+                    'normal',
+                    'urgent',
+                  ].map((value) => (
                     <option key={value} value={value}>
                       {value.charAt(0).toUpperCase() + value.slice(1)}
                     </option>
-                  ),
-                )}
-              </select>
-            </label>
-            <label className="flex items-center gap-2">
-              Category
-              <select
-                aria-label="Filter by category"
-                value={table.category}
-                onChange={(event) => table.setCategory(event.target.value)}
-                className="rounded-lg border border-slate-200 bg-white p-2 focus-visible:outline-2 focus-visible:outline-emerald-600"
-              >
-                <option value="all">All</option>
-                {[
-                  'account',
-                  'job',
-                  'payment',
-                  'financial',
-                  'dispute',
-                  'technical',
-                  'moderation',
-                  'operations',
-                  'marketplace',
-                  'report',
-                  'other',
-                ].map((value) => (
-                  <option key={value} value={value}>
-                    {value.charAt(0).toUpperCase() + value.slice(1)}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="flex items-center gap-2">
-              Team
-              <select
-                aria-label="Filter by team"
-                value={table.team}
-                onChange={(event) => table.setTeam(event.target.value)}
-                className="rounded-lg border border-slate-200 bg-white p-2 focus-visible:outline-2 focus-visible:outline-emerald-600"
-              >
-                <option value="all">All teams</option>
-                {(assignees?.teams || []).map((team) => (
-                  <option key={team} value={team}>
-                    {team}
-                  </option>
-                ))}
-              </select>
-            </label>
-          </div>
-        }
-      />
-      <DataTable
-        caption="Support tickets"
-        rows={table.rows}
-        columns={supportColumns}
-        rowKey={(row) => row.id}
-      />
-      <Pagination
-        page={table.page}
-        pages={table.pages}
-        count={table.count}
-        onPageChange={table.setPage}
-      />
-    </div>
+                  ))}
+                </select>
+              </label>
+              <label className="flex items-center gap-2">
+                Category
+                <select
+                  aria-label="Filter by category"
+                  value={table.category}
+                  onChange={(event) => table.setCategory(event.target.value)}
+                  className="rounded-lg border border-slate-200 bg-white p-2 focus-visible:outline-2 focus-visible:outline-emerald-600"
+                >
+                  <option value="all">All</option>
+                  {[
+                    'account',
+                    'job',
+                    'payment',
+                    'financial',
+                    'dispute',
+                    'technical',
+                    'moderation',
+                    'operations',
+                    'marketplace',
+                    'report',
+                    'other',
+                  ].map((value) => (
+                    <option key={value} value={value}>
+                      {value.charAt(0).toUpperCase() + value.slice(1)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="flex items-center gap-2">
+                Team
+                <select
+                  aria-label="Filter by team"
+                  value={table.team}
+                  onChange={(event) => table.setTeam(event.target.value)}
+                  className="rounded-lg border border-slate-200 bg-white p-2 focus-visible:outline-2 focus-visible:outline-emerald-600"
+                >
+                  <option value="all">All teams</option>
+                  {(assignees?.teams || []).map((team) => (
+                    <option key={team} value={team}>
+                      {team}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
+          }
+        />
+        <DataTable
+          caption="Support tickets"
+          rows={table.rows}
+          columns={supportColumns}
+          rowKey={(row) => row.id}
+        />
+        <Pagination
+          page={table.page}
+          pages={table.pages}
+          count={table.count}
+          onPageChange={table.setPage}
+        />
+      </div>
+    </>
   );
 }

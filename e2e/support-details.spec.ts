@@ -95,7 +95,7 @@ test('ticket links, conversation filtering and attachment navigation stay local'
   ).toBeDisabled();
   await page.getByRole('button', { name: 'Previous attachments' }).click();
   await expect(attachments.getByRole('img')).toHaveCount(4);
-  await page.getByRole('link', { name: 'Back to Support' }).click();
+  await page.getByRole('button', { name: 'Back', exact: true }).click();
   await expect(page).toHaveURL(ROUTES.support);
 });
 test('valid drafts never send messages or change the ticket', async ({

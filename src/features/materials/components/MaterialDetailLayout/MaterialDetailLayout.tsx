@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import Link from 'next/link';
-import { ChevronLeft } from 'lucide-react';
+import { BackNavigation } from '@/components/molecules/BackNavigation/BackNavigation';
 
 interface DetailLink {
   href: string;
@@ -29,10 +29,11 @@ export function MaterialDetailLayout({
     <div className="min-w-0 space-y-3">
       {title && <h1 className="sr-only">{title}</h1>}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <Link href={back.href} className={link}>
-          <ChevronLeft aria-hidden="true" className="size-4" />
-          {back.label}
-        </Link>
+        <BackNavigation
+          href={back.href}
+          label={back.label.replace(/^Back to /, '')}
+          className={link}
+        />
         <div className="flex flex-wrap gap-3">
           {related && (
             <Link href={related.href} className={link}>

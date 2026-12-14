@@ -139,4 +139,12 @@ test('customer job response renders rows, pagination and navigation to job info'
   ).toHaveAttribute('href', '/jobs/sample-job-2');
   await page.getByRole('link', { name: 'View Job', exact: true }).click();
   await expect(page).toHaveURL(/\/jobs\/sample-job-2$/);
+  await expect(
+    page.getByRole('button', { name: 'Back', exact: true }),
+  ).not.toHaveAttribute('href');
+  await page.getByRole('button', { name: 'Back', exact: true }).click();
+  await expect(page).toHaveURL(/\/customers\/sample-live\/jobs\?page=2$/);
+  await expect(
+    page.getByRole('link', { name: 'Sample installation', exact: true }),
+  ).toHaveAttribute('href', '/jobs/sample-job-2');
 });

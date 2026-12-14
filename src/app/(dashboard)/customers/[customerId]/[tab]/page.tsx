@@ -2,6 +2,7 @@ import { cookies } from 'next/headers';
 import { SESSION_COOKIE } from '@/features/auth/server/adminSessionResponse';
 import { CUSTOMERS } from '@/features/customers/fixtures/customerFixtures';
 import { LiveCustomerDetails } from '@/features/customers/components/LiveCustomerDetails/LiveCustomerDetails';
+import { CustomerListingsScreen } from './CustomerListingsScreen/CustomerListingsScreen';
 import { LiveCustomerJobs } from '@/features/customers/components/LiveCustomerJobs/LiveCustomerJobs';
 import { LiveCustomerServices } from '@/features/customers/components/LiveCustomerServices/LiveCustomerServices';
 import { Suspense } from 'react';
@@ -42,6 +43,17 @@ export default async function Page({
     return (
       <LiveCustomerDetails customerId={customerId}>
         <LiveCustomerJobs customerId={customerId} />
+      </LiveCustomerDetails>
+    );
+  }
+  if (
+    key === 'listedItems' &&
+    !CUSTOMERS.some((customer) => customer.id === customerId)
+  ) {
+    if (!(await cookies()).get(SESSION_COOKIE)?.value) notFound();
+    return (
+      <LiveCustomerDetails customerId={customerId}>
+        <CustomerListingsScreen customerId={customerId} />
       </LiveCustomerDetails>
     );
   }

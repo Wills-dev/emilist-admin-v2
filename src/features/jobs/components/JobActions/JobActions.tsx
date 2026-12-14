@@ -1,7 +1,6 @@
 'use client';
+import { BackNavigation } from '@/components/molecules/BackNavigation/BackNavigation';
 import { useRef, useState } from 'react';
-import Link from 'next/link';
-import { ChevronLeft } from 'lucide-react';
 import * as Dialog from '@radix-ui/react-dialog';
 import { ROUTES } from '@/constants/routes';
 import {
@@ -18,13 +17,11 @@ export function JobActions({ job }: { job: Job }) {
   return (
     <Dialog.Root open={open} onOpenChange={setOpen}>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <Link
+        <BackNavigation
           href={ROUTES.jobs}
+          label="Jobs"
           className="inline-flex items-center gap-1 rounded-lg bg-white px-3 py-2 text-xs text-neutral-500 transition-colors hover:bg-emerald-50 focus-visible:outline-2 focus-visible:outline-emerald-600 motion-reduce:transition-none"
-        >
-          <ChevronLeft className="size-4" />
-          Back
-        </Link>
+        />
         <div className="flex flex-wrap justify-end gap-2">
           {JOB_STATUS_ACTIONS[job.status].map((kind, index, actions) => (
             <button

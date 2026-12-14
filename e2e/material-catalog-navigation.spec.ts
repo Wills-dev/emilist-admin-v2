@@ -74,8 +74,8 @@ test('product and merchant links work on navigation and refresh; actions follow 
     page.getByRole('link', { name: 'View Merchant', exact: true }),
   ).toBeVisible();
   await expect(
-    page.getByRole('button', { name: 'Delist Product — unavailable' }),
-  ).toBeDisabled();
+    page.getByRole('button', { name: 'Delist Product' }),
+  ).toBeEnabled();
   await page.keyboard.press('Escape');
   await expect(page.getByLabel('Actions for Demo Steel')).toBeFocused();
   const beforeDetails = catalogRequests;
@@ -112,9 +112,9 @@ test('product and merchant links work on navigation and refresh; actions follow 
   await page.reload();
   await page.getByLabel('Actions for Demo Steel').click();
   await expect(
-    page.getByRole('button', { name: 'List Product — unavailable' }),
-  ).toBeDisabled();
+    page.getByRole('button', { name: 'List Product' }),
+  ).toBeEnabled();
   await expect(
-    page.getByRole('button', { name: 'Delist Product — unavailable' }),
+    page.getByRole('button', { name: 'Delist Product' }),
   ).toHaveCount(0);
 });

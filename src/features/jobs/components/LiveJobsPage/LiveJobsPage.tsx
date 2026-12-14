@@ -1,4 +1,5 @@
 'use client';
+import { PageError } from '@/components/molecules/PageError/PageError';
 import Link from 'next/link';
 import { CUSTOMER_ROUTES } from '@/constants/routes';
 import { LiveJobActions } from '@/features/jobs/components/LiveJobActions/LiveJobActions';
@@ -99,91 +100,94 @@ export function LiveJobsPage() {
   const unauthorized =
     query.error instanceof ApiError && query.error.code === 'unauthorized';
   return (
-    <div className="space-y-4">
-      <h1 className="text-lg font-semibold">Jobs</h1>
-      <JobSummary />
-      <TableToolbar
-        label="Job count"
-        icon={BriefcaseBusiness}
-        count={data.pagination?.totalRecords ?? '—'}
-        search={filters.search}
-        status={filters.status || 'all'}
-        statuses={Array.from(
-          new Set([
-            'active',
-            'listed',
-            'completed',
-            'pending',
-            filters.status,
-            ...(data.rows.map((job) => job.status || '') ?? []),
-          ]),
-        ).filter(Boolean)}
-        onSearch={(value) => update('search', value)}
-        onStatus={(value) => update('status', value)}
-      />
-      {query.isFetching && !query.isPending && (
-        <p role="status" className="text-xs text-slate-500">
-          Updating jobs…
-        </p>
-      )}
-      {query.isPending ? (
-        <JobsSkeleton tableOnly />
-      ) : query.isError ? (
-        <div
-          role="alert"
-          className="space-y-3 rounded-lg border border-slate-200 bg-white p-6"
-        >
-          <p>
-            {unauthorized
-              ? 'Sign in again to load jobs.'
-              : query.error instanceof ApiError &&
-                  query.error.code === 'forbidden'
-                ? 'You do not have permission to view jobs.'
-                : 'Unable to load jobs. Please try again.'}
+    <>
+      {query.isError && <PageError message="Unable to load jobs." />}
+      <div className="space-y-4">
+        <h1 className="text-lg font-semibold">Jobs</h1>
+        <JobSummary />
+        <TableToolbar
+          label="Job count"
+          icon={BriefcaseBusiness}
+          count={data.pagination?.totalRecords ?? '—'}
+          search={filters.search}
+          status={filters.status || 'all'}
+          statuses={Array.from(
+            new Set([
+              'active',
+              'listed',
+              'completed',
+              'pending',
+              filters.status,
+              ...(data.rows.map((job) => job.status || '') ?? []),
+            ]),
+          ).filter(Boolean)}
+          onSearch={(value) => update('search', value)}
+          onStatus={(value) => update('status', value)}
+        />
+        {query.isFetching && !query.isPending && (
+          <p role="status" className="text-xs text-slate-500">
+            Updating jobs…
           </p>
-          {unauthorized ? (
-            <Button asChild>
-              <Link href="/login">Sign In</Link>
-            </Button>
-          ) : (
-            <Button
-              disabled={query.isFetching}
-              onClick={() => void query.refetch()}
-            >
-              Retry
-            </Button>
-          )}
-        </div>
-      ) : !data.mapped ? (
-        <p role="status" className="bg-white p-6 text-sm text-slate-600">
-          Data received. Table view is not available yet.
-        </p>
-      ) : (
-        <>
-          <DataTable
-            rows={data.rows}
-            columns={columns}
-            rowKey={(row) => row.key}
-            caption="Live jobs"
-            fixture={false}
-            emptyMessage="No jobs match your search or filters."
-          />
-          {data.pagination && (
-            <Pagination
-              page={data.pagination.currentPage}
-              pages={Math.max(1, data.pagination.totalPages)}
-              count={data.pagination.totalRecords}
-              onPageChange={(value) => update('page', String(value))}
-              fixture={false}
-            />
-          )}
-          {!data.pagination && (
-            <p className="text-xs text-slate-500">
-              Pagination is unavailable until response fields are confirmed.
+        )}
+        {query.isPending ? (
+          <JobsSkeleton tableOnly />
+        ) : query.isError ? (
+          <div
+            role="alert"
+            className="space-y-3 rounded-lg border border-slate-200 bg-white p-6"
+          >
+            <p>
+              {unauthorized
+                ? 'Sign in again to load jobs.'
+                : query.error instanceof ApiError &&
+                    query.error.code === 'forbidden'
+                  ? 'You do not have permission to view jobs.'
+                  : 'Unable to load jobs. Please try again.'}
             </p>
-          )}
-        </>
-      )}
-    </div>
+            {unauthorized ? (
+              <Button asChild>
+                <Link href="/login">Sign In</Link>
+              </Button>
+            ) : (
+              <Button
+                disabled={query.isFetching}
+                onClick={() => void query.refetch()}
+              >
+                Retry
+              </Button>
+            )}
+          </div>
+        ) : !data.mapped ? (
+          <p role="status" className="bg-white p-6 text-sm text-slate-600">
+            Data received. Table view is not available yet.
+          </p>
+        ) : (
+          <>
+            <DataTable
+              rows={data.rows}
+              columns={columns}
+              rowKey={(row) => row.key}
+              caption="Live jobs"
+              fixture={false}
+              emptyMessage="No jobs match your search or filters."
+            />
+            {data.pagination && (
+              <Pagination
+                page={data.pagination.currentPage}
+                pages={Math.max(1, data.pagination.totalPages)}
+                count={data.pagination.totalRecords}
+                onPageChange={(value) => update('page', String(value))}
+                fixture={false}
+              />
+            )}
+            {!data.pagination && (
+              <p className="text-xs text-slate-500">
+                Pagination is unavailable until response fields are confirmed.
+              </p>
+            )}
+          </>
+        )}
+      </div>
+    </>
   );
 }
