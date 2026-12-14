@@ -6,7 +6,7 @@ import { CUSTOMERS } from '@/features/customers/fixtures/customerFixtures';
 import { LiveCustomerDetails } from '@/features/customers/components/LiveCustomerDetails/LiveCustomerDetails';
 import { CustomerListingsScreen } from './CustomerListingsScreen/CustomerListingsScreen';
 import { CustomerOrdersTable } from '@/features/customers/components/CustomerOrdersTable/CustomerOrdersTable';
-import { LiveCustomerJobs } from '@/features/customers/components/LiveCustomerJobs/LiveCustomerJobs';
+import { CustomerJobsScreen } from './CustomerJobsScreen/CustomerJobsScreen';
 import { LiveCustomerServices } from '@/features/customers/components/LiveCustomerServices/LiveCustomerServices';
 import { Suspense } from 'react';
 import { notFound } from 'next/navigation';
@@ -45,7 +45,7 @@ export default async function Page({
     if (!(await cookies()).get(SESSION_COOKIE)?.value) notFound();
     return (
       <LiveCustomerDetails customerId={customerId}>
-        <LiveCustomerJobs customerId={customerId} />
+        <CustomerJobsScreen customerId={customerId} />
       </LiveCustomerDetails>
     );
   }

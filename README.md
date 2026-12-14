@@ -1010,3 +1010,30 @@ labels. History shows the snapshot plan price and start date. The supplied recei
 array is empty, so receipt printing and Date Paid remain unavailable. Live customers
 never receive sample plans or billing records. No billing or receipt
 operation is enabled without its confirmed contract.
+
+### Job listing moderation
+
+Live Jobs, customer Jobs and Job Details share listing controls backed by
+`POST /admin/jobs/{jobId}/actions`. Approval confirms and sends only
+`{"action":"approve_listing"}`. Removing a listing requires a trimmed, nonempty
+reason (up to 1,000 characters) with `action=remove_listing`. Server handlers enforce
+same-origin JSON, a session cookie and safe IDs; the backend enforces allowed states.
+Supplied detail `availableActions` takes precedence over status-based presentation.
+No available-actions discovery endpoint is assumed. Successful mutations refresh
+jobs, job summary and customer caches. Sensitive mutations never retry automatically;
+uncertain outcomes block resubmission until reload. Cancel/pause/resume remain
+unconnected. Fixture jobs remain previews.
+
+### Customer account suspension and reactivation
+
+Live customer info connects `POST /admin/customers/{customerId}/suspensions` and
+`POST /admin/customers/{customerId}/reactivate`. Suspension sends lowercase type,
+a selected reason and supporting context. Reason options include policy violations,
+suspicious activity, fraud, abuse, spam, customer requests, account review and Other;
+backend acceptance remains authoritative. Temporary
+expiry is optional; a selected date is sent as `expiresAt` at midnight UTC, and an
+empty date is omitted. The shared DatePicker handles expiry. Reactivation requires
+a reason. Fixture controls remain previews. Customer and summary caches refresh on
+success, submissions never automatically retry, and uncertain results require reload
+before another submission. Server handlers enforce same-origin JSON, the session
+cookie, payload validation and safe IDs; backend authorization remains authoritative.

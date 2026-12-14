@@ -1,4 +1,22 @@
-import { render, screen } from '@testing-library/react';
+import { render as rtlRender, screen } from '@testing-library/react';
+import type { ReactElement } from 'react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+function render(ui: ReactElement) {
+  return rtlRender(
+    <QueryClientProvider
+      client={
+        new QueryClient({
+          defaultOptions: {
+            queries: { retry: false },
+            mutations: { retry: false },
+          },
+        })
+      }
+    >
+      {ui}
+    </QueryClientProvider>,
+  );
+}
 import userEvent from '@testing-library/user-event';
 import { expect, it } from 'vitest';
 import { LiveJobActions } from './LiveJobActions';
@@ -18,8 +36,8 @@ function job(status: string) {
   }).rows[0]!;
 }
 it.each([
-  ['pending', ['List', 'Cancel']],
-  ['listed', ['Delist', 'Cancel']],
+  ['pending', ['Approve Listing', 'Remove Listing', 'Cancel']],
+  ['listed', ['Remove Listing', 'Cancel']],
   ['active', ['Cancel']],
   ['paused', ['Cancel']],
   ['cancel', []],
@@ -32,17 +50,17 @@ it.each([
     const user = userEvent.setup();
     render(<LiveJobActions job={job(status)} />);
     await user.click(screen.getByLabelText('Actions for Sample installation'));
-    expect(await screen.findByRole('link', { name: 'View' })).toHaveAttribute(
-      'href',
-      '/jobs/sample-job',
-    );
-    for (const action of ['List', 'Delist', 'Cancel']) {
+    expect(
+      await screen.findByRole('link', { name: 'View Job' }),
+    ).toHaveAttribute('href', '/jobs/sample-job');
+    for (const action of ['Approve Listing', 'Remove Listing', 'Cancel']) {
       const button = screen.queryByRole('button', {
-        name: `${action} — unavailable`,
+        name: action === 'Cancel' ? `${action} — unavailable` : action,
       });
-      if (actions.some((value) => value === action))
-        expect(button).toBeDisabled();
-      else expect(button).not.toBeInTheDocument();
+      if (actions.some((value) => value === action)) {
+        if (action === 'Cancel') expect(button).toBeDisabled();
+        else expect(button).toBeEnabled();
+      } else expect(button).not.toBeInTheDocument();
     }
   },
 );

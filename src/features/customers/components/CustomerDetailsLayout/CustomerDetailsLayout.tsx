@@ -1,4 +1,5 @@
 import { BackNavigation } from '@/components/molecules/BackNavigation/BackNavigation';
+import { CustomerAccountActions } from '@/features/customers/components/CustomerAccountActions/CustomerAccountActions';
 import { SuspendAccountDialog } from '@/features/customers/components/SuspendAccountDialog/SuspendAccountDialog';
 import type { ReactNode } from 'react';
 import { CustomerPortrait } from '@/features/customers/components/CustomerPortrait/CustomerPortrait';
@@ -46,13 +47,7 @@ export function CustomerDetailsLayout({
             ),
           )}
           {live ? (
-            <button
-              type="button"
-              disabled
-              className="rounded-xl bg-rose-50 px-4 py-2 text-xs text-rose-500 transition-colors duration-200 enabled:hover:bg-rose-100 motion-reduce:transition-none"
-            >
-              Suspend Account
-            </button>
+            <CustomerAccountActions customer={customer} />
           ) : (
             <SuspendAccountDialog
               customer={{

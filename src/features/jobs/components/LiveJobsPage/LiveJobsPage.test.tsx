@@ -1,7 +1,25 @@
 vi.mock('@/features/jobs/components/JobSummary/JobSummary', () => ({
   JobSummary: () => null,
 }));
-import { render, screen } from '@testing-library/react';
+import { render as rtlRender, screen } from '@testing-library/react';
+import type { ReactElement } from 'react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+function render(ui: ReactElement) {
+  return rtlRender(
+    <QueryClientProvider
+      client={
+        new QueryClient({
+          defaultOptions: {
+            queries: { retry: false },
+            mutations: { retry: false },
+          },
+        })
+      }
+    >
+      {ui}
+    </QueryClientProvider>,
+  );
+}
 import { expect, it, vi } from 'vitest';
 import { LiveJobsPage } from './LiveJobsPage';
 import { ApiError } from '@/lib/api/apiError';
