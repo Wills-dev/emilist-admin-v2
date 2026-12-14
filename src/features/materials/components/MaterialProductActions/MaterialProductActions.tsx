@@ -1,5 +1,5 @@
 'use client';
-import { RecordActions } from '@/components/molecules/RecordActions/RecordActions';
+import { ProductModerationActions } from '@/features/materials/components/ProductModerationActions/ProductModerationActions';
 import { CUSTOMER_ROUTES, MATERIAL_ROUTES } from '@/constants/routes';
 import type { MaterialProductListRow } from '@/features/materials/helpers/readMaterialProductsPresentation';
 
@@ -9,11 +9,9 @@ export function MaterialProductActions({
   product: MaterialProductListRow;
 }) {
   return (
-    <RecordActions
-      portal
-      name={product.name ?? product.id ?? 'product'}
+    <ProductModerationActions
+      product={product}
       viewHref={product.id ? MATERIAL_ROUTES.listing(product.id) : undefined}
-      viewLabel="View Info"
       links={
         product.merchantId
           ? [
@@ -24,14 +22,6 @@ export function MaterialProductActions({
             ]
           : []
       }
-      actions={
-        product.status === 'pending'
-          ? ['List Product']
-          : product.status === 'listed'
-            ? ['Delist Product']
-            : []
-      }
-      notice="Listing and delisting are unavailable."
     />
   );
 }

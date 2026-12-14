@@ -77,3 +77,23 @@ it('customer jobs forwards only its documented filters and preserves unknown JSO
     'https://backend.example.invalid/api/v1/admin/customers/customer-id/jobs?page=2&limit=20&search=test&status=pending',
   );
 });
+
+it('customer listings forwards documented filters and preserves unknown JSON', async () => {
+  const { handleGetCustomerListings } =
+    await import('./getCustomerDetailsHandler');
+  vi.stubEnv('EMILIST_API_URL', 'https://backend.example.invalid/api/v1');
+  const body = { message: 'success', data: { unknown: true } };
+  const upstream = vi.fn().mockResolvedValue(Response.json(body));
+  vi.stubGlobal('fetch', upstream);
+  const response = await handleGetCustomerListings(
+    new NextRequest(
+      'https://admin.example.invalid/api/admin/customers/customer-id/listings?page=2&limit=20&search=cement&status=pending&ignored=secret',
+    ),
+    'token',
+    'customer-id',
+  );
+  expect(await response.json()).toEqual(body);
+  expect(String(upstream.mock.calls[0]?.[0])).toBe(
+    'https://backend.example.invalid/api/v1/admin/customers/customer-id/listings?page=2&limit=20&search=cement&status=pending',
+  );
+});

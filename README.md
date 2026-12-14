@@ -919,3 +919,33 @@ Errors from nested tabs and summary queries use the same boundary. Reload refres
 the page; successful navigation/recovery clears the reported error. Dashboard render
 errors also use this presentation. Form validation, mutation and download errors
 remain local rather than replacing the page. Raw backend errors are never displayed.
+
+### Customer marketplace listings request
+
+The customer's Listed Items tab requests `GET /admin/customers/{customerId}/listings`
+with page, limit, search and status, using the shared customer server transport.
+It retains the original customer profile shell and listing table columns. Search is
+debounced, filters use URL state and reset pagination, and loading matches the table.
+Page request errors use the centered reload state while preserving navigation.
+Successful JSON passes through unchanged; row and pagination mapping await the
+response example. No synthetic materials are substituted for live records.
+
+Customer listings now map the supplied `data.listings` plus direct `page`, `total`
+and `totalPages`. Product names and View Listing open product info using `_id`.
+Category, images, unit price/currency/metric, stock and zero sales values use supplied
+fields. `displayStatus` takes precedence over raw status; Pending is yellow and Listed
+green. Missing fields remain unavailable without response-schema rejection.
+
+### Material listing moderation
+
+Customer Listed Items, the all-materials catalog and product info share one moderation
+control. Pending products offer List and Delist; listed/active products offer Delist;
+delisted/unlisted products offer List. List requires confirmation and posts `{}` to
+`POST /admin/materials/products/{productId}/list`. Delist opens an optional reason form
+and posts `{ reason }` only when supplied to the confirmed `/delist` endpoint.
+Requests use the authenticated same-origin transport, bounded optional reason and
+origin/identifier checks, with no response-schema rejection or automatic retries.
+Pending submissions prevent duplicate clicks and dismissal. Ambiguous results block
+further actions until reload. Success invalidates product, material summary and customer
+queries, including customer listings. Route-level slots compose customer tables with
+material actions without cross-feature implementation imports. Tests mock mutations.

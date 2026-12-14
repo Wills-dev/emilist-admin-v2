@@ -1,6 +1,7 @@
 'use client';
 import { PageError } from '@/components/molecules/PageError/PageError';
 import Link from 'next/link';
+import { ProductModerationActions } from '@/features/materials/components/ProductModerationActions/ProductModerationActions';
 import { Button } from '@/components/ui/Button/Button';
 import { isMaterialProductImageUrl } from '@/config/materialProductImages';
 import { ApiError } from '@/lib/api/apiError';
@@ -60,13 +61,10 @@ export function LiveMaterialProductInfo({ productId }: { productId: string }) {
           label: 'View Product Orders',
         }}
         actions={
-          <Button
-            disabled
-            className="h-9 rounded-xl bg-emerald-500 px-5 text-xs text-white"
-            title="Listing and delisting are unavailable."
-          >
-            {status === 'pending' ? 'List Item' : 'De-List Item'}
-          </Button>
+          <ProductModerationActions
+            product={{ id: productId, name: product?.name, status }}
+            variant="buttons"
+          />
         }
         feedback={
           <>
