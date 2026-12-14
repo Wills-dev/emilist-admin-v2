@@ -7,6 +7,8 @@ import {
 } from '@/lib/api/readSameOriginJsonRequest';
 import {
   customerSuspensionSchema,
+  customerPasswordResetSchema,
+  customerMessageSchema,
   customerReactivationSchema,
   type CustomerAccountAction,
 } from '@/features/customers/schemas/customerAccountActionSchema';
@@ -42,9 +44,13 @@ export async function handleCustomerAccountAction(
     );
   }
   const parsed = (
-    action === 'suspensions'
-      ? customerSuspensionSchema
-      : customerReactivationSchema
+    action === 'messages'
+      ? customerMessageSchema
+      : action === 'password-reset'
+        ? customerPasswordResetSchema
+        : action === 'suspensions'
+          ? customerSuspensionSchema
+          : customerReactivationSchema
   ).safeParse(body);
   if (!parsed.success) return json('Enter valid account action details.', 400);
   let settings: ReturnType<typeof getAuthServerEnv>;
@@ -67,7 +73,9 @@ export async function handleCustomerAccountAction(
           'Content-Type': 'application/json',
           Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify(parsed.data),
+        ...(action === 'password-reset'
+          ? {}
+          : { body: JSON.stringify(parsed.data) }),
         cache: 'no-store',
         redirect: 'error',
         signal,

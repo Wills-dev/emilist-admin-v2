@@ -36,9 +36,16 @@ export function useCustomerAccountAction(id?: string) {
     }) =>
       submitCustomerAccountAction(id ?? '', values.action, values.body, signal),
     retry: false,
-    onSuccess: async () => {
-      await refresh();
-      toast.success('Customer account updated.');
+    onSuccess: async (_data, { values }) => {
+      if (!['password-reset', 'messages'].includes(values.action))
+        await refresh();
+      toast.success(
+        values.action === 'messages'
+          ? 'Customer message sent.'
+          : values.action === 'password-reset'
+            ? 'Password reset email requested.'
+            : 'Customer account updated.',
+      );
     },
   });
   async function submit(values: AccountRequest) {

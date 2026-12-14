@@ -1,4 +1,6 @@
 import { BackNavigation } from '@/components/molecules/BackNavigation/BackNavigation';
+import { CustomerMessageDialog } from '@/features/customers/components/CustomerMessageDialog/CustomerMessageDialog';
+import { CustomerPasswordReset } from '@/features/customers/components/CustomerPasswordReset/CustomerPasswordReset';
 import { CustomerAccountActions } from '@/features/customers/components/CustomerAccountActions/CustomerAccountActions';
 import { SuspendAccountDialog } from '@/features/customers/components/SuspendAccountDialog/SuspendAccountDialog';
 import type { ReactNode } from 'react';
@@ -33,19 +35,22 @@ export function CustomerDetailsLayout({
           className="flex items-center gap-2 rounded-lg bg-white px-3 py-2 text-xs text-neutral-500 hover:bg-emerald-50 focus-visible:outline-2 focus-visible:outline-emerald-600"
         />
         <div className="flex flex-wrap gap-3">
-          {['Edit User Profile', 'Send Message', 'Trigger Password Reset'].map(
-            (label) => (
-              <button
-                key={label}
-                type="button"
-                disabled
-                title="Requires backend integration"
-                className="rounded-xl bg-white px-4 py-2 text-[11px] text-slate-950 transition-colors duration-200 enabled:hover:bg-neutral-50 disabled:cursor-not-allowed motion-reduce:transition-none"
-              >
-                {label}
-              </button>
-            ),
-          )}
+          {[
+            'Edit User Profile',
+            ...(live ? [] : ['Send Message', 'Trigger Password Reset']),
+          ].map((label) => (
+            <button
+              key={label}
+              type="button"
+              disabled
+              title="Requires backend integration"
+              className="rounded-xl bg-white px-4 py-2 text-[11px] text-slate-950 transition-colors duration-200 enabled:hover:bg-neutral-50 disabled:cursor-not-allowed motion-reduce:transition-none"
+            >
+              {label}
+            </button>
+          ))}
+          {live && <CustomerMessageDialog customer={customer} />}
+          {live && <CustomerPasswordReset customer={customer} />}
           {live ? (
             <CustomerAccountActions customer={customer} />
           ) : (

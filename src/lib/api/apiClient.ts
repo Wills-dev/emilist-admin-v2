@@ -26,6 +26,10 @@ apiClient.interceptors.request.use((config) => {
     (config.url === '/api/admin/support-requests' ||
       config.url?.startsWith('/api/admin/support-requests/') ||
       config.url?.startsWith('/api/admin/support-requests?'));
+  const reportsRequest =
+    !config.baseURL &&
+    config.method === 'get' &&
+    config.url === '/api/admin/reports';
   const jobsRequest =
     !config.baseURL &&
     config.method === 'get' &&
@@ -76,7 +80,7 @@ apiClient.interceptors.request.use((config) => {
   const customerAccountActionRequest =
     !config.baseURL &&
     config.method === 'post' &&
-    /^\/api\/admin\/customers\/[^/?#]+\/(?:suspensions|reactivate)$/.test(
+    /^\/api\/admin\/customers\/[^/?#]+\/(?:suspensions|reactivate|password-reset|messages)$/.test(
       config.url ?? '',
     );
   const jobListingActionRequest =
@@ -102,6 +106,7 @@ apiClient.interceptors.request.use((config) => {
     loginRequest ||
     supportRequest ||
     jobsRequest ||
+    reportsRequest ||
     materialProductsRequest ||
     productModerationRequest ||
     jobListingActionRequest ||

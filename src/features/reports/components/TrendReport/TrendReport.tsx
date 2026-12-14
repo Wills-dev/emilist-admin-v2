@@ -47,73 +47,103 @@ const definitions = {
     cohort: 'returning',
   },
 } as const;
-export function TrendReport({ kind }: { kind: keyof typeof definitions }) {
+export function TrendReport({
+  kind,
+  series,
+  description,
+}: {
+  kind: keyof typeof definitions;
+  series?: readonly { date: string; value: number }[];
+  description?: string;
+}) {
+  const live = series !== undefined;
+  const rows =
+    series?.map((row) => ({ day: row.date, [kind]: row.value })) ??
+    REPORT_TRENDS;
   const item = definitions[kind];
   const reduced = usePrefersReducedMotion();
   const [animated, setAnimated] = useState(false);
   return (
-    <ReportsChartCard title={item.title} description={item.description}>
-      <ChartContainer
-        config={{
-          [kind]: { label: item.title, color: item.color },
-          cohort: { label: 'Sample cohort', color: '#ffffff' },
-          returning: { label: 'Sample returning users', color: '#ffffff' },
-        }}
-        aria-label={`${item.title}, static sample trend`}
-        className="h-52 w-full"
-      >
-        <AreaChart
-          data={REPORT_TRENDS}
-          accessibilityLayer
-          margin={{ top: 8, right: 4, left: 0, bottom: 0 }}
+    <ReportsChartCard
+      title={item.title}
+      description={description ?? item.description}
+    >
+      {live && !rows.length ? (
+        <div className="flex h-52 items-center justify-center text-xs text-slate-500">
+          No report data for this period.
+        </div>
+      ) : (
+        <ChartContainer
+          config={{
+            [kind]: { label: item.title, color: item.color },
+            cohort: { label: 'Sample cohort', color: '#ffffff' },
+            returning: { label: 'Sample returning users', color: '#ffffff' },
+          }}
+          aria-label={`${item.title}, ${live ? 'reported daily counts' : 'static sample trend'}`}
+          className="h-52 w-full"
         >
-          <CartesianGrid vertical={false} />
-          <XAxis
-            dataKey="day"
-            axisLine={false}
-            tickLine={false}
-            fontSize={9}
-            interval={0}
-            tickMargin={10}
-          />
-          <YAxis
-            domain={[item.min, item.max]}
-            ticks={[...item.ticks]}
-            axisLine={false}
-            tickLine={false}
-            width={28}
-            fontSize={9}
-            tickFormatter={(value) =>
-              kind === 'churn'
-                ? `${value}%`
-                : kind === 'active'
-                  ? `${Number(value) / 1000}K`
+          <AreaChart
+            data={rows}
+            accessibilityLayer
+            margin={{ top: 8, right: 4, left: 0, bottom: 0 }}
+          >
+            <CartesianGrid vertical={false} />
+            <XAxis
+              dataKey="day"
+              axisLine={false}
+              tickLine={false}
+              fontSize={9}
+              interval={live ? 'preserveStartEnd' : 0}
+              tickFormatter={(value) =>
+                live
+                  ? new Intl.DateTimeFormat('en-GB', {
+                      day: 'numeric',
+                      month: 'short',
+                      timeZone: 'UTC',
+                    }).format(new Date(`${value}T00:00:00Z`))
                   : String(value)
-            }
-          />
-          <Tooltip content={<ChartTooltipContent />} />
-          <Area
-            type="monotone"
-            dataKey={kind}
-            stroke={item.color}
-            fill={item.fill}
-            strokeWidth={1}
-            isAnimationActive={!reduced && !animated}
-            animationDuration={600}
-            onAnimationEnd={() => setAnimated(true)}
-          />
-          {item.cohort && (
+              }
+              tickMargin={10}
+            />
+            <YAxis
+              domain={live ? [0, 'auto'] : [item.min, item.max]}
+              ticks={live ? undefined : [...item.ticks]}
+              axisLine={false}
+              tickLine={false}
+              width={28}
+              fontSize={9}
+              tickFormatter={(value) =>
+                !live && kind === 'churn'
+                  ? `${value}%`
+                  : !live && kind === 'active'
+                    ? `${Number(value) / 1000}K`
+                    : String(value)
+              }
+            />
+            <Tooltip content={<ChartTooltipContent />} />
             <Area
               type="monotone"
-              dataKey={item.cohort}
-              stroke="none"
-              fill="#ffffff"
-              fillOpacity={0.85}
-              isAnimationActive={false}
+              dataKey={kind}
+              stroke={item.color}
+              fill={item.fill}
+              strokeWidth={1}
+              isAnimationActive={!reduced && !animated}
+              animationDuration={600}
+              onAnimationEnd={() => setAnimated(true)}
             />
-          )}
-        </AreaChart>
-      </ChartContainer>
+            {!live && item.cohort && (
+              <Area
+                type="monotone"
+                dataKey={item.cohort}
+                stroke="none"
+                fill="#ffffff"
+                fillOpacity={0.85}
+                isAnimationActive={false}
+              />
+            )}
+          </AreaChart>
+        </ChartContainer>
+      )}
     </ReportsChartCard>
   );
 }

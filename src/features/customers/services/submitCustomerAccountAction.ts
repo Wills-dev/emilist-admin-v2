@@ -1,6 +1,8 @@
 import { apiClient } from '@/lib/api/apiClient';
 import {
   customerSuspensionSchema,
+  customerPasswordResetSchema,
+  customerMessageSchema,
   customerReactivationSchema,
   type CustomerAccountAction,
   type CustomerAccountPayload,
@@ -12,9 +14,13 @@ export async function submitCustomerAccountAction(
   signal: AbortSignal,
 ) {
   const payload = (
-    action === 'suspensions'
-      ? customerSuspensionSchema
-      : customerReactivationSchema
+    action === 'messages'
+      ? customerMessageSchema
+      : action === 'password-reset'
+        ? customerPasswordResetSchema
+        : action === 'suspensions'
+          ? customerSuspensionSchema
+          : customerReactivationSchema
   ).parse(body);
   await apiClient.post<unknown>(
     `/api/admin/customers/${encodeURIComponent(id)}/${action}`,

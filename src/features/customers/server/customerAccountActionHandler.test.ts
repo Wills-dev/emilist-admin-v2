@@ -162,3 +162,85 @@ it('preserves backend conflicts without exposing backend text', async () => {
   expect(response.status).toBe(409);
   expect(await response.text()).not.toContain('private detail');
 });
+it('requests password reset without inventing an upstream body and rejects payload fields', async () => {
+  vi.stubEnv('EMILIST_API_URL', 'https://backend.example.invalid/api/v1');
+  const upstream = vi
+    .fn()
+    .mockResolvedValue(new Response(null, { status: 204 }));
+  vi.stubGlobal('fetch', upstream);
+  expect(
+    (
+      await handleCustomerAccountAction(
+        request({}),
+        'token',
+        'sample',
+        'password-reset',
+      )
+    ).status,
+  ).toBe(204);
+  expect(upstream.mock.calls[0]?.[0]).toBe(
+    'https://backend.example.invalid/api/v1/admin/customers/sample/password-reset',
+  );
+  expect(upstream.mock.calls[0]?.[1]).toMatchObject({
+    method: 'POST',
+    headers: { Authorization: 'Bearer token' },
+  });
+  expect(upstream.mock.calls[0]?.[1]).not.toHaveProperty('body');
+  expect(
+    (
+      await handleCustomerAccountAction(
+        request({ email: 'untrusted@example.invalid' }),
+        'token',
+        'sample',
+        'password-reset',
+      )
+    ).status,
+  ).toBe(400);
+  expect(upstream).toHaveBeenCalledTimes(1);
+});
+it('sends only the selected customer subject and message and rejects blank content', async () => {
+  vi.stubEnv('EMILIST_API_URL', 'https://backend.example.invalid/api/v1');
+  const upstream = vi.fn().mockResolvedValue(Response.json({ unknown: true }));
+  vi.stubGlobal('fetch', upstream);
+  expect(
+    (
+      await handleCustomerAccountAction(
+        request({
+          subject: ' Account update ',
+          message: ' Review your account. ',
+          email: 'ignored@example.invalid',
+        }),
+        'token',
+        'sample',
+        'messages',
+      )
+    ).status,
+  ).toBe(204);
+  expect(upstream.mock.calls[0]?.[0]).toBe(
+    'https://backend.example.invalid/api/v1/admin/customers/sample/messages',
+  );
+  expect(upstream.mock.calls[0]?.[1]).toMatchObject({
+    method: 'POST',
+    body: JSON.stringify({
+      subject: 'Account update',
+      message: 'Review your account.',
+    }),
+    headers: { Authorization: 'Bearer token' },
+  });
+  for (const body of [
+    { subject: ' ', message: 'text' },
+    { subject: 'Subject', message: ' ' },
+    { subject: 'x'.repeat(201), message: 'text' },
+  ])
+    expect(
+      (
+        await handleCustomerAccountAction(
+          request(body),
+          'token',
+          'sample',
+          'messages',
+        )
+      ).status,
+    ).toBe(400);
+  expect(upstream).toHaveBeenCalledTimes(1);
+});
