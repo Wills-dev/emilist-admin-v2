@@ -18,6 +18,7 @@ export function TableToolbar({
   filterLabel = 'Status',
   searchPlaceholder = 'Search name, ID, email, username',
   hideStatusFilter = false,
+  hideSearch = false,
 }: {
   label: string;
   count: string | number;
@@ -33,6 +34,7 @@ export function TableToolbar({
   filterLabel?: string;
   searchPlaceholder?: string;
   hideStatusFilter?: boolean;
+  hideSearch?: boolean;
 }) {
   const [filterOpen, setFilterOpen] = useState(false);
   const filterId = useId();
@@ -56,13 +58,15 @@ export function TableToolbar({
           >
             <SlidersHorizontal className="size-4" />
           </button>
-          <SearchInput
-            label={`Search ${label.toLowerCase()}`}
-            value={search}
-            onSearch={onSearch}
-            placeholder={searchPlaceholder}
-            className="flex-1 sm:w-56"
-          />
+          {!hideSearch && (
+            <SearchInput
+              label={`Search ${label.toLowerCase()}`}
+              value={search}
+              onSearch={onSearch}
+              placeholder={searchPlaceholder}
+              className="flex-1 sm:w-56"
+            />
+          )}
           {action}
         </div>
       </div>

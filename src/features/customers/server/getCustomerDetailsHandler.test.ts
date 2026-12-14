@@ -97,3 +97,23 @@ it('customer listings forwards documented filters and preserves unknown JSON', a
     'https://backend.example.invalid/api/v1/admin/customers/customer-id/listings?page=2&limit=20&search=cement&status=pending',
   );
 });
+
+it('customer orders forwards only page, limit and status, preserving unknown JSON', async () => {
+  const { handleGetCustomerOrders } =
+    await import('./getCustomerDetailsHandler');
+  vi.stubEnv('EMILIST_API_URL', 'https://backend.example.invalid/api/v1');
+  const body = { message: 'success', data: { unknown: true } };
+  const upstream = vi.fn().mockResolvedValue(Response.json(body));
+  vi.stubGlobal('fetch', upstream);
+  const response = await handleGetCustomerOrders(
+    new NextRequest(
+      'https://admin.example.invalid/api/admin/customers/customer-id/orders?page=2&limit=20&status=pending&search=ignored',
+    ),
+    'token',
+    'customer-id',
+  );
+  expect(await response.json()).toEqual(body);
+  expect(String(upstream.mock.calls[0]?.[0])).toBe(
+    'https://backend.example.invalid/api/v1/admin/customers/customer-id/orders?page=2&limit=20&status=pending',
+  );
+});
