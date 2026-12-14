@@ -50,7 +50,7 @@ export function MaterialOrderDetails({
               disabled
               aria-label="Decrease order quantity"
               title="Order quantities are read-only"
-              className="text-neutral-300 disabled:cursor-not-allowed"
+              className="text-neutral-300 transition-colors duration-200 disabled:cursor-not-allowed motion-reduce:transition-none"
             >
               <Minus className="size-4 rounded-full border" />
             </button>
@@ -65,7 +65,7 @@ export function MaterialOrderDetails({
               disabled
               aria-label="Increase order quantity"
               title="Order quantities are read-only"
-              className="text-neutral-300 disabled:cursor-not-allowed"
+              className="text-neutral-300 transition-colors duration-200 disabled:cursor-not-allowed motion-reduce:transition-none"
             >
               <Plus className="size-4 rounded-full border" />
             </button>

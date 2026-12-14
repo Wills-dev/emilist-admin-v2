@@ -119,7 +119,7 @@ export function TicketReplyDraft({
               ? 'Resolved tickets cannot receive replies'
               : 'Send reply to customer'
           }
-          className="rounded-xl bg-emerald-500 p-3 text-white disabled:cursor-not-allowed disabled:opacity-50"
+          className="rounded-xl bg-emerald-500 p-3 text-white transition-colors duration-200 enabled:hover:bg-emerald-600 disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none"
         >
           <ChevronRight className="size-4" />
         </button>

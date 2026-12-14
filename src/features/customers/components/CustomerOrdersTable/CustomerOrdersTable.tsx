@@ -1,4 +1,6 @@
 'use client';
+import { FilterApplyButton } from '@/components/molecules/FilterApplyButton/FilterApplyButton';
+import { FilterSelect } from '@/components/molecules/FilterSelect/FilterSelect';
 import { useGetCustomerOrders } from '@/features/customers/hooks/useGetCustomerOrders/useGetCustomerOrders';
 import {
   customerOrderColumns,
@@ -58,15 +60,12 @@ export function CustomerOrdersTable({
               }}
               className="mt-3 flex flex-wrap items-end gap-3"
             >
-              <label className="space-y-1 text-xs text-slate-500">
-                Status
-                <input
-                  name="status"
-                  defaultValue={filters.status}
-                  maxLength={100}
-                  className="block rounded-lg border border-slate-200 bg-white p-2"
-                />
-              </label>
+              <FilterSelect
+                label="Status"
+                name="status"
+                defaultValue={filters.status}
+                options={['pending', 'processing', 'completed', 'canceled']}
+              />
               <label className="space-y-1 text-xs text-slate-500">
                 {title} per page
                 <select
@@ -81,9 +80,9 @@ export function CustomerOrdersTable({
                   )}
                 </select>
               </label>
-              <Button type="submit" variant="outline">
-                Apply {kind === 'orders' ? 'order' : 'sales'} filters
-              </Button>
+              <FilterApplyButton
+                label={`Apply ${kind === 'orders' ? 'order' : 'sales'} filters`}
+              />
             </form>
           }
         />

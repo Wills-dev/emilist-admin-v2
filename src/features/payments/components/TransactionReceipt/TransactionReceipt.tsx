@@ -116,7 +116,7 @@ export function TransactionReceipt({
           type="button"
           disabled={!onDownload || downloading}
           onClick={onDownload}
-          className="flex w-full items-center justify-center gap-2 rounded-lg bg-neutral-100 px-3 py-2 text-xs text-neutral-600 disabled:cursor-not-allowed"
+          className="flex w-full items-center justify-center gap-2 rounded-lg bg-neutral-100 px-3 py-2 text-xs text-neutral-600 transition-colors duration-200 enabled:hover:bg-neutral-200 disabled:cursor-not-allowed motion-reduce:transition-none"
         >
           <Download className="size-3.5" aria-hidden="true" />
           {downloading ? 'Downloading…' : 'Download PDF'}

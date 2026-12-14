@@ -40,7 +40,7 @@ export function CurrentUserIdentity({
       onClick={view.retry}
       aria-label="Retry loading profile"
       title="Profile could not be refreshed. Try again."
-      className="rounded p-1 text-neutral-600 focus-visible:outline-2 focus-visible:outline-emerald-600"
+      className="rounded p-1 text-neutral-600 transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-emerald-600 motion-reduce:transition-none"
     >
       <RefreshCw aria-hidden="true" className="size-3" />
     </button>
@@ -68,7 +68,7 @@ export function CurrentUserIdentity({
           type="button"
           onClick={view.retry}
           disabled={view.refreshing}
-          className="rounded text-emerald-700 underline focus-visible:outline-2 focus-visible:outline-emerald-600"
+          className="rounded text-emerald-700 underline transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-emerald-600 motion-reduce:transition-none"
         >
           {view.refreshing ? 'Retrying' : 'Try again'}
         </button>

@@ -1,5 +1,6 @@
 'use client';
 
+import { CustomerSubscriptionsSkeleton } from '@/features/customers/components/CustomerSubscriptionsSkeleton/CustomerSubscriptionsSkeleton';
 import { usePathname } from 'next/navigation';
 import { Skeleton } from '@/components/ui/Skeleton/Skeleton';
 import { ManagementSkeleton } from '@/components/organisms/ManagementSkeleton/ManagementSkeleton';
@@ -7,6 +8,7 @@ import { ManagementSkeleton } from '@/components/organisms/ManagementSkeleton/Ma
 export function CustomerTabSkeleton({ tab }: { tab?: string }) {
   const pathname = usePathname();
   const activeTab = tab ?? pathname.split('/').at(-1);
+  if (activeTab === 'subscriptions') return <CustomerSubscriptionsSkeleton />;
   if (activeTab === 'services')
     return (
       <div
@@ -53,13 +55,6 @@ export function CustomerTabSkeleton({ tab }: { tab?: string }) {
       aria-label="Loading customer activity"
       className="space-y-4"
     >
-      {activeTab === 'subscriptions' && (
-        <div className="grid gap-4 sm:grid-cols-3">
-          {[0, 1, 2].map((index) => (
-            <Skeleton key={index} className="h-48 w-full" />
-          ))}
-        </div>
-      )}
       <ManagementSkeleton includeMetrics={false} />
     </div>
   );

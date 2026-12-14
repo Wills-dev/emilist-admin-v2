@@ -55,7 +55,7 @@ export function MediaGallery({
                 type="button"
                 disabled
                 title="Attachment not supplied; downloads unavailable"
-                className="inline-flex items-center gap-1 rounded-full bg-neutral-50 px-2 py-1 text-[10px] text-neutral-500 disabled:cursor-not-allowed"
+                className="inline-flex items-center gap-1 rounded-full bg-neutral-50 px-2 py-1 text-[10px] text-neutral-500 transition-colors duration-200 enabled:hover:bg-neutral-100 disabled:cursor-not-allowed motion-reduce:transition-none"
               >
                 {i === 0 ? (
                   <FileVideo className="size-3" />

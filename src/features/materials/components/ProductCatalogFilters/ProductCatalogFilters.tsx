@@ -1,7 +1,7 @@
 'use client';
+import { FilterApplyButton } from '@/components/molecules/FilterApplyButton/FilterApplyButton';
 import { useForm } from 'react-hook-form';
 import { Input } from '@/components/ui/Input/Input';
-import { Button } from '@/components/ui/Button/Button';
 import type { MaterialProductsFilters } from '@/features/materials/schemas/materialProductsApiSchemas';
 
 type Filters = Pick<MaterialProductsFilters, 'category' | 'merchantId'>;
@@ -74,9 +74,7 @@ export function ProductCatalogFilters({
           </p>
         )}
       </div>
-      <Button type="submit" variant="outline" className="mt-5 h-9">
-        Apply Filters
-      </Button>
+      <FilterApplyButton label="Apply Filters" className="mt-5 h-9" />
     </form>
   );
 }

@@ -78,10 +78,10 @@ export function TableToolbar({
       >
         <div className="min-h-0 overflow-hidden">
           <div
-            className={`flex flex-wrap gap-3 transition-transform duration-200 ease-in-out motion-reduce:transition-none ${filterOpen ? 'translate-y-0' : '-translate-y-2'}`}
+            className={`mt-3 flex w-full flex-wrap items-end gap-3 rounded-xl border border-slate-100 bg-slate-50/80 p-3 transition-transform duration-200 ease-in-out motion-reduce:transition-none [&_form]:mt-0 [&_form]:w-full [&_form]:items-end [&_form_input]:h-9 [&_form_input]:w-full [&_form_input]:transition-colors [&_form_input]:focus-visible:outline-emerald-600 [&_form_label]:min-w-32 [&_form_label]:flex-1 [&_form_select]:h-9 [&_form_select]:w-full [&_form_select]:transition-colors [&_form_select]:focus-visible:outline-emerald-600 ${filterOpen ? 'translate-y-0' : '-translate-y-2'}`}
           >
             {!hideStatusFilter && (
-              <label className="mt-3 flex items-center gap-3 text-xs text-slate-500">
+              <label className="flex min-w-36 flex-col gap-1.5 text-xs font-medium text-slate-600">
                 {filterLabel}
                 <select
                   aria-label={`Filter by ${filterLabel.toLowerCase()}`}

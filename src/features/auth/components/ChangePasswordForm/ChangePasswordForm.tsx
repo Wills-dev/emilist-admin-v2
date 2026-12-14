@@ -73,7 +73,7 @@ export function ChangePasswordForm() {
             type="submit"
             disabled
             title="Backend authentication integration required"
-            className="w-full rounded-lg bg-[#20c46b] px-4 py-3 text-sm text-white disabled:cursor-not-allowed disabled:opacity-60"
+            className="w-full rounded-lg bg-[#20c46b] px-4 py-3 text-sm text-white transition-colors duration-200 enabled:hover:bg-emerald-600 disabled:cursor-not-allowed disabled:opacity-60 motion-reduce:transition-none"
           >
             Update Password
           </button>

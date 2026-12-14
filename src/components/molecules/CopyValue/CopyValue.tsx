@@ -18,7 +18,7 @@ export function CopyValue({ value, label }: { value: string; label: string }) {
         type="button"
         aria-label={`Copy ${label}`}
         onClick={copy}
-        className="rounded text-indigo-400 focus-visible:outline-2 focus-visible:outline-emerald-600"
+        className="rounded text-indigo-400 transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-emerald-600 motion-reduce:transition-none"
       >
         <Copy className="size-2.5" />
       </button>

@@ -28,7 +28,7 @@ export function DownloadJobPaymentReceipt({
       disabled={isPending}
       aria-busy={isPending}
       onClick={download}
-      className="rounded p-2 text-slate-500 hover:bg-emerald-50 focus-visible:outline-2 focus-visible:outline-emerald-600 disabled:cursor-wait disabled:opacity-60"
+      className="rounded p-2 text-slate-500 transition-colors duration-200 hover:bg-emerald-50 focus-visible:outline-2 focus-visible:outline-emerald-600 disabled:cursor-wait disabled:opacity-60 motion-reduce:transition-none"
     >
       <Icon
         aria-hidden="true"

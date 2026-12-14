@@ -132,7 +132,7 @@ export function RecordActions({
           type="button"
           disabled={command.disabled}
           onClick={command.onSelect}
-          className="block w-full rounded px-2 py-2 text-left text-xs text-slate-700 hover:bg-emerald-50 focus-visible:outline-2 focus-visible:outline-emerald-600 disabled:text-slate-400"
+          className="block w-full rounded px-2 py-2 text-left text-xs text-slate-700 transition-colors duration-200 hover:bg-emerald-50 focus-visible:outline-2 focus-visible:outline-emerald-600 disabled:text-slate-400 motion-reduce:transition-none"
         >
           {command.label}
         </button>
@@ -142,7 +142,7 @@ export function RecordActions({
           key={action}
           type="button"
           disabled
-          className="block w-full px-2 py-2 text-left text-xs text-slate-400"
+          className="block w-full px-2 py-2 text-left text-xs text-slate-400 transition-colors duration-200 motion-reduce:transition-none"
         >
           {action} — unavailable
         </button>

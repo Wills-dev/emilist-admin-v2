@@ -3,14 +3,20 @@ import { useRef } from 'react';
 import { Star, ArrowLeft, ArrowRight } from 'lucide-react';
 import { StatusBadge } from '@/components/ui/StatusBadge/StatusBadge';
 export interface SubscriptionPlan {
+  id?: string;
+  statusLabel?: string;
+  durationLabel?: string;
+  pricePeriod?: string;
   name: string;
   amount: string;
   active: boolean;
 }
 export function SubscriptionPlans({
   plans,
+  fixture = true,
 }: {
   plans: readonly SubscriptionPlan[];
+  fixture?: boolean;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   function browse(direction: number) {
@@ -32,7 +38,7 @@ export function SubscriptionPlans({
       >
         {plans.map((plan) => (
           <article
-            key={plan.name}
+            key={plan.id ?? plan.name}
             className={`w-76 shrink-0 rounded-lg border-8 border-[#f5f7f5] p-4 ${plan.active ? 'bg-[#f7fff7]' : 'bg-white'}`}
           >
             <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
@@ -47,13 +53,15 @@ export function SubscriptionPlans({
                   <h2 className="text-sm font-medium">
                     {plan.name} Plan{' '}
                     <StatusBadge tone={plan.active ? 'success' : 'neutral'}>
-                      {plan.active ? 'Active' : 'Inactive'}
+                      {plan.statusLabel ??
+                        (plan.active ? 'Active' : 'Inactive')}
                     </StatusBadge>
                   </h2>
                 </div>
               </div>
               <span className="text-[10px]">
-                {plan.active ? 'Day 2 of 30' : '30/30'}
+                {plan.durationLabel ??
+                  (fixture ? (plan.active ? 'Day 2 of 30' : '30/30') : null)}
               </span>
             </div>
             <p className="mt-4 border-b border-slate-100 pb-3">
@@ -62,7 +70,9 @@ export function SubscriptionPlans({
               >
                 {plan.amount}
               </strong>
-              <span className="ml-1 text-[10px] text-neutral-500">/month</span>
+              <span className="ml-1 text-[10px] text-neutral-500">
+                {plan.pricePeriod ?? (fixture ? '/month' : null)}
+              </span>
             </p>
           </article>
         ))}
@@ -72,7 +82,7 @@ export function SubscriptionPlans({
           type="button"
           aria-label="Previous subscription plans"
           onClick={() => browse(-1)}
-          className="rounded p-2 text-slate-500 focus-visible:outline-2 focus-visible:outline-emerald-600"
+          className="rounded p-2 text-slate-500 transition-colors duration-200 hover:bg-emerald-50 focus-visible:outline-2 focus-visible:outline-emerald-600 motion-reduce:transition-none"
         >
           <ArrowLeft className="size-4" />
         </button>
@@ -80,12 +90,12 @@ export function SubscriptionPlans({
           type="button"
           aria-label="Next subscription plans"
           onClick={() => browse(1)}
-          className="rounded p-2 text-slate-500 focus-visible:outline-2 focus-visible:outline-emerald-600"
+          className="rounded p-2 text-slate-500 transition-colors duration-200 hover:bg-emerald-50 focus-visible:outline-2 focus-visible:outline-emerald-600 motion-reduce:transition-none"
         >
           <ArrowRight className="size-4" />
         </button>
         <span className="self-center text-[10px] text-slate-400">
-          Static plans · Billing actions unavailable
+          {fixture ? 'Static plans · Billing actions unavailable' : null}
         </span>
       </div>
     </div>

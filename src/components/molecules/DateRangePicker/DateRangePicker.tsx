@@ -55,7 +55,7 @@ export function DateRangePicker({
               <button
                 type="button"
                 aria-label="Close calendar"
-                className="rounded p-1 text-neutral-500 hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-emerald-600"
+                className="rounded p-1 text-neutral-500 transition-colors duration-200 hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-emerald-600 motion-reduce:transition-none"
               >
                 <X className="size-4" />
               </button>
@@ -80,7 +80,7 @@ export function DateRangePicker({
             <Dialog.Close asChild>
               <button
                 type="button"
-                className="rounded-lg border border-slate-200 p-2 text-xs text-slate-600 hover:bg-neutral-50 focus-visible:outline-2 focus-visible:outline-emerald-600"
+                className="rounded-lg border border-slate-200 p-2 text-xs text-slate-600 transition-colors duration-200 hover:bg-neutral-50 focus-visible:outline-2 focus-visible:outline-emerald-600 motion-reduce:transition-none"
               >
                 Cancel
               </button>

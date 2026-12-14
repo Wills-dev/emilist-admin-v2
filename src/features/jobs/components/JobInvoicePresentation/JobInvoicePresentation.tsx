@@ -113,7 +113,7 @@ export function JobInvoicePresentation({
           type="button"
           disabled
           title="Invoice files and backend downloads are unavailable"
-          className="flex w-full items-center justify-center gap-2 rounded-lg bg-white px-3 py-3 text-[10px] disabled:cursor-not-allowed"
+          className="flex w-full items-center justify-center gap-2 rounded-lg bg-white px-3 py-3 text-[10px] transition-colors duration-200 enabled:hover:bg-neutral-50 disabled:cursor-not-allowed motion-reduce:transition-none"
         >
           <ReceiptText className="size-4 text-neutral-500" />
           Download Invoice

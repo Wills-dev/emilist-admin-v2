@@ -82,11 +82,11 @@ test('material orders forward URL filters with a matching skeleton and independe
   await expect(page).not.toHaveURL(/page=2/);
   await page.getByRole('button', { name: 'Toggle status filter' }).click();
   await page
-    .getByLabel('Delivery status', { exact: true })
-    .fill('sample-delivery');
+    .getByRole('combobox', { name: 'Delivery status', exact: true })
+    .selectOption('received');
   await page
-    .getByLabel('Payment status', { exact: true })
-    .fill('sample-payment');
+    .getByRole('combobox', { name: 'Payment status', exact: true })
+    .selectOption('paid');
   await page.getByLabel('Orders per page').selectOption('20');
   await page.getByRole('button', { name: 'Apply order filters' }).click();
   await expect
@@ -96,8 +96,8 @@ test('material orders forward URL filters with a matching skeleton and independe
           url.searchParams.get('search') === 'sample' &&
           url.searchParams.get('page') === '1' &&
           url.searchParams.get('limit') === '20' &&
-          url.searchParams.get('deliveryStatus') === 'sample-delivery' &&
-          url.searchParams.get('paymentStatus') === 'sample-payment',
+          url.searchParams.get('deliveryStatus') === 'received' &&
+          url.searchParams.get('paymentStatus') === 'paid',
       ),
     )
     .toBe(true);
@@ -107,15 +107,21 @@ test('material orders forward URL filters with a matching skeleton and independe
   ).toHaveValue('sample');
   status = 503;
   await page.reload();
-  await expect(page.getByText('Unable to load material orders.')).toBeVisible();
+  await expect(
+    page
+      .getByRole('alert', { name: 'Page loading error' })
+      .getByText('Unable to load material orders.'),
+  ).toBeVisible();
   status = 200;
-  await page.getByRole('button', { name: 'Retry orders' }).click();
+  await page.getByRole('button', { name: 'Reload page' }).click();
   await expect(
     page.getByRole('table', { name: 'Material Orders', exact: true }),
   ).toBeVisible();
   status = 403;
   await page.reload();
   await expect(
-    page.getByText('You do not have permission to view material orders.'),
+    page
+      .getByRole('alert', { name: 'Page loading error' })
+      .getByText('Unable to load material orders.'),
   ).toBeVisible();
 });

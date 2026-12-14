@@ -976,3 +976,37 @@ buyer links, delivery addresses and delivery statuses. When only a buyer ID is
 supplied, the link shows that ID instead of inventing a buyer name. View Order
 preserves the selected product. Loading skeletons, centered reload errors and
 background updates follow the Orders tab.
+
+### Customer Transactions request
+
+Customer Transactions requests `GET /admin/customers/{customerId}/transactions`
+through the authenticated customer transport, forwarding page, limit, search, status
+and type only. Search is debounced with Enter/icon submission. Filters use URL state
+and reset the page; status and the confirmed CREDIT/DEBIT transaction types use
+dropdowns. Unknown successful
+JSON passes through without response-schema rejection. The confirmed response maps
+`data.transactions`, direct pagination, `_id`, `reference`, `createdAt` and per-row
+currency. Direction takes precedence over debit/credit for the customer flow.
+Missing counterparty names remain unavailable; sender/receiver IDs are not inferred
+from the direction. Route composition reuses payment details and PDF actions with
+the internal `_id`. No sample transactions replace live records.
+The table has matching skeletons, background update feedback and centered reload
+errors. Shared filter panels use compact Apply actions and consistent fields. Shared
+primary buttons and modal confirmations use green with darker green hover transitions.
+
+### Customer Subscriptions request
+
+The customer Subscriptions tab requests
+`GET /admin/customers/{customerId}/subscriptions` through the shared authenticated
+customer transport. Only page and limit are forwarded; unsupported search and status
+queries are omitted. URL-based page-size changes reset pagination. The screen uses
+plan-card and history-table skeletons, centered reload errors and background update
+feedback. Successful JSON passes through without response-schema rejection. Current
+and historical subscriptions map `data.subscriptions` and direct pagination. The
+plan carousel reads `data.plans`; only an active subscription matching the plan ID
+marks a current plan. Catalogue `isActive` describes availability. Prices preserve
+zero and have no inferred currency; positive durations replace synthetic monthly
+labels. History shows the snapshot plan price and start date. The supplied receipts
+array is empty, so receipt printing and Date Paid remain unavailable. Live customers
+never receive sample plans or billing records. No billing or receipt
+operation is enabled without its confirmed contract.

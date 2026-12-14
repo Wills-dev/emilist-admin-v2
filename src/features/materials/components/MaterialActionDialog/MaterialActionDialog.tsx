@@ -111,7 +111,7 @@ export function MaterialActionDialog({
                 aria-label={
                   delist ? 'Close de-list dialog' : 'Close return dialog'
                 }
-                className="rounded p-1 text-neutral-500 hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-emerald-600 disabled:opacity-50"
+                className="rounded p-1 text-neutral-500 transition-colors duration-200 hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-emerald-600 disabled:opacity-50 motion-reduce:transition-none"
               >
                 <X className="size-5" />
               </button>
@@ -228,7 +228,7 @@ export function MaterialActionDialog({
                 <button
                   type="button"
                   disabled={pending}
-                  className="rounded-lg border border-slate-300 px-4 py-3 text-sm text-slate-600 hover:bg-neutral-50 focus-visible:outline-2 focus-visible:outline-emerald-600 disabled:opacity-50"
+                  className="rounded-lg border border-slate-300 px-4 py-3 text-sm text-slate-600 transition-colors duration-200 hover:bg-neutral-50 focus-visible:outline-2 focus-visible:outline-emerald-600 disabled:opacity-50 motion-reduce:transition-none"
                 >
                   Cancel
                 </button>
@@ -243,7 +243,7 @@ export function MaterialActionDialog({
                   submission.isUncertain
                 }
                 aria-busy={pending}
-                className="rounded-lg bg-[#ff527c] px-4 py-3 text-sm text-white focus-visible:outline-2 focus-visible:outline-rose-600 disabled:cursor-not-allowed disabled:opacity-60"
+                className="rounded-lg bg-emerald-500 px-4 py-3 text-sm text-white transition-colors duration-200 hover:bg-emerald-600 focus-visible:outline-2 focus-visible:outline-emerald-600 disabled:cursor-not-allowed disabled:opacity-60 motion-reduce:transition-none"
               >
                 {pending ? 'Submitting…' : 'Submit'}
               </button>

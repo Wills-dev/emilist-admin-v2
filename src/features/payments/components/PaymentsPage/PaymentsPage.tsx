@@ -1,4 +1,5 @@
 'use client';
+import { FilterApplyButton } from '@/components/molecules/FilterApplyButton/FilterApplyButton';
 import { PageError } from '@/components/molecules/PageError/PageError';
 import Link from 'next/link';
 import { DataTable } from '@/components/organisms/DataTable/DataTable';
@@ -223,9 +224,7 @@ export function PaymentsPage() {
                   })
                 }
               />
-              <Button type="submit" variant="outline">
-                Apply payment filters
-              </Button>
+              <FilterApplyButton label="Apply payment filters" />
             </form>
           }
         />

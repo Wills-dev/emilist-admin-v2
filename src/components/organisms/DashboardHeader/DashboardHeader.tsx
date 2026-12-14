@@ -65,7 +65,7 @@ export function DashboardHeader({
           type="button"
           disabled
           aria-label="Notifications unavailable in preview"
-          className="text-[#717a73]"
+          className="text-[#717a73] transition-colors duration-200 motion-reduce:transition-none"
         >
           <Bell className="size-4" strokeWidth={1.5} />
         </button>

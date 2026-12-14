@@ -39,7 +39,7 @@ export function CustomerDetailsLayout({
                 type="button"
                 disabled
                 title="Requires backend integration"
-                className="rounded-xl bg-white px-4 py-2 text-[11px] text-slate-950 disabled:cursor-not-allowed"
+                className="rounded-xl bg-white px-4 py-2 text-[11px] text-slate-950 transition-colors duration-200 enabled:hover:bg-neutral-50 disabled:cursor-not-allowed motion-reduce:transition-none"
               >
                 {label}
               </button>
@@ -49,7 +49,7 @@ export function CustomerDetailsLayout({
             <button
               type="button"
               disabled
-              className="rounded-xl bg-rose-50 px-4 py-2 text-xs text-rose-500"
+              className="rounded-xl bg-rose-50 px-4 py-2 text-xs text-rose-500 transition-colors duration-200 enabled:hover:bg-rose-100 motion-reduce:transition-none"
             >
               Suspend Account
             </button>

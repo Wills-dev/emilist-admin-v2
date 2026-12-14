@@ -1,4 +1,6 @@
 import 'server-only';
+import { customerSubscriptionsFiltersSchema } from '@/features/customers/schemas/customerSubscriptionsFilters';
+import { customerTransactionsFiltersSchema } from '@/features/customers/schemas/customerTransactionsFilters';
 import { customerOrdersFiltersSchema } from '@/features/customers/schemas/customerOrdersFilters';
 import { customerJobsFiltersSchema } from '@/features/customers/schemas/customerJobsFilters';
 import type { NextRequest } from 'next/server';
@@ -51,11 +53,33 @@ export function handleGetCustomerSales(
 ) {
   return handleCustomerProfileRequest(request, token, id, 'sales');
 }
+export function handleGetCustomerTransactions(
+  request: NextRequest,
+  token: string | undefined,
+  id: string,
+) {
+  return handleCustomerProfileRequest(request, token, id, 'transactions');
+}
+export function handleGetCustomerSubscriptions(
+  request: NextRequest,
+  token: string | undefined,
+  id: string,
+) {
+  return handleCustomerProfileRequest(request, token, id, 'subscriptions');
+}
 async function handleCustomerProfileRequest(
   request: NextRequest,
   token: string | undefined,
   id: string,
-  section: 'details' | 'services' | 'jobs' | 'listings' | 'orders' | 'sales',
+  section:
+    | 'details'
+    | 'services'
+    | 'jobs'
+    | 'listings'
+    | 'orders'
+    | 'sales'
+    | 'transactions'
+    | 'subscriptions',
 ) {
   if (!token || token.length > 3500 || /\s/.test(token))
     return json({ message: 'Authentication required.' }, 401);
@@ -74,17 +98,23 @@ async function handleCustomerProfileRequest(
     section === 'jobs' ||
     section === 'listings' ||
     section === 'orders' ||
-    section === 'sales'
+    section === 'sales' ||
+    section === 'transactions' ||
+    section === 'subscriptions'
   ) {
     const parsed = (
-      section === 'orders'
-        ? customerOrdersFiltersSchema
-        : customerJobsFiltersSchema
+      section === 'subscriptions'
+        ? customerSubscriptionsFiltersSchema
+        : section === 'transactions'
+          ? customerTransactionsFiltersSchema
+          : section === 'orders'
+            ? customerOrdersFiltersSchema
+            : customerJobsFiltersSchema
     ).safeParse(Object.fromEntries(request.nextUrl.searchParams));
     if (!parsed.success)
       return json({ message: 'Invalid customer table filters.' }, 400);
     for (const [key, value] of Object.entries(parsed.data))
-      if (value !== '') url.searchParams.set(key, String(value));
+      if (String(value) !== '') url.searchParams.set(key, String(value));
   }
   const signal = AbortSignal.any([
     request.signal,

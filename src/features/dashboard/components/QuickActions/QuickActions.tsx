@@ -16,7 +16,7 @@ export function QuickActions() {
             <button
               disabled
               title="Requires backend integration"
-              className="flex w-full cursor-not-allowed items-center gap-2 py-1.5 text-left"
+              className="flex w-full cursor-not-allowed items-center gap-2 py-1.5 text-left transition-colors duration-200 motion-reduce:transition-none"
             >
               <span className="min-w-0 flex-1">
                 <span className="block text-[11px] leading-4 text-[#545c56]">

@@ -88,12 +88,12 @@ test('customer list loads, debounces search, filters and retries without invente
   fail = true;
   await page.reload();
   await expect(
-    page.getByText('Unable to load customers.', { exact: true }),
+    page
+      .getByRole('alert', { name: 'Page loading error' })
+      .getByText('Unable to load customers.', { exact: true }),
   ).toBeVisible();
   fail = false;
-  await page
-    .getByRole('button', { name: 'Retry customers', exact: true })
-    .click();
+  await page.getByRole('button', { name: 'Reload page', exact: true }).click();
   await expect(
     page.getByText('Customers unavailable', { exact: true }),
   ).toBeVisible();

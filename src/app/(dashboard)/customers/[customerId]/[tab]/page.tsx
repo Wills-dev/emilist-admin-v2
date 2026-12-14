@@ -1,3 +1,5 @@
+import { CustomerTransactionsScreen } from './CustomerTransactionsScreen/CustomerTransactionsScreen';
+import { LiveCustomerSubscriptions } from '@/features/customers/components/LiveCustomerSubscriptions/LiveCustomerSubscriptions';
 import { cookies } from 'next/headers';
 import { SESSION_COOKIE } from '@/features/auth/server/adminSessionResponse';
 import { CUSTOMERS } from '@/features/customers/fixtures/customerFixtures';
@@ -66,6 +68,28 @@ export default async function Page({
     return (
       <LiveCustomerDetails customerId={customerId}>
         <CustomerOrdersTable customerId={customerId} kind={key} />
+      </LiveCustomerDetails>
+    );
+  }
+  if (
+    key === 'transactions' &&
+    !CUSTOMERS.some((customer) => customer.id === customerId)
+  ) {
+    if (!(await cookies()).get(SESSION_COOKIE)?.value) notFound();
+    return (
+      <LiveCustomerDetails customerId={customerId}>
+        <CustomerTransactionsScreen customerId={customerId} />
+      </LiveCustomerDetails>
+    );
+  }
+  if (
+    key === 'subscriptions' &&
+    !CUSTOMERS.some((customer) => customer.id === customerId)
+  ) {
+    if (!(await cookies()).get(SESSION_COOKIE)?.value) notFound();
+    return (
+      <LiveCustomerDetails customerId={customerId}>
+        <LiveCustomerSubscriptions customerId={customerId} />
       </LiveCustomerDetails>
     );
   }

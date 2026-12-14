@@ -33,7 +33,7 @@ export function SpotlightSettings() {
             type="button"
             disabled
             title="Publishing requires backend integration"
-            className="rounded-lg bg-[#20c46b] px-3 py-2 text-xs text-white disabled:cursor-not-allowed"
+            className="rounded-lg bg-[#20c46b] px-3 py-2 text-xs text-white transition-colors duration-200 enabled:hover:bg-emerald-600 disabled:cursor-not-allowed motion-reduce:transition-none"
           >
             Publish
           </button>
