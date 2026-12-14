@@ -900,3 +900,22 @@ metadata. Job titles and dropdown View Job actions navigate to the existing job 
 route using `_id`. Role, status, creation date and supplied budget objects/currency
 are displayed. Duration uses `jobDuration` or `duration` when present; recurring
 payment periods and milestone estimates are not substituted for job duration.
+
+### Detail-page Back navigation
+
+Shared Back navigation follows browser history, preserving the previous route's
+filters and pagination (including customer Jobs → job info → customer Jobs).
+Direct-entry fallbacks are labelled with their actual destination rather than Back.
+This applies to job, customer, material, support and standalone transaction detail
+navigation. History Back is a button with no misleading fallback URL on hover. The named
+fallback is a normal link with standard new-tab behavior.
+
+### Page loading errors
+
+Dashboard data-load failures use the shared centered PageError view and Reload page
+button. The shared content boundary hides and disables all route content, including
+profile headers, tabs, filters and summary cards, while retaining the navbar/sidebar.
+Errors from nested tabs and summary queries use the same boundary. Reload refreshes
+the page; successful navigation/recovery clears the reported error. Dashboard render
+errors also use this presentation. Form validation, mutation and download errors
+remain local rather than replacing the page. Raw backend errors are never displayed.

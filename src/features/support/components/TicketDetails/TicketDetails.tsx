@@ -1,4 +1,5 @@
 'use client';
+import { PageError } from '@/components/molecules/PageError/PageError';
 import { useQuery } from '@tanstack/react-query';
 import { getSupportAssignees } from '@/features/support/api/supportRequests';
 import { TicketActions } from '@/features/support/components/TicketActions/TicketActions';
@@ -25,9 +26,7 @@ export function TicketDetails({
   const detail = ticketId ? live.detail.data : initialDetail;
   if (!detail) {
     return live.detail.isError ? (
-      <p role="alert" className="rounded-xl bg-white p-6 text-sm text-rose-600">
-        Unable to load this support ticket.
-      </p>
+      <PageError message="Unable to load this support ticket." />
     ) : (
       <TicketDetailSkeleton />
     );
@@ -57,9 +56,7 @@ export function TicketDetails({
             detail={detail}
             messages={detail.messages}
             onReply={
-              ticketId
-                ? (body) => live.reply.mutateAsync(body)
-                : undefined
+              ticketId ? (body) => live.reply.mutateAsync(body) : undefined
             }
             replyPending={ticketId ? live.reply.isPending : false}
           />

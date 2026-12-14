@@ -1,4 +1,5 @@
 'use client';
+import { PageError } from '@/components/molecules/PageError/PageError';
 import type { ReactNode } from 'react';
 import { CustomerDetailsLayout } from '@/features/customers/components/CustomerDetailsLayout/CustomerDetailsLayout';
 import { CustomerUserDetails } from '@/features/customers/components/CustomerUserDetails/CustomerUserDetails';
@@ -24,23 +25,28 @@ export function LiveCustomerDetails({
     joined: '',
   };
   return (
-    <CustomerDetailsLayout customer={customer} live>
+    <>
       {query.isError && (
-        <div
-          role="alert"
-          className="flex items-center gap-3 rounded-xl bg-white p-4"
-        >
-          <p>Unable to load customer details.</p>
-          <Button
-            variant="outline"
-            disabled={query.isFetching}
-            onClick={() => void query.refetch()}
-          >
-            Retry customer details
-          </Button>
-        </div>
+        <PageError message="Unable to load customer details." />
       )}
-      {children ?? <CustomerUserDetails customer={customer} />}
-    </CustomerDetailsLayout>
+      <CustomerDetailsLayout customer={customer} live>
+        {query.isError && (
+          <div
+            role="alert"
+            className="flex items-center gap-3 rounded-xl bg-white p-4"
+          >
+            <p>Unable to load customer details.</p>
+            <Button
+              variant="outline"
+              disabled={query.isFetching}
+              onClick={() => void query.refetch()}
+            >
+              Retry customer details
+            </Button>
+          </div>
+        )}
+        {children ?? <CustomerUserDetails customer={customer} />}
+      </CustomerDetailsLayout>
+    </>
   );
 }

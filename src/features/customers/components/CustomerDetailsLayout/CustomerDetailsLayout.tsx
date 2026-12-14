@@ -1,15 +1,8 @@
+import { BackNavigation } from '@/components/molecules/BackNavigation/BackNavigation';
 import { SuspendAccountDialog } from '@/features/customers/components/SuspendAccountDialog/SuspendAccountDialog';
 import type { ReactNode } from 'react';
-import Link from 'next/link';
 import { CustomerPortrait } from '@/features/customers/components/CustomerPortrait/CustomerPortrait';
-import {
-  ChevronLeft,
-  BadgeCheck,
-  Star,
-  Camera,
-  ArrowRight,
-  TrendingUp,
-} from 'lucide-react';
+import { BadgeCheck, Star, Camera, ArrowRight, TrendingUp } from 'lucide-react';
 import { ROUTES } from '@/constants/routes';
 import type { CustomerDetailPresentation } from '@/features/customers/types/customerTypes';
 import { formatNaira } from '@/features/customers/helpers/customerHelpers';
@@ -33,13 +26,11 @@ export function CustomerDetailsLayout({
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <Link
+        <BackNavigation
           href={ROUTES.customers}
+          label="Customers"
           className="flex items-center gap-2 rounded-lg bg-white px-3 py-2 text-xs text-neutral-500 hover:bg-emerald-50 focus-visible:outline-2 focus-visible:outline-emerald-600"
-        >
-          <ChevronLeft className="size-3.5" />
-          Back to Customers
-        </Link>
+        />
         <div className="flex flex-wrap gap-3">
           {['Edit User Profile', 'Send Message', 'Trigger Password Reset'].map(
             (label) => (

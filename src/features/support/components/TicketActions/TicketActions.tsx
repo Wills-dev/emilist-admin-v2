@@ -1,8 +1,8 @@
 'use client';
+import { BackNavigation } from '@/components/molecules/BackNavigation/BackNavigation';
 import { useRef, useState } from 'react';
-import Link from 'next/link';
 import * as Dialog from '@radix-ui/react-dialog';
-import { ChevronLeft, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import { ROUTES } from '@/constants/routes';
 import { StatusBadge } from '@/components/ui/StatusBadge/StatusBadge';
 import { TicketActionForms } from '@/features/support/components/TicketActionForms/TicketActionForms';
@@ -28,13 +28,11 @@ export function TicketActions({
   return (
     <Dialog.Root open={open} onOpenChange={setOpen}>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <Link
+        <BackNavigation
           href={ROUTES.support}
+          label="Support"
           className="inline-flex items-center gap-1 rounded-lg bg-white px-3 py-2 text-xs text-neutral-500 transition-colors hover:bg-emerald-50 focus-visible:outline-2 focus-visible:outline-emerald-600 motion-reduce:transition-none"
-        >
-          <ChevronLeft className="size-4" />
-          Back to Support
-        </Link>
+        />
         <div className="flex flex-wrap gap-3">
           {(['escalate', 'resolve'] as const).map((kind) => (
             <button

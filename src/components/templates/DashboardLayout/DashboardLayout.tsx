@@ -1,3 +1,4 @@
+import { PageContentBoundary } from '@/components/organisms/PageContentBoundary/PageContentBoundary';
 import type { DashboardDate } from '@/lib/date/getDashboardDate';
 import type { DashboardProfile } from '@/types/DashboardProfile';
 import type { ReactNode } from 'react';
@@ -47,9 +48,9 @@ export function DashboardLayout({
           id="main-content"
           tabIndex={0}
           aria-label="Administration workspace"
-          className="relative min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain p-3"
+          className="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto overscroll-contain p-3"
         >
-          <div className="mx-auto max-w-400">{children}</div>
+          <PageContentBoundary>{children}</PageContentBoundary>
         </main>
       </div>
     </div>

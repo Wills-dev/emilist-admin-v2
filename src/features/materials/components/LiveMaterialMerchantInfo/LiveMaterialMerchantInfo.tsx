@@ -21,7 +21,7 @@ export function LiveMaterialMerchantInfo({
         href={ROUTES.materials}
         className="rounded text-sm underline focus-visible:outline-2 focus-visible:outline-emerald-600"
       >
-        Back to Product Catalog
+        Product Catalog
       </Link>
       <article className="space-y-4 rounded-xl bg-white p-5">
         <h1 className="text-lg font-semibold">Merchant Info</h1>

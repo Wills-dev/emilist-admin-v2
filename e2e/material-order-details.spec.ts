@@ -28,7 +28,7 @@ for (const [width, height] of [
     ).toHaveCount(0);
     await page.reload();
     await expect(
-      page.getByRole('link', { name: 'Back to Orders' }),
+      page.getByRole('link', { name: /^(Back|Orders)$/ }),
     ).toBeVisible();
     expect(
       await page.evaluate(

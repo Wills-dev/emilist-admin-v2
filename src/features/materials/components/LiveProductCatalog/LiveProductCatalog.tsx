@@ -1,4 +1,5 @@
 'use client';
+import { PageError } from '@/components/molecules/PageError/PageError';
 import Link from 'next/link';
 import { CUSTOMER_ROUTES, MATERIAL_ROUTES } from '@/constants/routes';
 import { MaterialProductActions } from '@/features/materials/components/MaterialProductActions/MaterialProductActions';
@@ -154,103 +155,108 @@ export function LiveProductCatalog() {
   const forbidden =
     query.error instanceof ApiError && query.error.code === 'forbidden';
   return (
-    <div className="space-y-4">
-      <h2 className="sr-only">Product Catalog</h2>
-      <TableToolbar
-        leading={<MaterialsTabs />}
-        label="Products"
-        count={data.pagination?.totalRecords ?? '—'}
-        search={filters.search}
-        status={filters.status || 'all'}
-        statuses={Array.from(
-          new Set([
-            'listed',
-            'pending',
-            filters.status,
-            ...(data.rows.map((product) => product.status || '') ?? []),
-          ]),
-        ).filter(Boolean)}
-        onSearch={(search) => update({ search })}
-        onStatus={(status) => update({ status })}
-        filterControls={
-          <ProductCatalogFilters
-            key={`${filters.category}:${filters.merchantId}`}
-            filters={filters}
-            onApply={update}
-          />
-        }
-      />
-      {query.isFetching && !query.isPending && (
-        <p role="status" className="text-xs text-slate-500">
-          Updating product catalog…
-        </p>
-      )}
-      {invalidFilters ? (
-        <div role="alert" className="space-y-3 bg-white p-6">
-          <p>Some product filters are invalid. Clear them to continue.</p>
-          <Button
-            onClick={() => window.history.replaceState(null, '', '/materials')}
-          >
-            Clear Filters
-          </Button>
-        </div>
-      ) : query.isPending ? (
-        <ProductCatalogSkeleton tableOnly />
-      ) : query.isError ? (
-        <div
-          role="alert"
-          className="space-y-3 rounded-lg border border-slate-200 bg-white p-6"
-        >
-          <p>
-            {unauthorized
-              ? 'Sign in again to load the product catalog.'
-              : forbidden
-                ? 'You do not have permission to view the product catalog.'
-                : 'Unable to load the product catalog. Please try again.'}
-          </p>
-          {unauthorized ? (
-            <Button asChild>
-              <Link href="/login">Sign In</Link>
-            </Button>
-          ) : (
-            <Button
-              disabled={query.isFetching}
-              onClick={() => void query.refetch()}
-            >
-              Retry
-            </Button>
-          )}
-        </div>
-      ) : !data.mapped ? (
-        <p role="status" className="bg-white p-6 text-sm text-slate-600">
-          Data received. Table view is not available yet.
-        </p>
-      ) : (
-        <>
-          <DataTable
-            rows={data.rows}
-            columns={columns}
-            rowKey={(row) => row.key}
-            caption="Product Catalog"
-            fixture={false}
-            emptyMessage="No products match your search or filters."
-          />
-          {data.pagination && (
-            <Pagination
-              page={data.pagination.currentPage}
-              pages={Math.max(1, data.pagination.totalPages)}
-              count={data.pagination.totalRecords}
-              fixture={false}
-              onPageChange={(page) => update({ page })}
+    <>
+      {query.isError && <PageError message="Unable to load products." />}
+      <div className="space-y-4">
+        <h2 className="sr-only">Product Catalog</h2>
+        <TableToolbar
+          leading={<MaterialsTabs />}
+          label="Products"
+          count={data.pagination?.totalRecords ?? '—'}
+          search={filters.search}
+          status={filters.status || 'all'}
+          statuses={Array.from(
+            new Set([
+              'listed',
+              'pending',
+              filters.status,
+              ...(data.rows.map((product) => product.status || '') ?? []),
+            ]),
+          ).filter(Boolean)}
+          onSearch={(search) => update({ search })}
+          onStatus={(status) => update({ status })}
+          filterControls={
+            <ProductCatalogFilters
+              key={`${filters.category}:${filters.merchantId}`}
+              filters={filters}
+              onApply={update}
             />
-          )}
-          {!data.pagination && (
-            <p className="text-xs text-slate-500">
-              Pagination is unavailable until response fields are confirmed.
+          }
+        />
+        {query.isFetching && !query.isPending && (
+          <p role="status" className="text-xs text-slate-500">
+            Updating product catalog…
+          </p>
+        )}
+        {invalidFilters ? (
+          <div role="alert" className="space-y-3 bg-white p-6">
+            <p>Some product filters are invalid. Clear them to continue.</p>
+            <Button
+              onClick={() =>
+                window.history.replaceState(null, '', '/materials')
+              }
+            >
+              Clear Filters
+            </Button>
+          </div>
+        ) : query.isPending ? (
+          <ProductCatalogSkeleton tableOnly />
+        ) : query.isError ? (
+          <div
+            role="alert"
+            className="space-y-3 rounded-lg border border-slate-200 bg-white p-6"
+          >
+            <p>
+              {unauthorized
+                ? 'Sign in again to load the product catalog.'
+                : forbidden
+                  ? 'You do not have permission to view the product catalog.'
+                  : 'Unable to load the product catalog. Please try again.'}
             </p>
-          )}
-        </>
-      )}
-    </div>
+            {unauthorized ? (
+              <Button asChild>
+                <Link href="/login">Sign In</Link>
+              </Button>
+            ) : (
+              <Button
+                disabled={query.isFetching}
+                onClick={() => void query.refetch()}
+              >
+                Retry
+              </Button>
+            )}
+          </div>
+        ) : !data.mapped ? (
+          <p role="status" className="bg-white p-6 text-sm text-slate-600">
+            Data received. Table view is not available yet.
+          </p>
+        ) : (
+          <>
+            <DataTable
+              rows={data.rows}
+              columns={columns}
+              rowKey={(row) => row.key}
+              caption="Product Catalog"
+              fixture={false}
+              emptyMessage="No products match your search or filters."
+            />
+            {data.pagination && (
+              <Pagination
+                page={data.pagination.currentPage}
+                pages={Math.max(1, data.pagination.totalPages)}
+                count={data.pagination.totalRecords}
+                fixture={false}
+                onPageChange={(page) => update({ page })}
+              />
+            )}
+            {!data.pagination && (
+              <p className="text-xs text-slate-500">
+                Pagination is unavailable until response fields are confirmed.
+              </p>
+            )}
+          </>
+        )}
+      </div>
+    </>
   );
 }

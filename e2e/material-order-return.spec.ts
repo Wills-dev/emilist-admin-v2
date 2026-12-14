@@ -114,7 +114,7 @@ test('return modal validates, prevents duplicate submissions, and refreshes afte
   ).toBeVisible();
   await expect.poll(reads.details).toBeGreaterThan(before);
   expect(bodies).toHaveLength(1);
-  await page.getByRole('link', { name: 'Back to Orders' }).click();
+  await page.getByRole('button', { name: 'Back', exact: true }).click();
   await expect.poll(reads.lists).toBeGreaterThan(1);
 });
 test('permission failures keep the reason for correction and do not retry automatically', async ({

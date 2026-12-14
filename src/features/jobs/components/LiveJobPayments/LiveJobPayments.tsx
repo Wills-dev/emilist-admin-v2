@@ -1,4 +1,5 @@
 'use client';
+import { PageError } from '@/components/molecules/PageError/PageError';
 import Link from 'next/link';
 import {
   DataTable,
@@ -96,104 +97,109 @@ export function LiveJobPayments({ jobId }: { jobId: string }) {
   const forbidden =
     query.error instanceof ApiError && query.error.code === 'forbidden';
   return (
-    <section aria-label="Job payments" className="space-y-4">
-      <div className="rounded-xl bg-white p-3">
-        <JobTabs jobId={jobId} />
-      </div>
-      {query.isPending ? (
-        <JobTabSkeleton tab="payments" contentOnly />
-      ) : query.isError ? (
-        <div role="alert" className="space-y-3 rounded-xl bg-white p-6">
-          <p>
-            {unauthorized
-              ? 'Sign in again to load job payments.'
-              : forbidden
-                ? 'You do not have permission to view job payments.'
-                : 'Unable to load job payments.'}
-          </p>
-          {unauthorized ? (
-            <Button asChild variant="outline">
-              <Link href={ROUTES.login}>Sign In</Link>
-            </Button>
-          ) : (
-            <Button
-              variant="outline"
-              disabled={query.isFetching}
-              onClick={() => void query.refetch()}
-            >
-              Retry payments
-            </Button>
-          )}
+    <>
+      {query.isError && <PageError message="Unable to load job payments." />}
+      <section aria-label="Job payments" className="space-y-4">
+        <div className="rounded-xl bg-white p-3">
+          <JobTabs jobId={jobId} />
         </div>
-      ) : (
-        <div className="grid items-start gap-4 min-[80rem]:grid-cols-[minmax(0,3fr)_minmax(12rem,1fr)]">
-          <div className="space-y-5 rounded-xl bg-white p-4">
-            <div className="grid gap-4 sm:grid-cols-2">
-              {['Completed Payments', 'Upcoming Payments'].map(
-                (label, index) => (
-                  <section
-                    key={label}
-                    aria-label={label}
-                    className="space-y-5 rounded-xl bg-neutral-50 p-4"
-                  >
-                    <h2 className="text-sm font-semibold">{label}</h2>
-                    <p className="text-2xl font-bold">
-                      {formatJobBudget({
-                        budget:
-                          index === 0
-                            ? data.completedAmount
-                            : data.upcomingAmount,
-                        currency: data.currency,
-                      })}
-                    </p>
-                  </section>
-                ),
-              )}
-            </div>
-            {data.mapped ? (
-              <DataTable
-                rows={data.rows}
-                columns={columns}
-                rowKey={(row) => row.id}
-                caption="Job payments"
-                fixture={false}
-                emptyMessage="No payments have been supplied for this job."
-              />
+        {query.isPending ? (
+          <JobTabSkeleton tab="payments" contentOnly />
+        ) : query.isError ? (
+          <div role="alert" className="space-y-3 rounded-xl bg-white p-6">
+            <p>
+              {unauthorized
+                ? 'Sign in again to load job payments.'
+                : forbidden
+                  ? 'You do not have permission to view job payments.'
+                  : 'Unable to load job payments.'}
+            </p>
+            {unauthorized ? (
+              <Button asChild variant="outline">
+                <Link href={ROUTES.login}>Sign In</Link>
+              </Button>
             ) : (
-              <EmptyState
-                title="Payments unavailable"
-                description="Payment information is not available to display yet."
-              />
+              <Button
+                variant="outline"
+                disabled={query.isFetching}
+                onClick={() => void query.refetch()}
+              >
+                Retry payments
+              </Button>
             )}
           </div>
-          <aside
-            aria-label="Payment totals"
-            className="rounded-xl bg-white p-4"
-          >
-            <h2 className="text-sm font-semibold">Payments Log</h2>
-            <dl className="mt-4 divide-y divide-slate-100 text-xs text-neutral-500">
-              {[
-                'Total Payments',
-                'Milestone Payments',
-                'Additional Payments',
-                'Paid',
-                'Pending',
-                'Overdue',
-              ].map((label, index) => (
-                <div key={label} className="flex justify-between gap-3 py-3">
-                  <dt>{label}</dt>
-                  <dd>{data.totals[index]?.toLocaleString('en-NG') ?? '—'}</dd>
-                </div>
-              ))}
-            </dl>
-          </aside>
-        </div>
-      )}
-      {query.isFetching && !query.isPending && (
-        <p role="status" className="text-xs text-slate-500">
-          Updating job payments…
-        </p>
-      )}
-    </section>
+        ) : (
+          <div className="grid items-start gap-4 min-[80rem]:grid-cols-[minmax(0,3fr)_minmax(12rem,1fr)]">
+            <div className="space-y-5 rounded-xl bg-white p-4">
+              <div className="grid gap-4 sm:grid-cols-2">
+                {['Completed Payments', 'Upcoming Payments'].map(
+                  (label, index) => (
+                    <section
+                      key={label}
+                      aria-label={label}
+                      className="space-y-5 rounded-xl bg-neutral-50 p-4"
+                    >
+                      <h2 className="text-sm font-semibold">{label}</h2>
+                      <p className="text-2xl font-bold">
+                        {formatJobBudget({
+                          budget:
+                            index === 0
+                              ? data.completedAmount
+                              : data.upcomingAmount,
+                          currency: data.currency,
+                        })}
+                      </p>
+                    </section>
+                  ),
+                )}
+              </div>
+              {data.mapped ? (
+                <DataTable
+                  rows={data.rows}
+                  columns={columns}
+                  rowKey={(row) => row.id}
+                  caption="Job payments"
+                  fixture={false}
+                  emptyMessage="No payments have been supplied for this job."
+                />
+              ) : (
+                <EmptyState
+                  title="Payments unavailable"
+                  description="Payment information is not available to display yet."
+                />
+              )}
+            </div>
+            <aside
+              aria-label="Payment totals"
+              className="rounded-xl bg-white p-4"
+            >
+              <h2 className="text-sm font-semibold">Payments Log</h2>
+              <dl className="mt-4 divide-y divide-slate-100 text-xs text-neutral-500">
+                {[
+                  'Total Payments',
+                  'Milestone Payments',
+                  'Additional Payments',
+                  'Paid',
+                  'Pending',
+                  'Overdue',
+                ].map((label, index) => (
+                  <div key={label} className="flex justify-between gap-3 py-3">
+                    <dt>{label}</dt>
+                    <dd>
+                      {data.totals[index]?.toLocaleString('en-NG') ?? '—'}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </aside>
+          </div>
+        )}
+        {query.isFetching && !query.isPending && (
+          <p role="status" className="text-xs text-slate-500">
+            Updating job payments…
+          </p>
+        )}
+      </section>
+    </>
   );
 }

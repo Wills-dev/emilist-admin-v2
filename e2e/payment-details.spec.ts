@@ -91,7 +91,7 @@ test('Payments View and row actions open the selected receipt and dismissal retu
   await expect(page).toHaveURL(PAYMENT_ROUTES.details('demo-record-64-002'));
   await expect(page.getByText('Outflow', { exact: true })).toBeVisible();
   await expect(page.getByText('Completed', { exact: true })).toBeVisible();
-  await page.getByRole('link', { name: 'Back', exact: true }).click();
+  await page.getByRole('button', { name: 'Back', exact: true }).click();
   await expect(page).toHaveURL(ROUTES.payments);
   await page.getByLabel('Actions for transaction demo-record-64-001').click();
   await page
