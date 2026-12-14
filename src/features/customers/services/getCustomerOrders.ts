@@ -4,10 +4,11 @@ export async function getCustomerOrders(
   id: string,
   filters: CustomerOrdersFilters,
   signal: AbortSignal,
+  kind: 'orders' | 'sales' = 'orders',
 ) {
   return (
     await apiClient.get<unknown>(
-      `/api/admin/customers/${encodeURIComponent(id)}/orders`,
+      `/api/admin/customers/${encodeURIComponent(id)}/${kind}`,
       {
         params: Object.fromEntries(
           Object.entries(filters).filter(([, value]) => value !== ''),

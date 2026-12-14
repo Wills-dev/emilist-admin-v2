@@ -117,3 +117,33 @@ it('customer orders forwards only page, limit and status, preserving unknown JSO
     'https://backend.example.invalid/api/v1/admin/customers/customer-id/orders?page=2&limit=20&status=pending',
   );
 });
+it('forwards sales search, status and pagination through the authenticated transport', async () => {
+  const { handleGetCustomerSales } =
+    await import('./getCustomerDetailsHandler');
+  vi.stubEnv('EMILIST_API_URL', 'https://backend.example.invalid/api/v1');
+  const body = {
+    message: 'success',
+    data: { sales: [], total: 0, page: 2, limit: 20, totalPages: 0 },
+  };
+  const upstream = vi.fn().mockResolvedValue(Response.json(body));
+  vi.stubGlobal('fetch', upstream);
+  const response = await handleGetCustomerSales(
+    new NextRequest(
+      'https://admin.example.invalid/api/admin/customers/customer-id/sales?page=2&limit=20&search=cement&status=completed&ignored=value',
+    ),
+    'token',
+    'customer-id',
+  );
+  expect(await response.json()).toEqual(body);
+  const url = new URL(String(upstream.mock.calls[0]?.[0]));
+  expect(url.pathname).toBe('/api/v1/admin/customers/customer-id/sales');
+  expect(Object.fromEntries(url.searchParams)).toEqual({
+    page: '2',
+    limit: '20',
+    search: 'cement',
+    status: 'completed',
+  });
+  expect(
+    (await handleGetCustomerSales(request(), undefined, 'customer-id')).status,
+  ).toBe(401);
+});

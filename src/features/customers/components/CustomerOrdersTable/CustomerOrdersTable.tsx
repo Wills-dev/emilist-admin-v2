@@ -1,6 +1,9 @@
 'use client';
 import { useGetCustomerOrders } from '@/features/customers/hooks/useGetCustomerOrders/useGetCustomerOrders';
-import { customerOrderColumns } from '@/features/customers/helpers/customerOrderColumns';
+import {
+  customerOrderColumns,
+  customerSaleColumns,
+} from '@/features/customers/helpers/customerOrderColumns';
 import { readCustomerOrders } from '@/features/customers/helpers/readCustomerOrders';
 import { Pagination } from '@/components/molecules/Pagination/Pagination';
 import { TableToolbar } from '@/components/organisms/TableToolbar/TableToolbar';
@@ -8,20 +11,36 @@ import { DataTable } from '@/components/organisms/DataTable/DataTable';
 import { PageError } from '@/components/molecules/PageError/PageError';
 import { Skeleton } from '@/components/ui/Skeleton/Skeleton';
 import { Button } from '@/components/ui/Button/Button';
-export function LiveCustomerOrders({ customerId }: { customerId: string }) {
-  const { query, filters, update, invalidFilters } =
-    useGetCustomerOrders(customerId);
-  const data = readCustomerOrders(query.data);
+export function CustomerOrdersTable({
+  customerId,
+  kind = 'orders',
+}: {
+  customerId: string;
+  kind?: 'orders' | 'sales';
+}) {
+  const { query, filters, update, invalidFilters } = useGetCustomerOrders(
+    customerId,
+    kind,
+  );
+  const data = readCustomerOrders(query.data, kind);
+  const columns = kind === 'sales' ? customerSaleColumns : customerOrderColumns;
+  const title = kind === 'sales' ? 'Sales' : 'Orders';
   return (
     <>
-      {query.isError && <PageError message="Unable to load customer orders." />}
-      <section aria-label="Customer orders" className="min-w-0 space-y-3">
+      {query.isError && (
+        <PageError message={`Unable to load customer ${kind}.`} />
+      )}
+      <section aria-label={`Customer ${kind}`} className="min-w-0 space-y-3">
         <TableToolbar
-          label="Order count"
+          label={`${title} count`}
           count={data.pagination?.total ?? '—'}
-          hideSearch
-          search=""
-          onSearch={() => {}}
+          hideSearch={kind === 'orders'}
+          search={
+            'search' in filters && typeof filters.search === 'string'
+              ? filters.search
+              : ''
+          }
+          onSearch={(search) => update({ search })}
           status="all"
           statuses={[]}
           onStatus={() => {}}
@@ -49,7 +68,7 @@ export function LiveCustomerOrders({ customerId }: { customerId: string }) {
                 />
               </label>
               <label className="space-y-1 text-xs text-slate-500">
-                Orders per page
+                {title} per page
                 <select
                   name="limit"
                   defaultValue={filters.limit}
@@ -63,27 +82,29 @@ export function LiveCustomerOrders({ customerId }: { customerId: string }) {
                 </select>
               </label>
               <Button type="submit" variant="outline">
-                Apply order filters
+                Apply {kind === 'orders' ? 'order' : 'sales'} filters
               </Button>
             </form>
           }
         />
         {invalidFilters ? (
           <div role="alert" className="space-y-3 rounded-xl bg-white p-4">
-            <p>Some customer order filters are invalid.</p>
+            <p>Some customer {kind} filters are invalid.</p>
             <Button onClick={() => update({ page: 1, limit: 10, status: '' })}>
-              Reset order filters
+              Reset {kind} filters
             </Button>
           </div>
         ) : query.isPending ? (
           <div
             role="status"
-            aria-label="Loading customer orders"
+            aria-label={`Loading customer ${kind}`}
             className="overflow-x-auto rounded-xl bg-white p-3"
           >
             <div className="min-w-240">
-              <div className="grid grid-cols-10 gap-3 py-3">
-                {customerOrderColumns.map((column) => (
+              <div
+                className={`grid gap-3 py-3 ${kind === 'sales' ? 'grid-cols-9' : 'grid-cols-10'}`}
+              >
+                {columns.map((column) => (
                   <Skeleton key={column.id} className="h-4" />
                 ))}
               </div>
@@ -95,15 +116,15 @@ export function LiveCustomerOrders({ customerId }: { customerId: string }) {
         ) : (
           <>
             <DataTable
-              caption="Customer Orders"
+              caption={`Customer ${title}`}
               rows={data.rows}
-              columns={customerOrderColumns}
+              columns={columns}
               rowKey={(row) => row.key}
               fixture={false}
               emptyMessage={
                 data.mapped
-                  ? 'No orders match your filters.'
-                  : 'Customer order information is not available to display yet.'
+                  ? `No ${kind} match your filters.`
+                  : `Customer ${kind} information is not available to display yet.`
               }
             />
             {data.pagination && (
@@ -119,7 +140,7 @@ export function LiveCustomerOrders({ customerId }: { customerId: string }) {
         )}
         {query.isFetching && !query.isPending && (
           <p role="status" className="text-xs text-slate-500">
-            Updating customer orders…
+            Updating customer {kind}…
           </p>
         )}
       </section>

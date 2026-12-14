@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { MATERIAL_ROUTES } from '@/constants/routes';
+import { CUSTOMER_ROUTES, MATERIAL_ROUTES } from '@/constants/routes';
 import { RecordActions } from '@/components/molecules/RecordActions/RecordActions';
 import { StatusBadge } from '@/components/ui/StatusBadge/StatusBadge';
 import { CustomerListingImage } from '@/features/customers/components/CustomerListingImage/CustomerListingImage';
@@ -128,4 +128,37 @@ export const customerOrderColumns: DataTableColumn<CustomerOrderRow>[] = [
       />
     ),
   },
+];
+
+export const customerSaleColumns: DataTableColumn<CustomerOrderRow>[] = [
+  { ...customerOrderColumns[0]!, header: 'Sale Date' },
+  { ...customerOrderColumns[1]!, header: 'Sale ID' },
+  {
+    id: 'buyer',
+    header: 'Buyer Name',
+    className: 'w-36',
+    cell: (row) =>
+      row.buyerId ? (
+        <Link
+          href={CUSTOMER_ROUTES.details(row.buyerId)}
+          title={row.buyerName ?? row.buyerId}
+          className="block truncate rounded underline underline-offset-2 hover:text-emerald-600 focus-visible:outline-2 focus-visible:outline-emerald-600"
+        >
+          {row.buyerName ?? row.buyerId}
+        </Link>
+      ) : (
+        (row.buyerName ?? '—')
+      ),
+  },
+  customerOrderColumns[2]!,
+  { ...customerOrderColumns[5]!, header: 'Quantity' },
+  { ...customerOrderColumns[4]!, header: 'Sale Price' },
+  {
+    id: 'address',
+    header: 'Delivery Address',
+    className: 'w-44',
+    cell: (row) => row.address ?? '—',
+  },
+  customerOrderColumns[8]!,
+  customerOrderColumns[9]!,
 ];

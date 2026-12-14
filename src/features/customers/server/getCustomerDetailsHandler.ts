@@ -44,11 +44,18 @@ export function handleGetCustomerOrders(
 ) {
   return handleCustomerProfileRequest(request, token, id, 'orders');
 }
+export function handleGetCustomerSales(
+  request: NextRequest,
+  token: string | undefined,
+  id: string,
+) {
+  return handleCustomerProfileRequest(request, token, id, 'sales');
+}
 async function handleCustomerProfileRequest(
   request: NextRequest,
   token: string | undefined,
   id: string,
-  section: 'details' | 'services' | 'jobs' | 'listings' | 'orders',
+  section: 'details' | 'services' | 'jobs' | 'listings' | 'orders' | 'sales',
 ) {
   if (!token || token.length > 3500 || /\s/.test(token))
     return json({ message: 'Authentication required.' }, 401);
@@ -63,7 +70,12 @@ async function handleCustomerProfileRequest(
   const url = new URL(
     `${settings.apiUrl.replace(/\/$/, '')}/admin/customers/${encodeURIComponent(id)}/${section}`,
   );
-  if (section === 'jobs' || section === 'listings' || section === 'orders') {
+  if (
+    section === 'jobs' ||
+    section === 'listings' ||
+    section === 'orders' ||
+    section === 'sales'
+  ) {
     const parsed = (
       section === 'orders'
         ? customerOrdersFiltersSchema

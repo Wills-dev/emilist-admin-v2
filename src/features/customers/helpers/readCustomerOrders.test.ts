@@ -62,3 +62,103 @@ it('handles empty and incomplete responses without rejecting or inventing values
     }).rows[0],
   ).toMatchObject({ id: 'empty', price: undefined, date: undefined });
 });
+it('reads sales from its own collection and preserves merchant-sale buyer and shipping data', () => {
+  const result = readCustomerOrders(
+    {
+      data: {
+        orders: [{ _id: 'wrong' }],
+        sales: [
+          {
+            _id: 'sale',
+            userId: 'buyer',
+            shippingAddress: 'Example delivery address',
+            products: [{ productId: 'product', price: 10, currency: 'USD' }],
+          },
+        ],
+        page: 2,
+        total: 12,
+        totalPages: 2,
+      },
+    },
+    'sales',
+  );
+  expect(result.rows[0]).toMatchObject({
+    id: 'sale',
+    buyerId: 'buyer',
+    buyerName: undefined,
+    address: 'Example delivery address',
+    currency: 'USD',
+    productId: 'product',
+  });
+  expect(result.pagination).toEqual({ page: 2, total: 12, pages: 2 });
+});
+
+it('maps the confirmed single-product sales shape, missing currency and canceled deliveries', () => {
+  const result = readCustomerOrders(
+    {
+      data: {
+        sales: [
+          {
+            _id: 'sale-one',
+            userId: 'buyer-one',
+            totalAmount: 4000,
+            shippingAddress: 'Example address',
+            deliveryStatus: 'received',
+            products: {
+              _id: 'item-one',
+              productId: 'product-one',
+              productName: 'Sample Cement',
+              thumbnail: 'https://example.invalid/cement.png',
+              quantity: 1,
+              quantityMetric: 'bag',
+              price: 5000,
+              currency: 'NGN',
+            },
+          },
+          {
+            _id: 'sale-two',
+            userId: 'buyer-two',
+            deliveryStatus: 'canceled',
+            paymentStatus: 'unpaid',
+            products: {
+              _id: 'item-two',
+              productId: 'product-two',
+              productName: 'Second Cement',
+              quantity: 1,
+              price: 5000,
+            },
+          },
+        ],
+        total: 2,
+        page: 1,
+        limit: 10,
+        totalPages: 1,
+      },
+    },
+    'sales',
+  );
+  expect(result.rows).toHaveLength(2);
+  expect(result.rows[0]).toMatchObject({
+    key: 'sale-one:item-one',
+    id: 'sale-one',
+    productId: 'product-one',
+    name: 'Sample Cement',
+    price: 5000,
+    currency: 'NGN',
+    metric: 'bag',
+    image: 'https://example.invalid/cement.png',
+    buyerId: 'buyer-one',
+    address: 'Example address',
+    delivery: 'received',
+  });
+  expect(result.rows[1]).toMatchObject({
+    id: 'sale-two',
+    name: 'Second Cement',
+    price: 5000,
+    currency: undefined,
+    address: undefined,
+    delivery: 'canceled',
+    payment: 'unpaid',
+  });
+  expect(result.pagination).toEqual({ page: 1, total: 2, pages: 1 });
+});

@@ -161,3 +161,82 @@ test('populates purchased products and preserves selected product in order links
     '/materials/orders/sample-order?productId=sample-product',
   );
 });
+
+test('customer sales maps sales collection and sends debounced search', async ({
+  page,
+  context,
+}) => {
+  await context.addCookies([
+    {
+      name: 'emilist_admin_token',
+      value: 'synthetic-session',
+      url: 'http://127.0.0.1:4317',
+      httpOnly: true,
+    },
+  ]);
+  await page.route('**/api/admin-auth/current-user', (route) =>
+    route.fulfill({ json: ADMIN_MFA_RESPONSE_FIXTURE }),
+  );
+  await page.route('**/api/admin/customers/sample-live/details', (route) =>
+    route.fulfill({ json: customerDetailFixture() }),
+  );
+  const calls: URL[] = [];
+  await page.route('**/api/admin/customers/sample-live/sales?**', (route) => {
+    calls.push(new URL(route.request().url()));
+    return route.fulfill({
+      json: {
+        message: 'success',
+        data: {
+          sales: [
+            {
+              _id: 'sale',
+              userId: 'sample-buyer',
+              shippingAddress: 'Example delivery address',
+              createdAt: '2026-11-25T19:34:42.193Z',
+              deliveryStatus: 'received',
+              products: {
+                productId: 'product',
+                productName: 'Sample sale',
+                price: 25,
+                currency: 'USD',
+                quantity: 2,
+                quantityMetric: 'bag',
+              },
+            },
+          ],
+          page: 1,
+          total: 1,
+          totalPages: 1,
+        },
+      },
+    });
+  });
+  await page.goto('/customers/sample-live/sales');
+  await expect(
+    page.getByRole('columnheader', { name: 'Sale Date', exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('link', { name: 'Sample sale', exact: true }),
+  ).toHaveAttribute('href', '/materials/orders/sale?productId=product');
+  await expect(
+    page.getByRole('link', { name: 'sample-buyer', exact: true }),
+  ).toHaveAttribute('href', '/customers/sample-buyer');
+  await expect(
+    page.getByRole('cell', { name: 'Example delivery address', exact: true }),
+  ).toBeVisible();
+  const search = page.getByRole('textbox', {
+    name: 'Search sales count',
+    exact: true,
+  });
+  await search.fill('cement');
+  await search.press('Enter');
+  await expect
+    .poll(() =>
+      calls.some(
+        (url) =>
+          url.searchParams.get('search') === 'cement' &&
+          url.searchParams.get('page') === '1',
+      ),
+    )
+    .toBe(true);
+});
