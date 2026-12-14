@@ -80,6 +80,12 @@ export function LiveCustomerServices({ customerId }: { customerId: string }) {
                   {service.description}
                 </p>
               )}
+              {service.bio && (
+                <div className="rounded-xl bg-neutral-50 p-3 text-xs leading-5 text-neutral-500">
+                  <h3 className="mb-2 font-medium text-slate-700">Bio</h3>
+                  <p className="whitespace-pre-line">{service.bio}</p>
+                </div>
+              )}
               <dl className="grid gap-3 sm:grid-cols-2">
                 {service.metrics.map(([label, value]) => (
                   <DetailField key={label} label={label ?? ''}>
@@ -113,11 +119,44 @@ export function LiveCustomerServices({ customerId }: { customerId: string }) {
                 <h3 className="text-center text-sm font-medium text-slate-950">
                   {item.label}
                 </h3>
-                <p className="mt-4 text-center text-xs text-slate-500">
-                  {item.empty
-                    ? `No ${item.label.toLowerCase()} supplied.`
-                    : `${item.label} information unavailable.`}
-                </p>
+                {item.records.length ? (
+                  <div className="mt-4 space-y-4">
+                    {item.records.map((credential) => (
+                      <div
+                        key={credential.id}
+                        className="space-y-3 border-t border-slate-100 pt-3"
+                      >
+                        <dl className="space-y-3 text-xs">
+                          {credential.fields.map(([label, value]) => (
+                            <div
+                              key={label}
+                              className="flex flex-wrap justify-between gap-2"
+                            >
+                              <dt className="text-slate-500">{label}</dt>
+                              <dd className="min-w-0 break-words whitespace-pre-line">
+                                {value || '—'}
+                              </dd>
+                            </div>
+                          ))}
+                        </dl>
+                        {credential.images.length > 0 && (
+                          <RemoteImageGallery
+                            name="Certificate"
+                            label="Certificate"
+                            images={credential.images}
+                            attachmentsNotice=""
+                          />
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="mt-4 text-center text-xs text-slate-500">
+                    {item.empty
+                      ? `No ${item.label.toLowerCase()} supplied.`
+                      : `${item.label} information unavailable.`}
+                  </p>
+                )}
               </section>
             ))}
           </aside>

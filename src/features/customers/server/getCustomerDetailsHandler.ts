@@ -1,4 +1,5 @@
 import 'server-only';
+import { customerJobsFiltersSchema } from '@/features/customers/schemas/customerJobsFilters';
 import type { NextRequest } from 'next/server';
 import { getAuthServerEnv } from '@/config/authServerEnv';
 
@@ -21,11 +22,18 @@ export function handleGetCustomerServices(
 ) {
   return handleCustomerProfileRequest(request, token, id, 'services');
 }
+export function handleGetCustomerJobs(
+  request: NextRequest,
+  token: string | undefined,
+  id: string,
+) {
+  return handleCustomerProfileRequest(request, token, id, 'jobs');
+}
 async function handleCustomerProfileRequest(
   request: NextRequest,
   token: string | undefined,
   id: string,
-  section: 'details' | 'services',
+  section: 'details' | 'services' | 'jobs',
 ) {
   if (!token || token.length > 3500 || /\s/.test(token))
     return json({ message: 'Authentication required.' }, 401);
@@ -40,6 +48,15 @@ async function handleCustomerProfileRequest(
   const url = new URL(
     `${settings.apiUrl.replace(/\/$/, '')}/admin/customers/${encodeURIComponent(id)}/${section}`,
   );
+  if (section === 'jobs') {
+    const parsed = customerJobsFiltersSchema.safeParse(
+      Object.fromEntries(request.nextUrl.searchParams),
+    );
+    if (!parsed.success)
+      return json({ message: 'Invalid customer job filters.' }, 400);
+    for (const [key, value] of Object.entries(parsed.data))
+      if (value !== '') url.searchParams.set(key, String(value));
+  }
   const signal = AbortSignal.any([
     request.signal,
     AbortSignal.timeout(settings.timeoutMs),

@@ -877,3 +877,26 @@ gallery; pasted Markdown image links are normalized before the gallery's URL che
 `isVerified` alone controls the verification badge; `expertType` does not override it.
 Empty certification, membership and insurance arrays show empty states. Nonempty
 credential record field mapping still needs a supplied example.
+
+Populated certification, membership and insurance arrays now map the supplied item
+contracts in the original service sidebar. Certificate images use the shared safe
+upload gallery. Verification and expiry flags are displayed as supplied without
+inferring verified status from dates. Service and customer biography, business
+description and insurance description use the shared HTML-to-text formatter, which
+preserves paragraphs, decodes entities and removes script/style contents; backend
+HTML is never executed.
+
+### Customer Jobs request
+
+Live customer Jobs uses `GET /admin/customers/{customerId}/jobs` with page, limit,
+search and status. The original customer profile shell and customer-jobs columns
+are retained. Search is debounced with Enter/search-icon support, filters are URL
+state and reset pagination, and requests are cancellable. The tab has its own query,
+table loading state and retry feedback. Successful JSON passes through unchanged;
+row and pagination mapping await the response example, with no synthetic job rows.
+
+Customer Jobs maps the supplied `data.jobs` and direct `page`, `total`, `totalPages`
+metadata. Job titles and dropdown View Job actions navigate to the existing job info
+route using `_id`. Role, status, creation date and supplied budget objects/currency
+are displayed. Duration uses `jobDuration` or `duration` when present; recurring
+payment periods and milestone estimates are not substituted for job duration.

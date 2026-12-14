@@ -57,3 +57,70 @@ it('preserves zeros and handles unfamiliar or other-customer data without fabric
     ['Job Completion Rate', '0%'],
   ]);
 });
+
+it('maps populated credentials and renders HTML biography/descriptions as text', () => {
+  const body = customerServicesFixture();
+  const source = body.data[0];
+  if (!source) throw new Error('Missing fixture');
+  const result = readCustomerServices(
+    {
+      data: [
+        {
+          ...source,
+          bio: '<p>Skilled &amp; reliable</p><script>alert(1)</script>',
+          businessDescription: '<p>The <strong>best</strong></p>',
+          certification: [
+            {
+              _id: 'cert',
+              certificate:
+                'https://res.cloudinary.com/dkdmwicti/image/upload/cert.png',
+              issuingOrganisation: 'Sample Institute',
+              verificationNumber: 'TEST123',
+              issuingDate: '2024-11-01T00:00:00.000Z',
+              expiringDate: '2028-11-30T00:00:00.000Z',
+              isCertificateExpire: false,
+              isVerified: false,
+            },
+          ],
+          membership: [
+            {
+              _id: 'member',
+              organisation: 'Sample Guild',
+              positionHeld: 'President',
+              startDate: '2026-01-01T00:00:00.000Z',
+              endDate: '2026-11-30T00:00:00.000Z',
+              isMembershipExpire: false,
+            },
+          ],
+          insurance: [
+            {
+              _id: 'policy',
+              issuingOrganisation: 'Sample Insurer',
+              coverage: 'Professional Indemnity Insurance',
+              description: '<p>Health &amp; damages</p>',
+            },
+          ],
+        },
+      ],
+    },
+    'sample-live',
+  ).services[0];
+  expect(result?.bio).toBe('Skilled & reliable');
+  expect(result?.description).toBe('The best');
+  expect(result?.evidence[0]?.records[0]).toMatchObject({
+    id: 'cert',
+    images: ['https://res.cloudinary.com/dkdmwicti/image/upload/cert.png'],
+  });
+  expect(result?.evidence[0]?.records[0]?.fields).toContainEqual([
+    'Verification',
+    'Not verified',
+  ]);
+  expect(result?.evidence[1]?.records[0]?.fields).toContainEqual([
+    'Position Held',
+    'President',
+  ]);
+  expect(result?.evidence[2]?.records[0]?.fields).toContainEqual([
+    'Description',
+    'Health & damages',
+  ]);
+});
