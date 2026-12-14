@@ -1,3 +1,4 @@
+import { descriptionParagraphs } from '@/lib/format/descriptionParagraphs';
 function record(value: unknown): Record<string, unknown> | undefined {
   return value !== null && typeof value === 'object' && !Array.isArray(value)
     ? (value as Record<string, unknown>)
@@ -50,7 +51,10 @@ export function readCustomerServices(body: unknown, customerId: string) {
           id: text(row._id) ?? String(index),
           categories: strings(row.services),
           name: text(row.businessName),
-          description: text(row.businessDescription),
+          description: descriptionParagraphs(row.businessDescription).join(
+            '\n\n',
+          ),
+          bio: descriptionParagraphs(row.bio).join('\n\n'),
           location: [
             text(row.businessCity),
             text(row.businessState),
@@ -108,6 +112,90 @@ export function readCustomerServices(body: unknown, customerId: string) {
           ].map(([label, value]) => ({
             label: String(label),
             empty: Array.isArray(value) && value.length === 0,
+            records: (Array.isArray(value) ? value : []).flatMap(
+              (item, index) => {
+                const credential = record(item);
+                if (!credential) return [];
+                const date = (value: unknown) => {
+                  const raw = text(value);
+                  return raw && Number.isFinite(Date.parse(raw))
+                    ? new Intl.DateTimeFormat('en-GB', {
+                        dateStyle: 'medium',
+                        timeZone: 'UTC',
+                      }).format(new Date(raw))
+                    : undefined;
+                };
+                const fields: [string, string | undefined][] =
+                  label === 'Certification'
+                    ? [
+                        [
+                          'Issuing Organisation',
+                          text(credential.issuingOrganisation),
+                        ],
+                        [
+                          'Verification Number',
+                          text(credential.verificationNumber),
+                        ],
+                        ['Issued On', date(credential.issuingDate)],
+                        ['Expires On', date(credential.expiringDate)],
+                        [
+                          'Verification',
+                          typeof credential.isVerified === 'boolean'
+                            ? credential.isVerified
+                              ? 'Verified'
+                              : 'Not verified'
+                            : undefined,
+                        ],
+                        [
+                          'Expiry Status',
+                          typeof credential.isCertificateExpire === 'boolean'
+                            ? credential.isCertificateExpire
+                              ? 'Expired'
+                              : 'Not expired'
+                            : undefined,
+                        ],
+                      ]
+                    : label === 'Membership'
+                      ? [
+                          ['Organisation', text(credential.organisation)],
+                          ['Position Held', text(credential.positionHeld)],
+                          ['Start Date', date(credential.startDate)],
+                          ['End Date', date(credential.endDate)],
+                          [
+                            'Expiry Status',
+                            typeof credential.isMembershipExpire === 'boolean'
+                              ? credential.isMembershipExpire
+                                ? 'Expired'
+                                : 'Not expired'
+                              : undefined,
+                          ],
+                        ]
+                      : [
+                          [
+                            'Issuing Organisation',
+                            text(credential.issuingOrganisation),
+                          ],
+                          ['Coverage', text(credential.coverage)],
+                          [
+                            'Description',
+                            descriptionParagraphs(credential.description).join(
+                              '\n\n',
+                            ),
+                          ],
+                        ];
+                const certificate = imageUrl(credential.certificate);
+                return [
+                  {
+                    id: text(credential._id) ?? String(index),
+                    fields,
+                    images:
+                      label === 'Certification' && certificate
+                        ? [certificate]
+                        : [],
+                  },
+                ];
+              },
+            ),
           })),
         },
       ];

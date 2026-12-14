@@ -58,3 +58,22 @@ it('services uses the same authenticated transport and preserves unknown JSON', 
     'https://backend.example.invalid/api/v1/admin/customers/customer-id/services',
   );
 });
+
+it('customer jobs forwards only its documented filters and preserves unknown JSON', async () => {
+  const { handleGetCustomerJobs } = await import('./getCustomerDetailsHandler');
+  vi.stubEnv('EMILIST_API_URL', 'https://backend.example.invalid/api/v1');
+  const body = { message: 'success', data: { unknown: true } };
+  const upstream = vi.fn().mockResolvedValue(Response.json(body));
+  vi.stubGlobal('fetch', upstream);
+  const response = await handleGetCustomerJobs(
+    new NextRequest(
+      'https://admin.example.invalid/api/admin/customers/customer-id/jobs?page=2&limit=20&search=test&status=pending&ignored=secret',
+    ),
+    'token',
+    'customer-id',
+  );
+  expect(await response.json()).toEqual(body);
+  expect(String(upstream.mock.calls[0]?.[0])).toBe(
+    'https://backend.example.invalid/api/v1/admin/customers/customer-id/jobs?page=2&limit=20&search=test&status=pending',
+  );
+});

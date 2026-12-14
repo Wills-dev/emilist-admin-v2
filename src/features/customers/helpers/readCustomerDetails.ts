@@ -1,3 +1,4 @@
+import { descriptionParagraphs } from '@/lib/format/descriptionParagraphs';
 import type { CustomerDetailPresentation } from '@/features/customers/types/customerTypes';
 function record(value: unknown): Record<string, unknown> | undefined {
   return value !== null && typeof value === 'object' && !Array.isArray(value)
@@ -55,7 +56,7 @@ export function readCustomerDetails(
       : undefined,
     verified: data.isVerified === true,
     displayImage: text(data.displayImage),
-    bio: text(data.bio),
+    bio: descriptionParagraphs(data.bio).join('\n\n'),
     details: {
       registered: joined,
       firstName: text(data.firstName),
