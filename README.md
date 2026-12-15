@@ -1073,3 +1073,45 @@ Backend definitions describe count semantics; charts preserve zero values, scale
 the data and do not add sample cohort overlays or decorative sales percentages.
 Empty series show an empty state. Live reports do not substitute fixture metrics. The public preview
 continues to show the existing synthetic Reports design. Export remains a draft.
+
+### Report exports
+
+Authenticated Reports connects the existing export form to `POST /admin/reports/export`.
+Report choices map to `platform_churn`, `user_acquisition`, `job_success`,
+`daily_active_users`, `material_sales` and `subscription_performance`.
+The form sends report, startDate, endDate and lowercase pdf/csv/md format. The server
+requires same-origin JSON and a session, validates the ordered date interval, and
+streams a private attachment with a generated filename. JSON/HTML responses are not
+accepted as downloads. Pending exports prevent duplicate requests; failures remain
+in the dialog with retry available. The preview export stays disabled. CSV and
+Markdown files are downloaded, never rendered as HTML. No export auto-retries.
+
+### Settings request
+
+Authenticated Platform Configuration and User Permissions request `GET /admin/settings`
+through the shared backend base and session cookie. Only trimmed, nonempty search is
+forwarded; the default request has no query. Spotlight and admin-role search use the
+shared debounce/Enter behavior and URL state. Unknown successful JSON passes through
+without response-schema rejection. Platform fields map the supplied platform values; withdrawal limits show the explicit
+withdrawal currency. Other fees and plan prices have no inferred currency. Plans
+show catalogue availability, not a customer current plan. Spotlight supports expert
+and merchant membership for the same user, real ratings/listings/sold counts and
+links to customer profiles; no completion percentages are invented. Published
+selection reflects only the supplied IDs. Admin records are shown individually with
+their supplied role, department, job title and explicit permissions; roles are never
+used to infer permissions. Live views retain section/table shells,
+loading skeletons and centered reload errors without substituting fixture values.
+Writes remain unavailable until their endpoints are supplied. Public preview settings
+continue using independent synthetic fixtures.
+
+### Subscription plan updates
+
+Settings' Edit Prices dialog sends `PATCH /admin/settings/subscriptions` with
+`plans: [{ name, price, isActive }]`. Plans come from the settings response; zero
+prices and explicit availability are preserved. Comma-formatted amounts are parsed
+to numeric payloads and negative/invalid amounts are rejected. Clicking Edit Prices as a non-super-admin shows a permission error without opening
+the editor or sending a request. The handler independently revalidates the session via
+`/admin/current-user` and requires the exact confirmed `superAdmin` role before
+forwarding the PATCH. The backend must independently enforce authorization. Success
+refreshes settings and customer caches; errors retain the dialog and uncertain
+outcomes block replay. No automatic mutation retry or synthetic saved state.

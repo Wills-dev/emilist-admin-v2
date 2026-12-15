@@ -26,6 +26,18 @@ apiClient.interceptors.request.use((config) => {
     (config.url === '/api/admin/support-requests' ||
       config.url?.startsWith('/api/admin/support-requests/') ||
       config.url?.startsWith('/api/admin/support-requests?'));
+  const reportExportRequest =
+    !config.baseURL &&
+    config.method === 'post' &&
+    config.url === '/api/admin/reports/export';
+  const settingsSubscriptionUpdate =
+    !config.baseURL &&
+    config.method === 'patch' &&
+    config.url === '/api/admin/settings/subscriptions';
+  const settingsRequest =
+    !config.baseURL &&
+    config.method === 'get' &&
+    config.url === '/api/admin/settings';
   const reportsRequest =
     !config.baseURL &&
     config.method === 'get' &&
@@ -107,6 +119,9 @@ apiClient.interceptors.request.use((config) => {
     supportRequest ||
     jobsRequest ||
     reportsRequest ||
+    settingsRequest ||
+    settingsSubscriptionUpdate ||
+    reportExportRequest ||
     materialProductsRequest ||
     productModerationRequest ||
     jobListingActionRequest ||
