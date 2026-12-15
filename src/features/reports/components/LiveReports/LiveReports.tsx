@@ -15,7 +15,7 @@ export function LiveReports() {
     <>
       {query.isError && <PageError message="Unable to load reports." />}
       <div className="space-y-4">
-        <ReportsToolbar />
+        <ReportsToolbar live />
         {invalidFilters ? (
           <div role="alert" className="rounded-lg bg-white p-6 text-sm">
             Choose a valid report date interval.

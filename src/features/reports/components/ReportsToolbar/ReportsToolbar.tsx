@@ -4,7 +4,7 @@ import { ChartPie } from 'lucide-react';
 import { DateRangePicker } from '@/components/molecules/DateRangePicker/DateRangePicker';
 import { REPORT_PERIODS } from '@/features/reports/fixtures/reportFixtures';
 import { useReportRange } from '@/features/reports/hooks/useReportRange/useReportRange';
-export function ReportsToolbar() {
+export function ReportsToolbar({ live = false }: { live?: boolean }) {
   const { period, setRange, dates, setDates } = useReportRange();
   return (
     <section className="overview-enter flex flex-wrap items-center justify-between gap-4 bg-white p-4">
@@ -42,7 +42,7 @@ export function ReportsToolbar() {
             ))}
           </select>
         </label>
-        <ExportReportsDialog dates={dates} />
+        <ExportReportsDialog dates={dates} live={live} />
       </div>
     </section>
   );
