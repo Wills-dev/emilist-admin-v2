@@ -1115,3 +1115,14 @@ the editor or sending a request. The handler independently revalidates the sessi
 forwarding the PATCH. The backend must independently enforce authorization. Success
 refreshes settings and customer caches; errors retain the dialog and uncertain
 outcomes block replay. No automatic mutation retry or synthetic saved state.
+
+### Spotlight publishing
+
+Settings supports one expert and one merchant selection, followed by an explicit
+confirmation before `PUT /admin/settings/spotlight`. The payload contains only
+expertUserId and merchantUserId; the same customer can fill both roles. Draft
+selections and names survive searches. Publish displays a permission error for
+non-super-admins; the shared settings mutation handler independently revalidates
+the session and exact superAdmin role. Cancel sends nothing. Success refreshes
+settings and customer data; failures preserve the selection, and uncertain outcomes
+block replay. Only server-returned IDs determine published state. No automatic retry.

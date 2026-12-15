@@ -7,11 +7,10 @@ import { SettingsSection } from '@/features/settings/components/SettingsSection/
 import { liveRoleColumns } from '@/features/settings/helpers/liveRoleColumns';
 import { readSettings } from '@/features/settings/helpers/readSettings';
 import { LivePlatformFields } from '@/features/settings/components/LivePlatformFields/LivePlatformFields';
-import { LiveSpotlightCandidates } from '@/features/settings/components/LiveSpotlightCandidates/LiveSpotlightCandidates';
+import { LiveSpotlightSettings } from '@/features/settings/components/LiveSpotlightSettings/LiveSpotlightSettings';
 import { SubscriptionPlans } from '@/components/organisms/SubscriptionPlans/SubscriptionPlans';
 import { DataTable } from '@/components/organisms/DataTable/DataTable';
 import { PageError } from '@/components/molecules/PageError/PageError';
-import { SearchInput } from '@/components/molecules/SearchInput/SearchInput';
 import { TableToolbar } from '@/components/organisms/TableToolbar/TableToolbar';
 import { Button } from '@/components/ui/Button/Button';
 export function LiveSettings({
@@ -29,15 +28,6 @@ export function LiveSettings({
     ) : (
       <SettingsSkeleton />
     );
-  const search = (
-    <SearchInput
-      label={permissions ? 'Search admin roles' : 'Search spotlight candidates'}
-      value={filters.search}
-      onSearch={setSearch}
-      placeholder="Search name, ID, username"
-      className="w-full sm:w-52"
-    />
-  );
   return (
     <>
       {query.isError && <PageError message="Unable to load settings." />}
@@ -106,20 +96,12 @@ export function LiveSettings({
                 </p>
               )}
             </SettingsSection>
-            <SettingsSection
-              title="Spotlight Customers of the Week"
-              description="Select the best service providers and merchants on the platform"
-              action={
-                <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
-                  {search}
-                  <Button disabled className="h-9 text-xs">
-                    Publish
-                  </Button>
-                </div>
-              }
-            >
-              <LiveSpotlightCandidates data={data} />
-            </SettingsSection>
+            <LiveSpotlightSettings
+              data={data}
+              allowed={canEditSubscriptions}
+              search={filters.search}
+              onSearch={setSearch}
+            />
           </>
         )}
         {query.isFetching && !query.isPending && (
