@@ -3,8 +3,14 @@ import { CUSTOMER_ROUTES } from '@/constants/routes';
 import type { SettingsPresentation } from '@/features/settings/helpers/readSettings';
 export function LiveSpotlightCandidates({
   data,
+  selected,
+  onSelect,
+  disabled = false,
 }: {
   data: SettingsPresentation;
+  selected?: { expertUserId: string; merchantUserId: string };
+  onSelect?: (category: 'expert' | 'merchant', id: string) => void;
+  disabled?: boolean;
 }) {
   return (
     <div className="grid min-w-0 gap-3 lg:grid-cols-[1.5fr_1fr]">
@@ -26,16 +32,19 @@ export function LiveSpotlightCandidates({
                 >
                   <input
                     type="radio"
-                    disabled
+                    disabled={disabled || !onSelect || !row.id}
+                    name={`spotlight-${category}`}
+                    onChange={() => {
+                      if (row.id) onSelect?.(category, row.id);
+                    }}
                     checked={
                       row.id !== undefined &&
                       row.id ===
                         (category === 'expert'
-                          ? data.expertUserId
-                          : data.merchantUserId)
+                          ? (selected?.expertUserId ?? data.expertUserId)
+                          : (selected?.merchantUserId ?? data.merchantUserId))
                     }
-                    readOnly
-                    aria-label={`Published ${category} ${row.name}`}
+                    aria-label={`${onSelect ? 'Select' : 'Published'} ${category} ${row.name}`}
                     className="size-3 accent-emerald-500"
                   />
                   {row.id ? (

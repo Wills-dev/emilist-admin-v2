@@ -1,6 +1,6 @@
 'use client';
 import { useSearchParams, usePathname } from 'next/navigation';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, keepPreviousData } from '@tanstack/react-query';
 import { queryKeys } from '@/lib/query/queryKeys';
 import { ApiError } from '@/lib/api/apiError';
 import { getSettings } from '@/features/settings/services/getSettings';
@@ -16,6 +16,7 @@ export function useGetSettings() {
     queryKey: queryKeys.list('settings', filters),
     queryFn: ({ signal }) => getSettings(filters, signal),
     enabled: parsed.success,
+    placeholderData: keepPreviousData,
     meta: { private: true },
     retry: (count, error) =>
       count < 1 &&
