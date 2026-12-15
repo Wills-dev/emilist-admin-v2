@@ -30,6 +30,10 @@ apiClient.interceptors.request.use((config) => {
     !config.baseURL &&
     config.method === 'post' &&
     config.url === '/api/admin/reports/export';
+  const createAdminRequest =
+    !config.baseURL &&
+    config.method === 'post' &&
+    config.url === '/api/admin/create-admin';
   const settingsSpotlightUpdate =
     !config.baseURL &&
     config.method === 'put' &&
@@ -126,6 +130,7 @@ apiClient.interceptors.request.use((config) => {
     settingsRequest ||
     settingsSubscriptionUpdate ||
     settingsSpotlightUpdate ||
+    createAdminRequest ||
     reportExportRequest ||
     materialProductsRequest ||
     productModerationRequest ||

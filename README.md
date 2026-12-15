@@ -1126,3 +1126,14 @@ non-super-admins; the shared settings mutation handler independently revalidates
 the session and exact superAdmin role. Cancel sends nothing. Success refreshes
 settings and customer data; failures preserve the selection, and uncertain outcomes
 block replay. Only server-returned IDs determine published state. No automatic retry.
+
+### Administrator invitations
+
+Live User Permissions and Profile share the invitation dialog for
+`POST /admin/create-admin`. The payload is firstName, lastName, email, mobile,
+department, jobTitle and the supplied admin role. Required fields are validated;
+non-super-admin clicks show a permission error and the server independently
+revalidates the current-user session and exact superAdmin role. Successful responses
+refresh settings data and show invitation feedback; no delivery is simulated.
+Uncertain outcomes block duplicate invitation attempts until reload. Preview forms
+remain drafts. Additional role values require a confirmed backend contract.

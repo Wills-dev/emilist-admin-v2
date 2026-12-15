@@ -1,5 +1,6 @@
 'use client';
 import { EditSubscriptionPlans } from '@/features/settings/components/EditSubscriptionPlans/EditSubscriptionPlans';
+import { InviteAdminDialog } from '@/features/settings/components/InviteAdminDialog/InviteAdminDialog';
 import { useGetSettings } from '@/features/settings/hooks/useGetSettings/useGetSettings';
 import { ManagementSkeleton } from '@/components/organisms/ManagementSkeleton/ManagementSkeleton';
 import { SettingsSkeleton } from '@/features/settings/components/SettingsSkeleton/SettingsSkeleton';
@@ -49,7 +50,7 @@ export function LiveSettings({
               status="all"
               statuses={[]}
               onStatus={() => {}}
-              action={<Button disabled>Invite Admin</Button>}
+              action={<InviteAdminDialog live allowed={canEditSubscriptions} />}
             />
             <DataTable
               caption="Admin roles"
