@@ -1,12 +1,39 @@
 import type { ReactNode } from 'react';
 import Link from 'next/link';
-import { ChevronLeft, UserRound, ImageOff } from 'lucide-react';
+import { ChevronLeft, UserRound } from 'lucide-react';
 import { ROUTES } from '@/constants/routes';
 import { StatusBadge } from '@/components/ui/StatusBadge/StatusBadge';
 import { PROFILE_FIXTURES } from '@/features/profile/fixtures/profileFixtures';
+import { AdminProfilePortrait } from '@/features/profile/components/AdminProfilePortrait/AdminProfilePortrait';
+import type { AdminProfilePresentation } from '@/features/profile/helpers/readAdminProfile';
 import { ProfileActivity } from '@/features/profile/components/ProfileActivity/ProfileActivity';
-export function ProfilePage({ inviteAction }: { inviteAction: ReactNode }) {
-  const profile = PROFILE_FIXTURES;
+export function ProfilePage({
+  inviteAction,
+  live = false,
+  activity,
+  details,
+}: {
+  inviteAction: ReactNode;
+  live?: boolean;
+  activity?: ReactNode;
+  details?: AdminProfilePresentation;
+}) {
+  const profile =
+    details ??
+    (live
+      ? {
+          initials: '—',
+          displayName: '—',
+          jobTitle: '—',
+          department: '—',
+          role: '—',
+          email: '—',
+          lastLogin: '—',
+          location: '—',
+          accountStatus: '—',
+          onlineStatus: '—',
+        }
+      : PROFILE_FIXTURES);
   return (
     <div className="min-w-0 space-y-4">
       <div className="flex flex-wrap justify-between gap-3">
@@ -27,9 +54,11 @@ export function ProfilePage({ inviteAction }: { inviteAction: ReactNode }) {
         <p className="mt-3 text-xs text-[#788096]">
           Your personal information and activity trail
         </p>
-        <p role="note" className="mt-2 text-[10px] text-slate-400">
-          Synthetic demo persona · not an authenticated administrator
-        </p>
+        {!live && (
+          <p role="note" className="mt-2 text-[10px] text-slate-400">
+            Synthetic demo persona · not an authenticated administrator
+          </p>
+        )}
       </header>
       <div className="grid min-w-0 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
         <section
@@ -50,28 +79,29 @@ export function ProfilePage({ inviteAction }: { inviteAction: ReactNode }) {
                 </p>
               </div>
             </div>
-            <StatusBadge tone="success">{profile.role}</StatusBadge>
+            <StatusBadge tone="neutral">{profile.role}</StatusBadge>
           </div>
-          <div
-            role="img"
-            aria-label="Profile portrait not supplied"
-            className="flex aspect-[4/3] items-center justify-center rounded-lg border border-dashed border-neutral-300 bg-neutral-50 text-center text-neutral-400"
-          >
-            <div>
-              <ImageOff className="mx-auto size-8" />
-              <p className="mt-3 text-[10px]">Profile portrait not supplied</p>
-            </div>
-          </div>
+          <AdminProfilePortrait
+            src={details?.image}
+            name={profile.displayName}
+          />
           <dl className="grid gap-3 sm:grid-cols-3">
             {[
               { label: 'Job Title', value: profile.jobTitle },
               { label: 'Department', value: profile.department },
               { label: 'Admin Role', value: profile.role },
               { label: 'Email Address', value: profile.email },
-              { label: 'Last Login Time', value: profile.lastLogin },
-              { label: 'Last Login Location', value: profile.location },
+              {
+                label: live ? 'Last Login Time (UTC)' : 'Last Login Time',
+                value: profile.lastLogin,
+              },
+              {
+                label: live ? 'Last Login IP' : 'Last Login Location',
+                value: profile.location,
+              },
               { label: 'Admin Status', value: profile.accountStatus },
               { label: 'Online Status', value: profile.onlineStatus },
+              ...(details ? [{ label: 'Mobile', value: details.mobile }] : []),
             ].map((item) => (
               <div
                 key={item.label}
@@ -85,7 +115,7 @@ export function ProfilePage({ inviteAction }: { inviteAction: ReactNode }) {
             ))}
           </dl>
         </section>
-        <ProfileActivity />
+        {activity ?? <ProfileActivity />}
       </div>
     </div>
   );

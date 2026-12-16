@@ -7,7 +7,7 @@ import { SettingsSkeleton } from '@/features/settings/components/SettingsSkeleto
 import { SettingsSection } from '@/features/settings/components/SettingsSection/SettingsSection';
 import { liveRoleColumns } from '@/features/settings/helpers/liveRoleColumns';
 import { readSettings } from '@/features/settings/helpers/readSettings';
-import { LivePlatformFields } from '@/features/settings/components/LivePlatformFields/LivePlatformFields';
+import { LivePlatformSettings } from '@/features/settings/components/LivePlatformSettings/LivePlatformSettings';
 import { LiveSpotlightSettings } from '@/features/settings/components/LiveSpotlightSettings/LiveSpotlightSettings';
 import { SubscriptionPlans } from '@/components/organisms/SubscriptionPlans/SubscriptionPlans';
 import { DataTable } from '@/components/organisms/DataTable/DataTable';
@@ -68,17 +68,10 @@ export function LiveSettings({
         ) : (
           <>
             <h2 className="sr-only">Platform Configuration</h2>
-            <SettingsSection
-              title="Platform Settings"
-              description="Manage platform rules, roles, staff access and security policies"
-              action={
-                <Button disabled className="h-8 text-xs">
-                  Edit
-                </Button>
-              }
-            >
-              <LivePlatformFields platform={data.platform} />
-            </SettingsSection>
+            <LivePlatformSettings
+              platform={data.platform}
+              allowed={canEditSubscriptions}
+            />
             <SettingsSection
               title="Subscription Settings"
               description="Update subscription plan prices, add and remove tiers"

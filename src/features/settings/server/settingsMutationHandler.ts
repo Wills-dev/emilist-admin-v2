@@ -8,6 +8,7 @@ import {
   readSameOriginJsonRequest,
   JsonRequestError,
 } from '@/lib/api/readSameOriginJsonRequest';
+import { updatePlatformSettingsSchema } from '@/features/settings/schemas/updatePlatformSettingsSchema';
 import { createAdminSchema } from '@/features/settings/schemas/createAdminSchema';
 import { publishSpotlightSchema } from '@/features/settings/schemas/publishSpotlightSchema';
 import { updateSubscriptionPlansSchema } from '@/features/settings/schemas/updateSubscriptionPlansSchema';
@@ -19,7 +20,7 @@ const json = (message: string, status: number) =>
 export async function handleSettingsMutation(
   request: NextRequest,
   token: string | undefined,
-  kind: 'subscriptions' | 'spotlight' | 'create-admin',
+  kind: 'subscriptions' | 'spotlight' | 'create-admin' | 'platform',
 ) {
   if (!token || token.length > 3500 || /\s/.test(token))
     return json('Authentication required.', 401);
@@ -35,11 +36,13 @@ export async function handleSettingsMutation(
     );
   }
   const parsed = (
-    kind === 'create-admin'
-      ? createAdminSchema
-      : kind === 'subscriptions'
-        ? updateSubscriptionPlansSchema
-        : publishSpotlightSchema
+    kind === 'platform'
+      ? updatePlatformSettingsSchema
+      : kind === 'create-admin'
+        ? createAdminSchema
+        : kind === 'subscriptions'
+          ? updateSubscriptionPlansSchema
+          : publishSpotlightSchema
   ).safeParse(body);
   if (!parsed.success) return json('Enter valid settings update details.', 400);
   try {
@@ -74,7 +77,7 @@ export async function handleSettingsMutation(
         method:
           kind === 'create-admin'
             ? 'POST'
-            : kind === 'subscriptions'
+            : kind === 'subscriptions' || kind === 'platform'
               ? 'PATCH'
               : 'PUT',
         headers: {

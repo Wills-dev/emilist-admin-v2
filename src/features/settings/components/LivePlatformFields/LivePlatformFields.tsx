@@ -1,16 +1,5 @@
 import { Input } from '@/components/ui/Input/Input';
-const FIELDS = [
-  ['platformCommissionPercent', 'Platform Commission (%)'],
-  ['minimumWithdrawalAmount', 'Minimum withdrawal'],
-  ['maximumWithdrawalAmount', 'Maximum withdrawal'],
-  ['minimumDepositAmount', 'Minimum Deposit Limit'],
-  ['vat', 'VAT (%)'],
-  ['costPerDay', 'Cost per day'],
-  ['costPerClick', 'Cost per click'],
-  ['certificateVerificationPrice', 'Certificate verification price'],
-  ['userVerificationPrice', 'User verification price'],
-  ['businessVerificationPrice', 'Business verification price'],
-] as const;
+import { PLATFORM_FIELDS } from '@/features/settings/constants/platformFields';
 export function LivePlatformFields({
   platform,
 }: {
@@ -18,7 +7,7 @@ export function LivePlatformFields({
 }) {
   return (
     <div className="grid min-w-0 gap-4 md:grid-cols-3">
-      {FIELDS.map(([key, label]) => (
+      {PLATFORM_FIELDS.map(([key, label]) => (
         <label key={key} className="min-w-0 text-xs">
           {label}
           <span className="mt-2 flex min-w-0 gap-2">
@@ -39,7 +28,9 @@ export function LivePlatformFields({
                     : platform[key].toLocaleString('en-NG', {
                         maximumFractionDigits: 20,
                       })
-                  : '—'
+                  : typeof platform?.[key] === 'string'
+                    ? platform[key]
+                    : '—'
               }
               className="min-w-0 bg-neutral-100"
             />
