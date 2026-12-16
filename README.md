@@ -1137,3 +1137,40 @@ revalidates the current-user session and exact superAdmin role. Successful respo
 refresh settings data and show invitation feedback; no delivery is simulated.
 Uncertain outcomes block duplicate invitation attempts until reload. Preview forms
 remain drafts. Additional role values require a confirmed backend contract.
+
+### Signed-in admin profile request
+
+Authenticated Profile requests `GET /admin/profile` through the shared session
+transport, forwarding page, limit and optional hours only. Hours is omitted by
+default so the backend supplies its last-24-hours behavior. Activity controls use
+URL state and reset pagination when changed. The skeleton matches the action row,
+profile header, portrait/details grid and activity rows. Successful JSON passes
+through without response-schema rejection; identity maps `data.admin`, activity maps `data.activity`, and pagination reads
+page, limit, total and totalPages. Last-login time and activity timestamps display
+in UTC; lastLoginIp is labelled as an IP, not a geographic location. Activity does
+not imply a success status absent from the response. Customer-target events link to
+their customer profile. Null or unavailable portraits use the existing placeholder. Live views do not show the synthetic persona or activity events.
+The public preview continues to use its existing profile fixtures. Errors use the
+shared centered reload page; background requests keep the loaded structure visible.
+
+### Admin password changes
+
+Authenticated Change Password posts the confirmed currentPassword, newPassword and
+confirmPassword fields using `PATCH /admin/change-password`. The same-origin handler
+reads the HttpOnly session cookie, validates the existing password form requirements,
+and returns no upstream credentials. Passwords are not stored in mutation variables,
+URLs or persistent UI state; form fields clear after a request. Pending submissions
+prevent duplicates. Success shows confirmation; uncertain results block another
+attempt until reload. Errors remain inline and raw backend messages are not exposed.
+No session revocation behavior is assumed. Public preview submission stays disabled.
+
+### Platform settings updates
+
+Super admins can edit the supplied platform fields inline and save through
+`PATCH /admin/settings/platform`. Only changed fields are sent; missing support
+email remains empty until explicitly entered. Amount inputs accept comma grouping
+and serialize as numbers. Percentages, email, supported withdrawal currency and
+withdrawal-limit ordering are validated. Cancel discards the draft. Non-super-admin
+clicks display a permission error; the shared server handler revalidates the current
+session and role before forwarding. Success refreshes settings; uncertain results
+block replay. No synthetic save or automatic retry is used.

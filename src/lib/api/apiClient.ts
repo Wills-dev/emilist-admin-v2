@@ -12,6 +12,10 @@ export const apiClient = axios.create({
 apiClient.interceptors.request.use((config) => {
   if (typeof FormData !== 'undefined' && config.data instanceof FormData)
     config.headers.setContentType(false);
+  const changePasswordRequest =
+    !config.baseURL &&
+    config.method === 'patch' &&
+    config.url === '/api/admin-auth/change-password';
   const loginRequest =
     !config.baseURL &&
     Object.values(ADMIN_AUTH_ROUTES).some((path) => path === config.url) &&
@@ -41,7 +45,14 @@ apiClient.interceptors.request.use((config) => {
   const settingsSubscriptionUpdate =
     !config.baseURL &&
     config.method === 'patch' &&
-    config.url === '/api/admin/settings/subscriptions';
+    [
+      '/api/admin/settings/subscriptions',
+      '/api/admin/settings/platform',
+    ].includes(config.url ?? '');
+  const adminProfileRequest =
+    !config.baseURL &&
+    config.method === 'get' &&
+    config.url === '/api/admin/profile';
   const settingsRequest =
     !config.baseURL &&
     config.method === 'get' &&
@@ -124,10 +135,12 @@ apiClient.interceptors.request.use((config) => {
     customerSummaryRequest ||
     paymentsRequest ||
     loginRequest ||
+    changePasswordRequest ||
     supportRequest ||
     jobsRequest ||
     reportsRequest ||
     settingsRequest ||
+    adminProfileRequest ||
     settingsSubscriptionUpdate ||
     settingsSpotlightUpdate ||
     createAdminRequest ||

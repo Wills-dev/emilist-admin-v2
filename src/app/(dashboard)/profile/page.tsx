@@ -1,3 +1,4 @@
+import { LiveAdminProfile } from '@/features/profile/components/LiveAdminProfile/LiveAdminProfile';
 import { cookies } from 'next/headers';
 import { SESSION_COOKIE } from '@/features/auth/server/adminSessionResponse';
 import { ProfileInviteAction } from './ProfileInviteAction/ProfileInviteAction';
@@ -9,9 +10,11 @@ export default async function Page() {
   const live = !!(await cookies()).get(SESSION_COOKIE)?.value;
   return (
     <Suspense fallback={<ProfileSkeleton />}>
-      <ProfilePage
-        inviteAction={live ? <ProfileInviteAction /> : <InviteAdminDialog />}
-      />
+      {live ? (
+        <LiveAdminProfile inviteAction={<ProfileInviteAction />} />
+      ) : (
+        <ProfilePage inviteAction={<InviteAdminDialog />} />
+      )}
     </Suspense>
   );
 }
