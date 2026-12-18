@@ -55,7 +55,7 @@ const screens = {
   resetSent: {
     title: 'Reset Link Status',
     description:
-      'No reset link has been sent. Email delivery is not connected.',
+      'If an eligible account exists, a reset link will be emailed. It expires after 30 minutes.',
     variant: 'forgotPassword',
     step: 2,
   },
@@ -113,25 +113,10 @@ export function AuthScreen({ screen }: { screen: AuthScreenName }) {
       {screen === 'authenticator' && <AuthenticatorSetup />}
       {screen === 'forgotPassword' && <ForgotPasswordForm />}
       {screen === 'resetSent' && (
-        <>
-          <div className="mx-auto rounded-2xl border border-neutral-100 bg-neutral-50 p-5 sm:w-fit">
-            <AuthAccountSummary />
-            <p className="text-center text-xs text-slate-500">
-              Didn’t get the reset link?{' '}
-              <button
-                type="button"
-                disabled
-                className="text-emerald-700 opacity-50 transition-colors duration-200 motion-reduce:transition-none"
-              >
-                Resend
-              </button>
-            </p>
-          </div>
-          <AuthActions
-            backHref={ROUTES.login}
-            unavailable="Sending and resending reset links are unavailable."
-          />
-        </>
+        <AuthActions
+          backHref={ROUTES.forgotPassword}
+          backLabel="Request another reset link"
+        />
       )}
       {screen === 'resetVerify' && <VerificationForm reset />}
       {screen === 'resetPassword' && <NewPasswordForm reset />}

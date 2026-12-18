@@ -8,7 +8,7 @@ import {
   type MaterialOrdersFilters,
 } from '@/features/materials/schemas/materialOrdersApiSchemas';
 import { getMaterialOrders } from '@/features/materials/services/getMaterialOrders';
-export function useGetMaterialOrders() {
+export function useGetMaterialOrders(productId?: string) {
   const params = useSearchParams();
   const pathname = usePathname();
   const parsed = materialOrdersFiltersSchema.safeParse(
@@ -18,8 +18,11 @@ export function useGetMaterialOrders() {
     ? parsed.data
     : materialOrdersFiltersSchema.parse({});
   const query = useQuery({
-    queryKey: queryKeys.list('material-orders', filters),
-    queryFn: ({ signal }) => getMaterialOrders(filters, signal),
+    queryKey: queryKeys.list('material-orders', {
+      ...filters,
+      productId: productId ?? '',
+    }),
+    queryFn: ({ signal }) => getMaterialOrders(filters, signal, productId),
     enabled: parsed.success,
     meta: { private: true },
     retry: (count, error) =>

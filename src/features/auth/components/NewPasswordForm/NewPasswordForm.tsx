@@ -19,11 +19,13 @@ export function NewPasswordForm({
   account,
   submitPassword,
   onBack,
+  blocked = false,
 }: {
   reset?: boolean;
   account?: AuthAccount;
   submitPassword?: (values: InvitationPasswordPayload) => Promise<void>;
   onBack?: () => void;
+  blocked?: boolean;
 }) {
   const {
     register,
@@ -40,7 +42,7 @@ export function NewPasswordForm({
   });
   const password = useWatch({ control, name: 'password' });
   async function onSubmit(values: InvitationPasswordPayload) {
-    if (!submitPassword || isSubmitting) return;
+    if (!submitPassword || isSubmitting || blocked) return;
     clearErrors('root');
     try {
       await submitPassword(values);
@@ -64,9 +66,11 @@ export function NewPasswordForm({
       aria-busy={isSubmitting}
     >
       <div className="rounded-2xl border border-dashed border-neutral-100 bg-neutral-50/80 p-4 sm:mx-8">
-        <div className="mb-6 border-b border-neutral-100">
-          <AuthAccountSummary account={account} />
-        </div>
+        {(!reset || account) && (
+          <div className="mb-6 border-b border-neutral-100">
+            <AuthAccountSummary account={account} />
+          </div>
+        )}
         <div className="space-y-4">
           <PasswordField
             id="new-password"
@@ -113,12 +117,14 @@ export function NewPasswordForm({
         backLabel={reset ? 'Back to Sign In' : 'Back to Account Setup'}
         submitLabel={
           isSubmitting
-            ? 'Creating Password'
+            ? reset
+              ? 'Updating Password'
+              : 'Creating Password'
             : reset
               ? 'Update Password'
               : 'Create Password'
         }
-        disabled={!submitPassword || isSubmitting}
+        disabled={!submitPassword || isSubmitting || blocked}
         unavailable={
           submitPassword
             ? undefined

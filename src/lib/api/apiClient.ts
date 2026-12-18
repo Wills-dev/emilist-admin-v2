@@ -16,6 +16,12 @@ apiClient.interceptors.request.use((config) => {
     !config.baseURL &&
     config.method === 'patch' &&
     config.url === '/api/admin-auth/change-password';
+  const passwordResetRequest =
+    !config.baseURL &&
+    config.method === 'post' &&
+    /^\/api\/admin-auth\/password-reset\/(?:request|validate|verify-authenticator|complete)$/.test(
+      config.url ?? '',
+    );
   const loginRequest =
     !config.baseURL &&
     Object.values(ADMIN_AUTH_ROUTES).some((path) => path === config.url) &&
@@ -79,6 +85,9 @@ apiClient.interceptors.request.use((config) => {
     !config.baseURL &&
     config.method === 'get' &&
     (config.url === '/api/admin/materials/orders' ||
+      /^\/api\/admin\/materials\/products\/[^/?#]+\/orders$/.test(
+        config.url ?? '',
+      ) ||
       config.url === '/api/admin/materials/summary' ||
       config.url === '/api/admin/materials/products' ||
       /^\/api\/admin\/materials\/(?:products|orders)\/[^/?#]+\/details$/.test(
@@ -135,6 +144,7 @@ apiClient.interceptors.request.use((config) => {
     customerSummaryRequest ||
     paymentsRequest ||
     loginRequest ||
+    passwordResetRequest ||
     changePasswordRequest ||
     supportRequest ||
     jobsRequest ||

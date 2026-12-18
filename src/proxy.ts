@@ -25,6 +25,7 @@ export function proxy(request: NextRequest) {
   if (
     !pageRequest ||
     publicPages.includes(path) ||
+    /^\/reset-password\/[^/]+$/.test(path) ||
     path.startsWith('/api/admin-auth/')
   ) {
     response = NextResponse.next();
