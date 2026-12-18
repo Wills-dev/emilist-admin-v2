@@ -114,3 +114,24 @@ it('rejects invalid order-detail query filters before dispatch', async () => {
   ).toBe(400);
   expect(upstream).not.toHaveBeenCalled();
 });
+
+it('fetches product orders with only the confirmed filters and preserves unknown responses', async () => {
+  const { handleGetMaterialCollection } =
+    await import('./getMaterialCollectionHandler');
+  const body = { data: { unconfirmed: [] } };
+  upstream.mockResolvedValueOnce(Response.json(body));
+  const result = await handleGetMaterialCollection(
+    request(
+      '?search=cement&deliveryStatus=delivered&paymentStatus=paid&page=2&limit=20',
+    ),
+    'token',
+    'products',
+    'product-1',
+    true,
+  );
+  expect(result.status).toBe(200);
+  expect(await result.json()).toEqual(body);
+  expect(String(upstream.mock.calls[0]?.[0])).toBe(
+    'https://backend.example.invalid/api/v1/admin/materials/products/product-1/orders?search=cement&deliveryStatus=delivered&paymentStatus=paid',
+  );
+});

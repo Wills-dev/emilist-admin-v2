@@ -60,3 +60,39 @@ it('preserves zero values and distinguishes real empty responses from unknown sh
   });
   expect(readMaterialOrders({ data: { unknown: [] } }).mapped).toBe(false);
 });
+it('maps product-order summary totals without deriving missing totals or losing zero', () => {
+  expect(
+    readMaterialOrders({
+      data: {
+        orders: [],
+        summary: {
+          totalOrders: 1,
+          totalUnits: 1,
+          totalSales: 5000,
+          totalDiscount: 1000,
+          averageOrderValue: 5000,
+        },
+      },
+    }).summary,
+  ).toEqual({
+    totalOrders: 1,
+    totalUnits: 1,
+    totalSales: 5000,
+    totalDiscount: 1000,
+    averageOrderValue: 5000,
+  });
+  expect(
+    readMaterialOrders({
+      data: {
+        orders: [],
+        summary: { totalOrders: 0, totalSales: 0, totalDiscount: -1 },
+      },
+    }).summary,
+  ).toMatchObject({
+    totalOrders: 0,
+    totalSales: 0,
+    totalDiscount: undefined,
+    averageOrderValue: undefined,
+  });
+  expect(readMaterialOrders({ data: { orders: [] } }).summary).toBeUndefined();
+});

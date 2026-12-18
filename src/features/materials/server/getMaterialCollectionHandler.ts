@@ -18,6 +18,7 @@ export async function handleGetMaterialCollection(
   token: string | undefined,
   collection: 'products' | 'orders',
   entityId?: string,
+  productOrders = false,
 ) {
   if (
     entityId !== undefined &&
@@ -39,16 +40,19 @@ export async function handleGetMaterialCollection(
   if (!token || token.length > 3500 || /\s/.test(token))
     return json({ message: 'Authentication required.' }, 401);
   const filters = (
-    collection === 'orders'
-      ? entityId
-        ? materialOrderDetailsFiltersSchema
-        : materialOrdersFiltersSchema
-      : materialProductsFiltersSchema
+    productOrders
+      ? materialOrdersFiltersSchema.omit({ page: true, limit: true })
+      : collection === 'orders'
+        ? entityId
+          ? materialOrderDetailsFiltersSchema
+          : materialOrdersFiltersSchema
+        : materialProductsFiltersSchema
   ).safeParse(
     Object.fromEntries(
       [...request.nextUrl.searchParams].filter(
         ([key]) =>
           !entityId ||
+          productOrders ||
           (collection === 'orders'
             ? ['productId', 'page', 'limit', 'search']
             : ['page', 'limit', 'search']
@@ -81,7 +85,7 @@ export async function handleGetMaterialCollection(
     );
   }
   const url = new URL(
-    `${settings.apiUrl.replace(/\/$/, '')}/admin/materials/${collection}${entityId ? `/${encodeURIComponent(entityId)}/details` : ''}`,
+    `${settings.apiUrl.replace(/\/$/, '')}/admin/materials/${collection}${entityId ? `/${encodeURIComponent(entityId)}/${productOrders ? 'orders' : 'details'}` : ''}`,
   );
   for (const [key, value] of Object.entries(filters.data)) {
     if (value !== '') url.searchParams.set(key, String(value));

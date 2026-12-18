@@ -1174,3 +1174,29 @@ withdrawal-limit ordering are validated. Cancel discards the draft. Non-super-ad
 clicks display a permission error; the shared server handler revalidates the current
 session and role before forwarding. Success refreshes settings; uncertain results
 block replay. No synthetic save or automatic retry is used.
+
+Product-specific material orders use the authenticated
+`GET /admin/materials/products/{productId}/orders` endpoint, with optional
+`search`, `deliveryStatus`, and `paymentStatus` filters. The page reuses the
+Orders table, debounced search, filters, and loading UI while retaining Product
+Info navigation. No pagination parameters are sent until that contract is
+confirmed. Responses pass through without schema rejection. The confirmed product-orders
+response populates buyer and merchant links, product images and links, quantity,
+sale price, and payment/delivery badges. The table skeleton matches the loaded
+layout. Product orders display summary cards from their own response, with matching
+loading skeletons; the layout omits the generic sample material summary. Amounts use comma grouping without assuming a currency.
+
+Admin password recovery uses the configured API base URL and
+`/admin/password-reset/request`, `GET /admin/password-reset/:token`,
+`/admin/password-reset/verify-authenticator`, and `/admin/password-reset/complete`.
+The request screen always shows generic delivery status. Reset links may open
+`/reset-password?token=...` or `/reset-password/:token`; validation removes the
+link token from the browser URL. Reset and authorization credentials use scoped,
+HttpOnly, SameSite Strict cookies (30 minutes and 10 minutes respectively).
+The authorization token is never returned to JavaScript. An opaque flow ID prevents
+one tab from submitting against a recovery started in another tab. Passwords and
+codes stay out of query keys and mutation variables. No recovery mutation retries
+automatically, and uncertain results require a reload. The UI enforces 12 characters,
+mixed case, a number, a symbol, and matching confirmation; the backend enforces
+expiry, eligibility, authenticator validity, single use, and last-five-password
+history. Successful recovery returns to sign-in without creating a session.

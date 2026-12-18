@@ -21,11 +21,7 @@ export function MaterialsLayout({
   summary?: ReactNode;
 }) {
   const pathname = usePathname();
-  if (
-    pathname !== ROUTES.materials &&
-    pathname !== ROUTES.materialOrders &&
-    !/^\/materials\/listings\/[^/]+\/orders$/.test(pathname)
-  )
+  if (pathname !== ROUTES.materials && pathname !== ROUTES.materialOrders)
     return <>{children}</>;
   if (
     liveCatalog &&

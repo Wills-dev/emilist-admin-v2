@@ -1,4 +1,6 @@
 'use client';
+import { ProductOrdersSummary } from '@/features/materials/components/ProductOrdersSummary/ProductOrdersSummary';
+import { MaterialSummarySkeleton } from '@/features/materials/components/MaterialSummarySkeleton/MaterialSummarySkeleton';
 import { FilterApplyButton } from '@/components/molecules/FilterApplyButton/FilterApplyButton';
 import { FilterSelect } from '@/components/molecules/FilterSelect/FilterSelect';
 import { PageError } from '@/components/molecules/PageError/PageError';
@@ -15,8 +17,9 @@ import { EmptyState } from '@/components/molecules/EmptyState/EmptyState';
 import { Button } from '@/components/ui/Button/Button';
 import { ApiError } from '@/lib/api/apiError';
 import { ROUTES } from '@/constants/routes';
-export function LiveMaterialOrders() {
-  const { query, filters, update, invalidFilters } = useGetMaterialOrders();
+export function LiveMaterialOrders({ productId }: { productId?: string }) {
+  const { query, filters, update, invalidFilters } =
+    useGetMaterialOrders(productId);
   const data = readMaterialOrders(query.data);
   const unauthorized =
     query.error instanceof ApiError && query.error.code === 'unauthorized';
@@ -27,10 +30,18 @@ export function LiveMaterialOrders() {
       {query.isError && <PageError message="Unable to load material orders." />}
       <div className="space-y-4">
         <h2 className="sr-only">Material Orders</h2>
+        {productId &&
+          !invalidFilters &&
+          !query.isError &&
+          (query.isPending ? (
+            <MaterialSummarySkeleton label="Loading product order summary" />
+          ) : (
+            <ProductOrdersSummary summary={data.summary} />
+          ))}
         <TableToolbar
-          leading={<MaterialsTabs />}
+          leading={<MaterialsTabs productId={productId} />}
           label="Orders"
-          count={data.pagination?.total ?? '—'}
+          count={data.pagination?.total ?? data.summary?.totalOrders ?? '—'}
           search={filters.search}
           onSearch={(search) => update({ search })}
           status="all"
@@ -48,7 +59,7 @@ export function LiveMaterialOrders() {
                     form.get('deliveryStatus') ?? '',
                   ).trim(),
                   paymentStatus: String(form.get('paymentStatus') ?? '').trim(),
-                  limit: Number(form.get('limit')),
+                  ...(productId ? {} : { limit: Number(form.get('limit')) }),
                 });
               }}
               className="mt-3 flex flex-wrap items-end gap-3"
@@ -72,20 +83,22 @@ export function LiveMaterialOrders() {
                 defaultValue={filters.paymentStatus}
                 options={['paid', 'unpaid', 'pending', 'failed']}
               />
-              <label className="space-y-1 text-xs text-slate-500">
-                Orders per page
-                <select
-                  name="limit"
-                  defaultValue={filters.limit}
-                  className="block rounded-lg border border-slate-200 bg-white p-2"
-                >
-                  {Array.from(new Set([10, 20, 50, filters.limit])).map(
-                    (limit) => (
-                      <option key={limit}>{limit}</option>
-                    ),
-                  )}
-                </select>
-              </label>
+              {!productId && (
+                <label className="space-y-1 text-xs text-slate-500">
+                  Orders per page
+                  <select
+                    name="limit"
+                    defaultValue={filters.limit}
+                    className="block rounded-lg border border-slate-200 bg-white p-2"
+                  >
+                    {Array.from(new Set([10, 20, 50, filters.limit])).map(
+                      (limit) => (
+                        <option key={limit}>{limit}</option>
+                      ),
+                    )}
+                  </select>
+                </label>
+              )}
               <FilterApplyButton label="Apply order filters" />
             </form>
           }
@@ -149,7 +162,19 @@ export function LiveMaterialOrders() {
               fixture={false}
               emptyMessage="No orders match your search or filters."
             />
-            {data.pagination && (
+            {productId && data.pagination && (
+              <div className="flex flex-wrap justify-between gap-3 border-t border-slate-100 bg-white p-3 text-xs text-slate-500">
+                <span>
+                  {data.pagination.total.toLocaleString('en-NG')}{' '}
+                  {data.pagination.total === 1 ? 'order' : 'orders'}
+                </span>
+                <span>
+                  Page {data.pagination.page.toLocaleString('en-NG')} of{' '}
+                  {Math.max(1, data.pagination.pages).toLocaleString('en-NG')}
+                </span>
+              </div>
+            )}
+            {!productId && data.pagination && (
               <Pagination
                 page={data.pagination.page}
                 pages={Math.max(1, data.pagination.pages)}

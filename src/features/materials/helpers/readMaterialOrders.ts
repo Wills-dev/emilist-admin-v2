@@ -31,12 +31,23 @@ function person(value: unknown) {
 // Presentation mapping of supplied order fields; unknown shapes never reject an API response.
 export function readMaterialOrders(body: unknown) {
   const collection = readCollectionPresentation(body, 'orders');
-  const metadata = record(record(record(body)?.data)?.pagination);
+  const data = record(record(body)?.data);
+  const metadata = record(data?.pagination);
+  const summary = record(data?.summary);
   const page = integer(metadata?.page, 1),
     total = integer(metadata?.total, 0),
     pages = integer(metadata?.pages, 0);
   return {
     mapped: collection.mapped,
+    summary: summary
+      ? {
+          totalOrders: integer(summary.totalOrders, 0),
+          totalUnits: amount(summary.totalUnits),
+          totalSales: amount(summary.totalSales),
+          totalDiscount: amount(summary.totalDiscount),
+          averageOrderValue: amount(summary.averageOrderValue),
+        }
+      : undefined,
     rows: collection.rows.map(({ key, value }) => {
       const date = text(value.orderDate);
       const id = text(value.orderId);
