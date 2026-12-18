@@ -14,9 +14,11 @@ import type { DonutSummary as DonutSummaryData } from '@/features/dashboard/type
 export function DonutSummary({
   data,
   kind,
+  unavailable = false,
 }: {
   data: DonutSummaryData;
   kind: 'transactions' | 'jobs' | 'customers';
+  unavailable?: boolean;
 }) {
   const reducedMotion = usePrefersReducedMotion();
   const [animated, setAnimated] = useState(false);
@@ -40,36 +42,48 @@ export function DonutSummary({
     >
       <div className="mt-3 flex min-w-0 items-center gap-3">
         <div className="relative size-32 shrink-0 xl:size-40">
-          <ChartContainer
-            config={chartConfig}
-            className="h-full w-full"
-            aria-label={`${data.label}: ${data.total.toLocaleString('en-US')}`}
-            role="img"
-          >
-            <PieChart accessibilityLayer>
-              <Pie
-                data={data.segments}
-                dataKey="value"
-                nameKey="label"
-                innerRadius="69%"
-                outerRadius="98%"
-                startAngle={90}
-                endAngle={-270}
-                strokeWidth={1}
-                isAnimationActive={!reducedMotion && !animated}
-                animationDuration={550}
-                animationBegin={0}
-                onAnimationEnd={() => setAnimated(true)}
-              />
-            </PieChart>
-          </ChartContainer>
+          {unavailable ||
+          !data.segments.some((segment) => (segment.value ?? 0) > 0) ? (
+            <div
+              aria-label={
+                data.total === 0
+                  ? 'No records in this period'
+                  : 'Chart data unavailable'
+              }
+              className="size-full rounded-full border-16 border-neutral-100"
+            />
+          ) : (
+            <ChartContainer
+              config={chartConfig}
+              className="h-full w-full"
+              aria-label={`${data.label}: ${unavailable ? '—' : (data.total?.toLocaleString('en-US') ?? '—')}`}
+              role="img"
+            >
+              <PieChart accessibilityLayer>
+                <Pie
+                  data={data.segments}
+                  dataKey="value"
+                  nameKey="label"
+                  innerRadius="69%"
+                  outerRadius="98%"
+                  startAngle={90}
+                  endAngle={-270}
+                  strokeWidth={1}
+                  isAnimationActive={!reducedMotion && !animated}
+                  animationDuration={550}
+                  animationBegin={0}
+                  onAnimationEnd={() => setAnimated(true)}
+                />
+              </PieChart>
+            </ChartContainer>
+          )}
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center"
           >
             <span className="text-[11px] text-[#788096]">{data.label}</span>
             <strong className="mt-1 text-xl font-bold tracking-tight text-[#0c1710]">
-              {data.total.toLocaleString('en-US')}
+              {unavailable ? '—' : (data.total?.toLocaleString('en-US') ?? '—')}
             </strong>
           </div>
         </div>
@@ -92,7 +106,9 @@ export function DonutSummary({
                   {item.label}
                 </span>
                 <span className="text-[#1f293b] tabular-nums">
-                  {item.value.toLocaleString('en-US')}
+                  {unavailable
+                    ? '—'
+                    : (item.value?.toLocaleString('en-US') ?? '—')}
                 </span>
               </li>
             ))}
@@ -102,7 +118,9 @@ export function DonutSummary({
               {data.others.map((item) => (
                 <li key={item.label} className="flex justify-between gap-2">
                   <span>{item.label}</span>
-                  <span>{item.value?.toLocaleString('en-US')}</span>
+                  <span>
+                    {unavailable ? '—' : item.value?.toLocaleString('en-US')}
+                  </span>
                 </li>
               ))}
             </ul>
@@ -113,13 +131,15 @@ export function DonutSummary({
         <span>{data.footerLabel}</span>
         <span>
           <strong className="text-lg font-bold text-[#4b514d]">
-            {data.footerValue}
+            {unavailable ? '—' : data.footerValue}
           </strong>
-          {kind === 'customers' && (
-            <span className="ml-1 text-[10px] text-[#4b514d]">
-              Since last month
-            </span>
-          )}
+          {!unavailable &&
+            kind === 'customers' &&
+            data.footerLabel !== 'Customer growth:' && (
+              <span className="ml-1 text-[10px] text-[#4b514d]">
+                Since last month
+              </span>
+            )}
         </span>
       </div>
     </OverviewCard>

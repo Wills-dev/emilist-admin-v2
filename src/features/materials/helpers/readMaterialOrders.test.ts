@@ -19,7 +19,7 @@ it('maps supplied order identities, sale totals, statuses, and server pagination
     deliveryStatus: 'received',
   });
   expect(result.pagination).toEqual({ page: 1, total: 12, pages: 2 });
-  expect(result.rows[0]).not.toHaveProperty('currency');
+  expect(result.rows[0]?.currency).toBe('NGN');
 });
 it('leaves missing product, merchant and delivery fields unavailable without borrowing values', () => {
   const row = readMaterialOrders(materialOrdersFixture()).rows[1];
@@ -48,6 +48,7 @@ it('preserves zero values and distinguishes real empty responses from unknown sh
     quantity: 0,
     salePrice: 0,
     date: undefined,
+    currency: undefined,
   });
   expect(
     readMaterialOrders({

@@ -1,8 +1,18 @@
+import {
+  overviewNumber,
+  type OverviewPresentation,
+} from '@/features/dashboard/helpers/readOverview';
 import { ChevronRight, Wallet } from 'lucide-react';
 import { OverviewCard } from '@/features/dashboard/components/OverviewCard/OverviewCard';
 import { OVERVIEW_FIXTURES } from '@/features/dashboard/fixtures/overviewFixtures';
 import { cn } from '@/lib/utils/cn';
-export function QuickActions() {
+export function QuickActions({
+  live = false,
+  actions,
+}: {
+  live?: boolean;
+  actions?: OverviewPresentation['quickActions'];
+}) {
   return (
     <OverviewCard
       title="Quick Actions"
@@ -11,7 +21,7 @@ export function QuickActions() {
       className="[&>p]:text-[10px]"
     >
       <ul className="mt-3 divide-y divide-slate-100">
-        {OVERVIEW_FIXTURES.quickActions.map((action) => (
+        {(actions ?? OVERVIEW_FIXTURES.quickActions).map((action) => (
           <li key={action.title}>
             <button
               disabled
@@ -23,7 +33,11 @@ export function QuickActions() {
                   {action.title}
                 </span>
                 <span className="block text-[9px] leading-3 text-[#788096]">
-                  {action.description}
+                  {actions
+                    ? action.description
+                    : live
+                      ? '—'
+                      : action.description}
                 </span>
               </span>
               <span
@@ -36,7 +50,11 @@ export function QuickActions() {
                       : 'bg-slate-100 text-slate-500',
                 )}
               >
-                {action.count}
+                {actions
+                  ? overviewNumber(action.count)
+                  : live
+                    ? '—'
+                    : action.count}
               </span>
               <ChevronRight className="size-3 text-slate-500" />
             </button>

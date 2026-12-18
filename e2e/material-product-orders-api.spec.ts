@@ -66,6 +66,7 @@ test('product orders use their own endpoint and retain Product Info navigation',
     exact: true,
   });
   await expect(table).toBeVisible();
+  await expect(table.locator('tbody tr').first()).toContainText('₦15,000');
   await expect(
     table.getByRole('link', { name: 'Sample Buyer' }).first(),
   ).toHaveAttribute('href', '/customers/sample-buyer');

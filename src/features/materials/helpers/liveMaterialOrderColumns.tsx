@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { formatMaterialPrice } from './formatMaterialPrice';
 import { CUSTOMER_ROUTES, MATERIAL_ROUTES } from '@/constants/routes';
 import type { DataTableColumn } from '@/components/organisms/DataTable/DataTable';
 import { MaterialProductName } from '@/features/materials/components/MaterialProductName/MaterialProductName';
@@ -76,12 +77,14 @@ export const liveMaterialOrderColumns: DataTableColumn<LiveMaterialOrder>[] = [
         ? '—'
         : `${row.quantity.toLocaleString('en-NG')}${row.quantityMetric ? ` ${row.quantityMetric}` : ''}`,
   },
-  // No currency is supplied for orders; do not infer one from the deployment or other products.
   {
     id: 'price',
     header: 'Sale Price',
     className: 'w-28',
-    cell: (row) => row.salePrice?.toLocaleString('en-NG') ?? '—',
+    cell: (row) =>
+      row.salePrice === undefined
+        ? '—'
+        : formatMaterialPrice(row.salePrice, row.currency),
   },
   {
     id: 'payment',

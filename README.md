@@ -1184,7 +1184,9 @@ confirmed. Responses pass through without schema rejection. The confirmed produc
 response populates buyer and merchant links, product images and links, quantity,
 sale price, and payment/delivery badges. The table skeleton matches the loaded
 layout. Product orders display summary cards from their own response, with matching
-loading skeletons; the layout omits the generic sample material summary. Amounts use comma grouping without assuming a currency.
+loading skeletons; the layout omits the generic sample material summary. Both order
+tables format sale prices with the currency supplied on each order and comma
+grouping. Missing currency falls back to a grouped amount without assuming NGN.
 
 Admin password recovery uses the configured API base URL and
 `/admin/password-reset/request`, `GET /admin/password-reset/:token`,
@@ -1200,3 +1202,16 @@ automatically, and uncertain results require a reload. The UI enforces 12 charac
 mixed case, a number, a symbol, and matching confirmation; the backend enforces
 expiry, eligibility, authenticator validity, single use, and last-five-password
 history. Successful recovery returns to sign-in without creating a session.
+
+The authenticated Overview page requests `GET /admin/overview` through the
+existing server API base URL, session cookie, and centralized client. The date
+selector stores `range` in the URL (7d, 30d, or 90d). All removes range and date
+queries; the request omits range. Overview customer search opens the Customers
+page with its search URL parameter after typing stops, Enter, or the search icon. Range changes retain the current
+cards while fetching. The supplied response populates headline totals and changes,
+transaction/job/customer breakdowns, revenue totals and dated trend points, quick
+action counts, and trade totals. Missing values remain unavailable; zero stays zero.
+Amounts use comma grouping without assuming a currency. The handler passes JSON
+through without response-schema rejection. Initial loading mirrors the overview
+layout; errors use the shared centered reload state within the dashboard shell.
+Public fixture rendering remains separate from the authenticated overview.
