@@ -64,6 +64,7 @@ export function readMaterialOrders(body: unknown) {
         quantityMetric: text(value.quantityMetric),
         salePrice: amount(value.salePrice),
         unitPrice: amount(value.unitPrice),
+        currency: text(value.currency)?.trim().toUpperCase() || undefined,
         paymentStatus: text(value.paymentStatus),
         deliveryStatus: text(value.deliveryStatus),
       };

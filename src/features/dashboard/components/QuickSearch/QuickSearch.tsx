@@ -1,9 +1,18 @@
 'use client';
+import { useRouter } from 'next/navigation';
+import { ROUTES } from '@/constants/routes';
 import { useState } from 'react';
 import { UsersRound } from 'lucide-react';
 import { SearchInput } from '@/components/molecules/SearchInput/SearchInput';
 export function QuickSearch() {
   const [search, setSearch] = useState('');
+  const router = useRouter();
+  function findCustomers(value: string) {
+    setSearch(value);
+    const search = value.trim();
+    if (search)
+      router.push(`${ROUTES.customers}?${new URLSearchParams({ search })}`);
+  }
   return (
     <section
       aria-label="Quick Search"
@@ -17,16 +26,11 @@ export function QuickSearch() {
       <SearchInput
         label="Search customers"
         value={search}
-        onSearch={setSearch}
+        onSearch={findCustomers}
         placeholder="Search name, ID, email, username"
         className="mt-2 xl:mt-3"
         inputClassName="h-8 border-slate-200"
       />
-      {search && (
-        <p role="status" className="mt-2 text-[10px] leading-4 text-slate-500">
-          Customer search requires a connected service.
-        </p>
-      )}
     </section>
   );
 }

@@ -18,6 +18,7 @@ export function materialOrdersFixture(page = 1, limit = 10) {
     quantityMetric: 'bag',
     salePrice: 15000,
     unitPrice: 5000,
+    currency: ['NGN', 'GBP', 'USD', 'EUR'][index % 4],
     paymentStatus: index === 2 ? 'unpaid' : 'paid',
     ...(index === 1
       ? {}

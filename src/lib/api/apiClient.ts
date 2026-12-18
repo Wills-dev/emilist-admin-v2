@@ -63,6 +63,10 @@ apiClient.interceptors.request.use((config) => {
     !config.baseURL &&
     config.method === 'get' &&
     config.url === '/api/admin/settings';
+  const overviewRequest =
+    !config.baseURL &&
+    config.method === 'get' &&
+    config.url === '/api/admin/overview';
   const reportsRequest =
     !config.baseURL &&
     config.method === 'get' &&
@@ -149,6 +153,7 @@ apiClient.interceptors.request.use((config) => {
     supportRequest ||
     jobsRequest ||
     reportsRequest ||
+    overviewRequest ||
     settingsRequest ||
     adminProfileRequest ||
     settingsSubscriptionUpdate ||

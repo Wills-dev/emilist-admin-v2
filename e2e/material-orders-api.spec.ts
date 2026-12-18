@@ -65,7 +65,7 @@ test('material orders forward URL filters with a matching skeleton and independe
     table.getByRole('link', { name: 'Sample Buyer', exact: true }).first(),
   ).toHaveAttribute('href', '/customers/sample-buyer');
   await expect(table.locator('tbody tr').nth(1)).toContainText('—');
-  await expect(table.locator('tbody tr').first()).toContainText('15,000');
+  await expect(table.locator('tbody tr').first()).toContainText('₦15,000');
   await expect(
     table.getByRole('link', {
       name: 'View order sample-order-1',
